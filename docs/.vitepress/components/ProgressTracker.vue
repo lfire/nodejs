@@ -11,7 +11,7 @@ function sync() {
 onMounted(() => { sync(); window.addEventListener('go-progress-change', sync) })
 onUnmounted(() => { if (typeof window !== 'undefined') window.removeEventListener('go-progress-change', sync) })
 
-const stages: Stage[] = ['L0', 'L1', 'L2', 'L3', 'L4', 'L5']
+const stages: Stage[] = ["L0", "L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8", "L9", "L10", "L11", "L12", "L13", "L14"]
 const pct = computed(() => LESSONS.length
   ? Math.min(100, Math.round(done.value.length / LESSONS.length * 100))
   : 0)
@@ -23,7 +23,7 @@ function stat(s: Stage) {
 }
 function resetAll() {
   if (typeof window === 'undefined') return
-  localStorage.removeItem('go-course-done-v1')
+  localStorage.removeItem('nodejs-course-done-v1')
   window.dispatchEvent(new CustomEvent('go-progress-change'))
 }
 </script>

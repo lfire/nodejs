@@ -6,24 +6,42 @@ interface Step { line: string; stack: Cell[]; heap: Cell[]; log: string; err?: s
 
 /**
  * 逐语句状态演示台（StepLab，与具体语言无关）。
- * 站点骨架只保留一个中性占位场景；编写课程时把 SCENES 换成需要演示的过程即可。
- * 「切换场景 / 上一步 / 下一步 / 从头看」交互与数据完全解耦。
+ * 数据可由编辑器通过 :data 传入（JSON 字符串或数组），每讲各自生成专属的逐步状态，
+ * 因此同一套「切换场景 / 上一步 / 下一步 / 从头看」交互可以服务不同主题。
  */
-const SCENES: Record<string, { label: string; desc: string; steps: Step[] }> = {
-  placeholder: {
-    label: '示例场景', desc: '占位数据：把这里替换成课程里需要逐步演示的过程。',
-    steps: [
-      { line: '# 第 1 步', stack: [], heap: [], log: '这是第一步的说明文字。' },
-      { line: '# 第 2 步', stack: [{ name: 'a', value: '1' }], heap: [], log: '变量出现在左侧面板。' },
-      { line: '# 第 3 步', stack: [{ name: 'a', value: '1' }], heap: [{ name: '0x01', value: '数据' }], log: '右侧面板展示与之关联的数据。' },
-    ],
-  },
+interface Scene { label: string; desc: string; steps: Step[] }
+
+const props = defineProps<{ scene?: string; data?: string | Scene[] }>()
+
+function resolveScenes(): Record<string, Scene> {
+  if (props.data) {
+    try {
+      const raw = typeof props.data === 'string' ? JSON.parse(props.data) : props.data
+      if (Array.isArray(raw) && raw.length) {
+        return Object.fromEntries(raw.map((s, i) => [`lesson-${i}`, s]))
+      }
+      if (raw && typeof raw === 'object' && !Array.isArray(raw) && Object.keys(raw).length) {
+        return raw as Record<string, Scene>
+      }
+    } catch { /* 数据不合法时回退到内置场景 */ }
+  }
+  return {
+    placeholder: {
+      label: '状态演示', desc: '按步骤查看这段代码执行时的状态变化。',
+      steps: [
+        { line: '第 1 步', stack: [], heap: [], log: '执行前的初始状态。' },
+        { line: '第 2 步', stack: [{ name: 'a', value: '1' }], heap: [], log: '局部绑定出现。' },
+        { line: '第 3 步', stack: [{ name: 'a', value: '1' }], heap: [{ name: '0x01', value: '数据' }], log: '关联的数据进入右侧面板。' },
+      ],
+    },
+  }
 }
 
-const props = defineProps<{ scene?: string }>()
-const current = ref(props.scene && SCENES[props.scene] ? props.scene : 'placeholder')
+const SCENES: Record<string, Scene> = resolveScenes()
+const firstKey = Object.keys(SCENES)[0]
+const current = ref(props.scene && SCENES[props.scene] ? props.scene : firstKey)
 const idx = ref(0)
-const scene = computed(() => SCENES[current.value])
+const scene = computed(() => SCENES[current.value] ?? SCENES[firstKey])
 const step = computed(() => scene.value.steps[Math.min(idx.value, scene.value.steps.length - 1)])
 function pick(k: string) { current.value = k; idx.value = 0 }
 function next() { if (idx.value < scene.value.steps.length - 1) idx.value++ }

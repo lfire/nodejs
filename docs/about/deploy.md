@@ -11,20 +11,32 @@ description: 如何在本地预览、构建，以及推送后由 GitHub Actions 
 
 ```text
 nodejs/                        # 仓库根目录
-├── docs/                      # VitePress 源码
+├── docs/                      # VitePress 源码（174 篇 Markdown）
 │   ├── .vitepress/
-│   │   ├── config.mts         # 站点配置（base / 导航 / 侧栏）
-│   │   ├── components/        # 交互组件（27 个，其中 24 个全局注册 + StepLab 别名）
-│   │   ├── theme/             # 自定义主题与 CSS
+│   │   ├── config.mts         # 站点配置：base / 15 阶段导航 / 侧栏
+│   │   ├── components/        # 27 个交互组件（24 个全局注册 + StepLab 别名）
+│   │   ├── theme/             # 自定义主题、设计系统 CSS、代码块与表格增强
 │   │   ├── richtext.ts        # 组件属性里的最小 Markdown 解析
-│   │   └── utils.ts           # 学习进度存储（localStorage）
+│   │   └── utils.ts           # 进度清单（15 阶段 / 132 讲 / 专题 / 附录）与本地存储
 │   ├── index.md               # 首页
-│   ├── guide/ foundation/ projects/ practice/ about/   # 骨架占位页，课程目录待补充
+│   ├── guide/ basics/ runtime/ async/ stream/ core/ concurrency/  # L0–L6
+│   ├── engineering/ web/ data/ security/ observability/ deploy/   # L7–L12
+│   ├── advanced/ projects/    # L13–L14
+│   ├── topics/ practice/ examples/ about/   # 12 专题 / 6 附录 / 示例索引 / 运维
 │   └── public/favicon.svg
+├── tools/course/              # 唯一数据源 + 渲染器 + 生成器 + 校验器
+│   ├── course_data.py         # 阶段 / 132 讲 / 60 场景 / 12 专题 / 6 附录
+│   ├── content/part_*.py      # 13 个分批文件，逐讲专属正文数据
+│   ├── render_lesson.py       # 逐讲自定义章节 + 组件装配
+│   ├── gen_course.py          # 生成全站 Markdown / 配置 / 组件数据 / 示例
+│   └── verify.py              # 26 项全量校验
+├── examples/                  # 144 个可运行的 .mjs 示例
 ├── .github/workflows/deploy.yml   # Pages 自动部署
 ├── package.json
 └── package-lock.json
 ```
+
+内容全部由数据源驱动。改结构请修改 `tools/course/course_data.py` 后重跑 `python3 tools/course/gen_course.py`；只润色文字可以直接改对应的 `.md`，但下次重跑生成器会覆盖，长期维护建议改 `content/part_*.py`。改完依次执行 `python3 tools/course/verify.py` 与 `npm run build`。
 
 ## 本地开发
 

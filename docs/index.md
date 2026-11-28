@@ -1,8 +1,8 @@
 ---
 layout: page
 pageClass: home-page
-title: Node.js 零基础通关 · 交互式教程
-description: 面向零基础学习者的交互式 Node.js 中文教程；站点框架已就绪，课程内容待编写。
+title: Node.js 零基础通关 · 从零基础到资深的交互式教程
+description: 15 个递进阶段、132 讲、60 个工程场景，逐行讲解、猜输出、随堂检测与可放大概念图，边读边练学 Node.js。
 ---
 
 <HomePage />
