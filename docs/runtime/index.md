@@ -5,7 +5,7 @@ description: 从架构总览到 CommonJS / ESM 双包、锁文件与 CLI 发布�
 
 # 阶段导览 · 运行时、模块与包
 
-从这里开始进入 Node.js 本体。你会看到 V8、libuv 与标准库各自负责什么，require 到底做了哪些事，ESM 与 CommonJS 为什么不能随便互引，以及一个包从 package.json 到全局指令要走几步。阶段末会把这些知识做成一个真正能发布、能全局调用的 CLI，而不是一堆零散示例。
+从这里开始进入 Node.js 本体。你会看到 V8、libuv 与标准库各自负责什么，require 到底做了哪些事，ESM 与 CommonJS 为什么不能随便互引，以及一个包从 `package.json` 到全局指令要走几步。阶段末会把这些知识做成一个真正能发布、能全局调用的 CLI，而不是一堆零散示例。
 
 <StageHeader stage='运行时、模块与包' level='阶段导览' time='10 讲' goal='从架构总览到 CommonJS / ESM 双包、锁文件与 CLI 发布' prereq='JavaScript 语言地基' />
 

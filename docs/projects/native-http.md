@@ -55,7 +55,7 @@ description: 能用原生模块搭出路由、请求体与响应分层；工程�
 
 **模块划分**
 
-server.mjs 只负责监听与错误兜底；router.mjs 维护 method+path 到 handler 的映射；body.mjs 处理体积上限与解析；static.mjs 处理静态资源与缓存头；handlers/ 放业务函数。各模块单向依赖，便于单独测试。
+`server.mjs` 只负责监听与错误兜底；`router.mjs` 维护 method+path 到 handler 的映射；`body.mjs` 处理体积上限与解析；`static.mjs` 处理静态资源与缓存头；handlers/ 放业务函数。各模块单向依赖，便于单独测试。
 
 关于「示例中 /missing 返回？」，先自己给出判断再往下看：路由表没有该 path，统一返回 not found。
 
@@ -155,7 +155,7 @@ console.log('分层: server / router / body / static / handlers')
 
 「异步 handler 不 await」的根因：错误逃出统一 catch。await 所有 handler。
 
-「进阶：写契约测试」要验证的是：用 node:test 为四个接口写黑盒测试，后续重构必须全绿。动手时把 「启动临时端口」、「测试结束关闭 server」 作为观察点。把基线固化成测试，重构才有安全网。
+「进阶：写契约测试」要验证的是：用 `node:test` 为四个接口写黑盒测试，后续重构必须全绿。动手时把 「启动临时端口」、「测试结束关闭 server」 作为观察点。把基线固化成测试，重构才有安全网。
 
 <CheckList id='L127' title='第 127 讲 · 落地自检' :items='["验证「把路由与业务写在同一个文件」不会复现：按职责拆模块","验证「不写契约测试就重构」不会复现：先固化一组黑盒测试","完成练习「基础：补静态资源」"]' />
 

@@ -67,9 +67,9 @@ console.log(JSON.stringify(out))
 
 ## _transform 的三个动作
 
-「Transform 契约」按「钩子」划分：_transform 对应 每收到一段数据；_flush 对应 输入结束前；_destroy 对应 销毁时。后面几项同样落在这套划分里：callback(err) 对应 任意时刻出错。最后一列「必须做」依次是 push 结果并调用 cb 一次；输出残留缓冲；释放外部资源；让 pipeline 统一销毁链路。
+「Transform 契约」按「钩子」划分：_transform 对应 每收到一段数据；_flush 对应 输入结束前；_destroy 对应 销毁时。后面几项同样落在这套划分里：`callback(err)` 对应 任意时刻出错。最后一列「必须做」依次是 push 结果并调用 cb 一次；输出残留缓冲；释放外部资源；让 pipeline 统一销毁链路。
 
-_transform(chunk, enc, cb) 用 this.push 输出零个或多个结果，最后必须调用 cb；cb(err) 表示失败。_flush(cb) 在输入结束前调用，用来输出残留缓冲区。对象模式下 chunk 是任意 JS 对象，highWaterMark 按对象个数计。
+`_transform(chunk, enc, cb)` 用 `this.push` 输出零个或多个结果，最后必须调用 cb；`cb(err)` 表示失败。`_flush(cb)` 在输入结束前调用，用来输出残留缓冲区。对象模式下 chunk 是任意 JS 对象，highWaterMark 按对象个数计。
 
 「_transform 忘记调 callback」的根因：流永久挂起。所有分支都要走到 cb。
 
@@ -82,16 +82,16 @@ _transform(chunk, enc, cb) 用 this.push 输出零个或多个结果，最后必
 | _transform | 每收到一段数据 | push 结果并调用 cb 一次 |
 | _flush | 输入结束前 | 输出残留缓冲 |
 | _destroy | 销毁时 | 释放外部资源 |
-| callback(err) | 任意时刻出错 | 让 pipeline 统一销毁链路 |
+| `callback(err)` | 任意时刻出错 | 让 pipeline 统一销毁链路 |
 
 
 ## push 输出与 callback 收尾
 
-填空处要补的是 `push`。把残留数据输出到下游。push(null) 表示结束，但 Transform 的结束由框架处理，这里只需 push 普通值。
+填空处要补的是 `push`。把残留数据输出到下游。`push(null)` 表示结束，但 Transform 的结束由框架处理，这里只需 push 普通值。
 
 **_transform 与 _flush**
 
-_transform(chunk, enc, cb) 收到一段数据，用 this.push(...) 输出零个或多个结果，最后调用 cb() 表示这段处理完；cb(err) 表示失败。_flush(cb) 在流结束前调用，用来输出残留缓冲区（如最后一行没换行的数据）。
+`_transform(chunk, enc, cb)` 收到一段数据，用 `this.push`(...) 输出零个或多个结果，最后调用 `cb()` 表示这段处理完；`cb(err)` 表示失败。`_flush(cb)` 在流结束前调用，用来输出残留缓冲区（如最后一行没换行的数据）。
 
 「_flush 的典型用途是？」的正确答案是「输出最后一段不带分隔符的残留数据」：它是保证不丢最后一条记录的关键钩子。
 
@@ -109,7 +109,7 @@ _transform(chunk, enc, cb) 收到一段数据，用 this.push(...) 输出零个�
 
 验证状态：喂入跨 chunk 的半行，观察 rest 是否保留；再在 _transform 里故意不调 cb，确认流挂住而不是报错。
 
-关于「_transform 与 _flush」：_transform(chunk, enc, cb) 收到一段数据，用 this.push(...) 输出零个或多个结果，最后调用 cb() 表示这段处理完；cb(err) 表示失败。
+关于「_transform 与 _flush」：`_transform(chunk, enc, cb)` 收到一段数据，用 `this.push`(...) 输出零个或多个结果，最后调用 `cb()` 表示这段处理完；`cb(err)` 表示失败。
 
 
 ## 对象模式按对象个数计水位
@@ -118,7 +118,7 @@ _transform(chunk, enc, cb) 收到一段数据，用 this.push(...) 输出零个�
 
 关于「示例中「ERROR 」跨了两个 chunk，最终会被合并成？」，先自己给出判断再往下看：rest 保留了前半段，与下一 chunk 拼接后才按换行切分。
 
-本讲的核心结论：_transform 处理一段、this.push 输出、cb() 收尾，三者缺一不可；跨 chunk 的残留状态放实例字段，_flush 里输出；对象模式按对象个数衡量水位；chunk 边界不等于业务记录边界，所有解析器都要自己对齐。
+本讲的核心结论：_transform 处理一段、`this.push` 输出、`cb()` 收尾，三者缺一不可；跨 chunk 的残留状态放实例字段，_flush 里输出；对象模式按对象个数衡量水位；chunk 边界不等于业务记录边界，所有解析器都要自己对齐。
 
 
 ## 逐行解析器必须跨 chunk 保留 rest

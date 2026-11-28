@@ -21,7 +21,7 @@ description: 能识别并堵住四类高频注入路径；安全与稳定性 · 
 
 注入类漏洞的共同结构是「把数据当成代码或路径解释」。四类高频注入看似不同，防线其实同构。
 
-为什么参数化查询能挡注入而字符串拼接不能？为什么禁掉 127.0.0.1 还挡不住 SSRF？为什么 Object.assign 合并用户输入会污染原型？
+为什么参数化查询能挡注入而字符串拼接不能？为什么禁掉 127.0.0.1 还挡不住 SSRF？为什么 `Object.assign` 合并用户输入会污染原型？
 
 四类注入的共同结构是「数据被当成指令或路径解释」：SQL 用参数化查询让值不参与语法解析；命令用 execFile + 数组参数而不是拼 shell；路径用 resolve 后校验前缀；递归合并对象要拒绝 __proto__/constructor/prototype 键。
 
@@ -64,11 +64,11 @@ console.log('④ SQL 注入防线：参数化查询，值永远不参与语法�
 
 ## SQL、命令、路径三条硬防线
 
-「注入与防线」按「类型」划分：SQL 对应 字符串拼 WHERE；命令 对应 exec('cmd ' + input)；路径遍历 对应 root + userPath。后面几项同样落在这套划分里：原型污染 对应 递归 merge 输入；SSRF 对应 直接 fetch(input)。最后一列「正确防线」依次是 参数化查询 / 预编译；execFile + 数组参数；resolve 后校验前缀；拒绝危险键 + null 原型。
+「注入与防线」按「类型」划分：SQL 对应 字符串拼 WHERE；命令 对应 `exec('cmd ' + input)`；路径遍历 对应 root + userPath。后面几项同样落在这套划分里：原型污染 对应 递归 merge 输入；SSRF 对应 直接 `fetch(input)`。最后一列「正确防线」依次是 参数化查询 / 预编译；execFile + 数组参数；resolve 后校验前缀；拒绝危险键 + null 原型。
 
 **SQL / 命令 / 路径**
 
-SQL 用参数化查询让值永远不被当作语法；命令执行用 execFile + 数组参数而不是拼 shell；文件路径用 path.resolve 后校验是否仍在允许的根目录内，并拒绝 .. 与绝对路。白名单比黑名单可靠。
+SQL 用参数化查询让值永远不被当作语法；命令执行用 execFile + 数组参数而不是拼 shell；文件路径用 `path.resolve` 后校验是否仍在允许的根目录内，并拒绝 .. 与绝对路。白名单比黑名单可靠。
 
 填空处要补的是 `resolve`。把相对路径解析成绝对路径再做前缀校验。先 resolve 再判断，才能挡住 .. 与绝对路径两类绕过。
 
@@ -81,10 +81,10 @@ SQL 用参数化查询让值永远不被当作语法；命令执行用 execFile 
 | 类型 | 错误写法 | 正确防线 |
 | --- | --- | --- |
 | SQL | 字符串拼 WHERE | 参数化查询 / 预编译 |
-| 命令 | exec('cmd ' + input) | execFile + 数组参数 |
+| 命令 | `exec('cmd ' + input)` | execFile + 数组参数 |
 | 路径遍历 | root + userPath | resolve 后校验前缀 |
 | 原型污染 | 递归 merge 输入 | 拒绝危险键 + null 原型 |
-| SSRF | 直接 fetch(input) | 协议/IP 白名单 + 逐跳校验 |
+| SSRF | 直接 `fetch(input)` | 协议/IP 白名单 + 逐跳校验 |
 
 
 ## 参数化查询让值不参与语法
@@ -95,7 +95,7 @@ SQL 用参数化查询让值不参与语法解析；命令执行用 execFile 加
 
 「参数化查询防注入的根本原因是？」的正确答案是「值与语法分离，值不参与 SQL 解析」：数据库驱动把值单独传输，不作为语句文本。
 
-关于「safeJoin('../../etc/passwd') 会？」，先自己给出判断再往下看：resolve 之后的结果不在 ROOT 前缀内，被白名单拒绝。
+关于「`safeJoin('../../etc/passwd')` 会？」，先自己给出判断再往下看：resolve 之后的结果不在 ROOT 前缀内，被白名单拒绝。
 
 动手验证时，「进阶：写注入回归用例」对应的是：为四类注入各写两个用例（正常输入与绕过尝试），接入 CI。
 
@@ -103,7 +103,7 @@ SQL 用参数化查询让值不参与语法解析；命令执行用 execFile 加
 ## SSRF 与原型污染
 
 
-SSRF 要校验协议、解析后的 IP（含重定向后的每一跳）、禁止内网/链路本地/云元数据地址，并限制出站域名。原型污染来自递归合并不可信对象，要拒绝 __proto__/constructor/prototype 键，或用 Object.create(null) 与结构化校验。
+SSRF 要校验协议、解析后的 IP（含重定向后的每一跳）、禁止内网/链路本地/云元数据地址，并限制出站域名。原型污染来自递归合并不可信对象，要拒绝 __proto__/constructor/prototype 键，或用 `Object.create`(null) 与结构化校验。
 
 「递归合并任意 JSON」的根因：__proto__ 污染全局行为。拒绝危险键并用无原型对象。
 
@@ -124,16 +124,16 @@ SSRF 校验要按解析后的 IP 而不是字符串黑名单：十进制/十六�
 
 「基础：补 IPv6 与重定向防护」要验证的是：扩展 SSRF 校验，覆盖 ::1、fd00::/8 与 fetch 的 redirect 逐跳检查。动手时把 「用 redirect: 'manual'」、「每跳重新校验」 作为观察点。自动跟随重定向会把校验结果作废。
 
-关于「SQL / 命令 / 路径」：SQL 用参数化查询让值永远不被当作语法；命令执行用 execFile + 数组参数而不是拼 shell；文件路径用 path.resolve 后校验是否仍在允许的根目录内，并拒绝 .. 与绝对路。
+关于「SQL / 命令 / 路径」：SQL 用参数化查询让值永远不被当作语法；命令执行用 execFile + 数组参数而不是拼 shell；文件路径用 `path.resolve` 后校验是否仍在允许的根目录内，并拒绝 .. 与绝对路。
 
 
 ## 原型污染来自递归合并不可信对象
 
-原型污染来自递归合并不可信对象：恶意 JSON 里带 __proto__ 会让 Object.prototype 被改写，影响全局行为。用 Object.create(null) 做目标、过滤危险键、或用结构化校验代替任意 merge。
+原型污染来自递归合并不可信对象：恶意 JSON 里带 __proto__ 会让 `Object.prototype` 被改写，影响全局行为。用 `Object.create`(null) 做目标、过滤危险键、或用结构化校验代替任意 merge。
 
 「只校验首次请求的 URL」的根因：重定向可跳到内网。逐跳解析并校验 IP。
 
-把原型污染连起来：递归合并不可信对象要拒绝 __proto__/constructor/prototype 键，用 Object.create(null) 做目标。
+把原型污染连起来：递归合并不可信对象要拒绝 __proto__/constructor/prototype 键，用 `Object.create`(null) 做目标。
 
 收束时把四类注入各写两个回归用例接进 CI，安全修复才不会在下一次重构里被改回去。
 

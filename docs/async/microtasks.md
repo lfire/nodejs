@@ -19,7 +19,7 @@ description: 能解释微任务插队导致的定时器饥饿；事件循环与�
 
 ## nextTick 比 Promise 还要早
 
-「调度优先级」按「机制」划分：同步代码 对应 调用栈；process.nextTick 对应 nextTickQueue；Promise.then / queueMicrotask 对应 microTaskQueue。后面几项同样落在这套划分里：setTimeout(0) 对应 timers 阶段；setImmediate 对应 check 阶段。最后一列「相对顺序」依次是 最先；栈清空后最先排空；nextTick 之后；下一轮循环。
+「调度优先级」按「机制」划分：同步代码 对应 调用栈；`process.nextTick` 对应 nextTickQueue；`Promise.then` / queueMicrotask 对应 microTaskQueue。后面几项同样落在这套划分里：`setTimeout(0)` 对应 timers 阶段；setImmediate 对应 check 阶段。最后一列「相对顺序」依次是 最先；栈清空后最先排空；nextTick 之后；下一轮循环。
 
 **两个队列，两个优先级**
 
@@ -58,17 +58,17 @@ chunk(2)
 | 机制 | 所在队列 | 相对顺序 |
 | --- | --- | --- |
 | 同步代码 | 调用栈 | 最先 |
-| process.nextTick | nextTickQueue | 栈清空后最先排空 |
-| Promise.then / queueMicrotask | microTaskQueue | nextTick 之后 |
-| setTimeout(0) | timers 阶段 | 下一轮循环 |
+| `process.nextTick` | nextTickQueue | 栈清空后最先排空 |
+| `Promise.then` / queueMicrotask | microTaskQueue | nextTick 之后 |
+| `setTimeout(0)` | timers 阶段 | 下一轮循环 |
 | setImmediate | check 阶段 | poll 之后 |
 
 
 ## 两个队列、两个优先级
 
-Node 有两套高优先级队列：在同一个宏任务回调内，nextTickQueue 在当前操作结束后最先排空，microTaskQueue 紧随其后，之后才进入下一个事件循环阶段。process.nextTick 的命名容易误解——它执行得比 Promise 微任务更早，且插在当前操作尾部而不是「下一轮」。注意 ESM 模块顶层求值本身就在一个微任务里，此时 nextTick 要等当前微任务结束，Promise.then 反而先打印；把注册放进 setImmediate 回调即可观察到标准的 nextTick 优先顺序。
+Node 有两套高优先级队列：在同一个宏任务回调内，nextTickQueue 在当前操作结束后最先排空，microTaskQueue 紧随其后，之后才进入下一个事件循环阶段。`process.nextTick` 的命名容易误解——它执行得比 Promise 微任务更早，且插在当前操作尾部而不是「下一轮」。注意 ESM 模块顶层求值本身就在一个微任务里，此时 nextTick 要等当前微任务结束，`Promise.then` 反而先打印；把注册放进 setImmediate 回调即可观察到标准的 nextTick 优先顺序。
 
-验证优先级有个稳妥实验：注册 nextTick、Promise.then、queueMicrotask、setTimeout(0)、setImmediate 各一个，观察输出；再写一个有上限的递归微任务循环（比如 100 万次），观察定时器是否被推迟到循环结束。两个实验分别说明顺序与饥饿。
+验证优先级有个稳妥实验：注册 nextTick、`Promise.then`、queueMicrotask、`setTimeout(0)`、setImmediate 各一个，观察输出；再写一个有上限的递归微任务循环（比如 100 万次），观察定时器是否被推迟到循环结束。两个实验分别说明顺序与饥饿。
 
 nextTick 的设计初衷是让 API 在构造后、事件触发前完成回调注册（例如 EventEmitter 在构造后立即 emit），新代码多数场景应优先 queueMicrotask。ALS 与 async_hooks 都建立在异步资源追踪之上，钩子用得多时 nextTick 的调度顺序也会影响可观测数据。
 
@@ -77,7 +77,7 @@ nextTick 的设计初衷是让 API 在构造后、事件触发前完成回调注
 
 nextTickQueue 在同一个宏任务回调内先于 microTaskQueue 排空，因此常说「nextTick 比 Promise 微任务更早」。但这条结论有前提：ESM 模块顶层求值本身就发生在一个微任务里，此时 nextTick 要等当前微任务结束才轮到，本讲示例里 [3] Promise 反而先于 [2] 打印。想稳定观察 nextTick 优先，应把注册放进 setImmediate 或 IO 回调这类宏任务回调里；递归使用还会无限延长当前操作，使 poll 阶段永远得不到机会。
 
-「在 setImmediate 回调里同时注册 nextTick 与 Promise.then，谁先执行？」的正确答案是「nextTick」：nextTickQueue 在同一个宏任务回调内先于微任务队列排空；ESM 模块顶层求值是微任务，属于例外。
+「在 setImmediate 回调里同时注册 nextTick 与 `Promise.then`，谁先执行？」的正确答案是「nextTick」：nextTickQueue 在同一个宏任务回调内先于微任务队列排空；ESM 模块顶层求值是微任务，属于例外。
 
 「以为 nextTick 是「下一个 tick」」的根因：它其实在当前操作尾部执行。命名误导，按「当前操作结束前」理解。
 
@@ -110,7 +110,7 @@ nextTickQueue 在同一个宏任务回调内先于 microTaskQueue 排空，因�
 
 ## 递归微任务为什么让服务无响应
 
-为什么 process.nextTick 比 Promise.then 还早？为什么一个递归的 queueMicrotask 会让服务停止响应？为什么 Node 官方文档建议多数场景优先用 queueMicrotask？
+为什么 `process.nextTick` 比 `Promise.then` 还早？为什么一个递归的 queueMicrotask 会让服务停止响应？为什么 Node 官方文档建议多数场景优先用 queueMicrotask？
 
 「递归 nextTick 导致服务无响应」的根因：nextTickQueue 在本轮被反复填满。改成 setImmediate 分批，让每轮循环都能推进。
 

@@ -23,14 +23,14 @@ description: 全站出现的关键术语与一句话定义。
 | 错误链 | 通过 cause 把多层包装的异常串起来，排障时能从表层现象一路追到根因。 | [第 014 讲](/basics/errors) |
 | thenable | 任何带 then 方法的对象；Promise 会异步展开它并跟随其最终状态。 | [第 015 讲](/basics/capstone) |
 | 长任务 | 在主线程上连续执行、使其它回调无法及时被取出的一段同步代码。 | [第 016 讲](/runtime/architecture) |
-| module.exports | CommonJS 模块真正对外导出的对象，被 require 缓存并返回；exports 只是它的初始引用。 | [第 017 讲](/runtime/commonjs) |
+| `module.exports` | CommonJS 模块真正对外导出的对象，被 require 缓存并返回；exports 只是它的初始引用。 | [第 017 讲](/runtime/commonjs) |
 | 活绑定 | 导入变量与导出变量指向同一个绑定，导出方后续赋值会实时反映到所有导入方。 | [第 018 讲](/runtime/esm) |
 | 条件导出 | 按运行环境（import/require/node/browser）选择不同实现文件的 exports 子字段。 | [第 019 讲](/runtime/dual-package) |
-| files | package.json 中声明的发布白名单；未声明时按 .npmignore/.gitignore 排除，但核心元数据文件始终包含。 | [第 020 讲](/runtime/package-json) |
-| 幽灵依赖 | 代码使用了未在 package.json 声明、但因依赖提升而恰好可解析的包，换环境即失效。 | [第 021 讲](/runtime/dependency-tree) |
+| files | `package.json` 中声明的发布白名单；未声明时按 .npmignore/.gitignore 排除，但核心元数据文件始终包含。 | [第 020 讲](/runtime/package-json) |
+| 幽灵依赖 | 代码使用了未在 `package.json` 声明、但因依赖提升而恰好可解析的包，换环境即失效。 | [第 021 讲](/runtime/dependency-tree) |
 | shebang | 脚本首行的 #!/usr/bin/env node，告诉操作系统用哪个解释器执行该文件。 | [第 022 讲](/runtime/scripts-bin) |
 | 堆外内存 | 由 Node 直接向系统申请、不受 V8 堆上限约束的内存区域，Buffer 就分配在这里。 | [第 023 讲](/runtime/buffer) |
-| FileHandle | fs.promises 里代表一个已打开文件的对象，提供读写与 close，生命周期需要显式管理。 | [第 024 讲](/runtime/fs) |
+| FileHandle | `fs.promises` 里代表一个已打开文件的对象，提供读写与 close，生命周期需要显式管理。 | [第 024 讲](/runtime/fs) |
 | 退出码 | 进程结束时返回给调用方的整数，0 成功、非 0 失败；是 CLI 被自动化消费的接口。 | [第 025 讲](/runtime/capstone) |
 | tick | 事件循环从 timers 到 close callbacks 走完一轮的过程；一轮里可能执行多个回调。 | [第 026 讲](/async/event-loop) |
 | 事件循环饥饿 | 微任务或同步任务持续占满当前轮，使 timers/poll/check 等阶段永远得不到执行机会。 | [第 027 讲](/async/microtasks) |

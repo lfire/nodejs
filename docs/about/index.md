@@ -21,7 +21,7 @@ description: 内容编排思路、体系设计与维护约定。
 
 ## 参考与扩展
 
-主线参考了《Node.js工程师养成计划》与《构建千万级高可用企业级Node.js应用》两门课程的章节结构，并补齐了它们没有展开的 JS 语言地基、事件循环、Stream / Buffer、V8 与 libuv 源码、TypeScript 工程化与云原生部分。逐章映射见[参考课程对照](/topics/reference-map)。
+主线参考了《`Node.js工程师养成计划`》与《构建千万级高可用企业级Node.js应用》两门课程的章节结构，并补齐了它们没有展开的 JS 语言地基、事件循环、Stream / Buffer、V8 与 libuv 源码、TypeScript 工程化与云原生部分。逐章映射见[参考课程对照](/topics/reference-map)。
 
 ## 维护约定
 

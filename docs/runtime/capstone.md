@@ -26,7 +26,7 @@ description: 能完成从脚手架到 npm publish 的完整闭环；运行时、
 
 先把「退出码」的范围划清楚：进程结束时返回给调用方的整数，0 成功、非 0 失败；是 CLI 被自动化消费的接口。后面凡是用到这个词的判断，都以此处定义为准。
 
-退出码是有语义的接口：0 成功、1 运行时失败、2 用法错误，写 stderr 的是诊断信息、写 stdout 的是结果，方便管道与 CI 消费。用 process.exitCode 而不是 process.exit()，让事件循环有机会排空未完成的异步写日志与连接。
+退出码是有语义的接口：0 成功、1 运行时失败、2 用法错误，写 stderr 的是诊断信息、写 stdout 的是结果，方便管道与 CI 消费。用 `process.exitCode` 而不是 `process.exit()`，让事件循环有机会排空未完成的异步写日志与连接。
 
 **验收清单**
 
@@ -58,9 +58,9 @@ description: 能完成从脚手架到 npm publish 的完整闭环；运行时、
 
 bin/cli.mjs 只管 argv 与退出码，src/core.mjs 放纯逻辑，src/args.mjs 管参数。核心逻辑不依赖 process 才能被单测直接 import；逐行读取用 createReadStream 配 readline，内存只与单行长度相关；写报告用临时文件加 rename。
 
-CLI 的分层不按功能数量而按可测试性：bin/cli.mjs 解析 argv 与决定退出码，args.mjs 做纯参数解析，prompt.mjs 负责交互补缺，core.mjs 放业务逻辑。core 不引用 process，才能被 node:test 直接 import 测试，不必启动子进程。
+CLI 的分层不按功能数量而按可测试性：bin/cli.mjs 解析 argv 与决定退出码，`args.mjs` 做纯参数解析，`prompt.mjs` 负责交互补缺，`core.mjs` 放业务逻辑。core 不引用 process，才能被 `node:test` 直接 import 测试，不必启动子进程。
 
-填空处要补的是 `exitCode`。设置退出码而不是立即退出，让清理有机会完成。process.exitCode 允许事件循环排空；process.exit() 会截断未完成的异步写操作。
+填空处要补的是 `exitCode`。设置退出码而不是立即退出，让清理有机会完成。`process.exitCode` 允许事件循环排空；`process.exit()` 会截断未完成的异步写操作。
 
 把退出码和 CI 连起来：CLI 被脚本调用时，非零退出码是唯一的失败信号。把「参数错 2 / 运行错 1 / 成功 0」写进 README，调用方才能正确分支。
 
@@ -68,11 +68,11 @@ CLI 的分层不按功能数量而按可测试性：bin/cli.mjs 解析 argv 与�
 ## 错误与退出码
 
 
-参数错误用 exit code 2，运行时错误用 1，成功 0；错误信息写 stderr，结果写 stdout。CLI 的所有异步分支都要 await，顶层 main() 用 catch 统一兜底，避免 unhandledRejection。
+参数错误用 exit code 2，运行时错误用 1，成功 0；错误信息写 stderr，结果写 stdout。CLI 的所有异步分支都要 await，顶层 `main()` 用 catch 统一兜底，避免 unhandledRejection。
 
-「把全部逻辑写进 cli.mjs」的根因：核心逻辑无法被 import 与测试。拆出 src/core.mjs，CLI 只做 I/O 与退出码。
+「把全部逻辑写进 `cli.mjs`」的根因：核心逻辑无法被 import 与测试。拆出 src/core.mjs，CLI 只做 I/O 与退出码。
 
-「catch 里只 console.log 就继续」的根因：退出码仍是 0，CI 无法判定失败。设置 process.exitCode 并给出明确错误。
+「catch 里只 `console.log` 就继续」的根因：退出码仍是 0，CI 无法判定失败。设置 `process.exitCode` 并给出明确错误。
 
 参数设计要兼顾人与自动化：--help 输出完整用法与示例，--yes 跳过所有问答使用默认值，缺必填参数时给明确提示而不是抛栈。问答是补缺而不是替代参数，脚本场景必须能完全非交互运行。
 
@@ -136,7 +136,7 @@ console.log('提示：把 main() 包进 try/catch，参数错误用 process.exit
 
 关于「for await (const line of rl) 读取大文件时内存占用主要取决于？」，先自己给出判断再往下看：逐行拉取，一次只持有一行；极端长行才是内存风险点。
 
-「基础：补参数解析」要验证的是：给 CLI 加 --filter 与 --help，缺文件参数时打印用法并退出码 2。动手时把 「解析 process.argv.slice(2)」、「帮助写 stdout，错误写 stderr」 作为观察点。退出码是脚本被 CI 与其它工具消费的接口。
+「基础：补参数解析」要验证的是：给 CLI 加 --filter 与 --help，缺文件参数时打印用法并退出码 2。动手时把 「解析 `process.argv.slice`(2)」、「帮助写 stdout，错误写 stderr」 作为观察点。退出码是脚本被 CI 与其它工具消费的接口。
 
 关于「目录与入口设计」：把解析、核心逻辑、CLI 输出分成三个模块：bin/cli.mjs 只负责参数与退出码，src/core.mjs 是纯逻辑（便于测试），src/args.mjs 处理 argv。
 
@@ -155,9 +155,9 @@ console.log('提示：把 main() 包进 try/catch，参数错误用 process.exit
 
 | 现象 | 真正的原因 | 怎么改 |
 | --- | --- | --- |
-| 把全部逻辑写进 cli.mjs | 核心逻辑无法被 import 与测试 | 拆出 src/core.mjs，CLI 只做 I/O 与退出码 |
+| 把全部逻辑写进 `cli.mjs` | 核心逻辑无法被 import 与测试 | 拆出 src/core.mjs，CLI 只做 I/O 与退出码 |
 | 用 readFile 读整个日志 | 内存随文件大小线性增长 | 改用 createReadStream + for await |
-| catch 里只 console.log 就继续 | 退出码仍是 0，CI 无法判定失败 | 设置 process.exitCode 并给出明确错误 |
+| catch 里只 `console.log` 就继续 | 退出码仍是 0，CI 无法判定失败 | 设置 `process.exitCode` 并给出明确错误 |
 
 <StepBox title='发布一个可用的 CLI 包 · 排查顺序' :steps='[{"title":"排查：把全部逻辑写进 cli.mjs","body":"根因：核心逻辑无法被 import 与测试。修正：拆出 src/core.mjs，CLI 只做 I/O 与退出码。"},{"title":"排查：用 readFile 读整个日志","body":"根因：内存随文件大小线性增长。修正：改用 createReadStream + for await。"},{"title":"排查：catch 里只 console.log 就继续","body":"根因：退出码仍是 0，CI 无法判定失败。修正：设置 process.exitCode 并给出明确错误。"}]' startLabel='从第一步开始' />
 

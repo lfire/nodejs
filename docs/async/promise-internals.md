@@ -19,11 +19,11 @@ Promise 的基本状态机在 L1 讲过，这里补工程里真正会咬人的�
 
 ## race 超时之后原任务还在跑吗
 
-一个返回 { then(resolve) { ... } } 的对象能不能被 await？Promise.race 里超时之后原请求还在跑吗？为什么有的 rejection 只在下一轮循环才报未处理？把这三个问题答清，才算真的会用 Promise。
+一个返回 { `then(resolve)` { ... } } 的对象能不能被 await？`Promise.race` 里超时之后原请求还在跑吗？为什么有的 rejection 只在下一轮循环才报未处理？把这三个问题答清，才算真的会用 Promise。
 
 race 实现的超时只是「不再等待」，不是「取消」。如果原任务是写库或扣款，超时后它仍可能完成并产生副作用。真正的取消要把 AbortSignal 一路透传到 fetch、定时器、数据库驱动与业务循环，让任务在检查点自行停止。
 
-await 或 Promise.resolve 遇到带 then 方法的对象会异步调用它并防重入，所以第三方 thenable 可能永远不 settle。race 只取第一个 settled，其余任务仍在运行；allSettled 永远等全部完成。unhandledRejection 在某轮循环结束时仍无 handler 才判定。
+await 或 `Promise.resolve` 遇到带 then 方法的对象会异步调用它并防重入，所以第三方 thenable 可能永远不 settle。race 只取第一个 settled，其余任务仍在运行；allSettled 永远等全部完成。unhandledRejection 在某轮循环结束时仍无 handler 才判定。
 
 **组合器与未处理拒绝**
 
@@ -63,7 +63,7 @@ Promise.reject('未挂 catch')
 
 **thenable 与展开规则**
 
-await / Promise.resolve 遇到带 then 方法的对象会异步调用它，把 resolve/reject 交给对方决定，并且防重入。这是跨库互操作的基础，也意味着一个「看起来像 Promise」的第三方对象可能永远不 settle——所以超时与取消必须自己加。
+await / `Promise.resolve` 遇到带 then 方法的对象会异步调用它，把 resolve/reject 交给对方决定，并且防重入。这是跨库互操作的基础，也意味着一个「看起来像 Promise」的第三方对象可能永远不 settle——所以超时与取消必须自己加。
 
 「组合器对照」按「组合器」划分：all 对应 全部成功；allSettled 对应 永远成功；race 对应 第一个 settled。后面几项同样落在这套划分里：any 对应 第一个成功。最后一列「其它任务」依次是 失败后其余仍继续；等全部结束；其余仍继续；全部失败才 AggregateError。
 
@@ -73,7 +73,7 @@ Promise Resolution Procedure 规定 resolve 收到带 then 方法的对象时要
 
 验证组合器：构造成功/失败/慢三个任务，分别跑 all/allSettled/race/any，记录结果与耗时；再让被 race 放弃的任务写日志，确认它仍在运行。
 
-动手验证时，「基础：写一个可取消的超时」对应的是：实现 withTimeout(promise, ms)，要求超时后既能抛错又能让传入的 AbortController 触发取消。
+动手验证时，「基础：写一个可取消的超时」对应的是：实现 `withTimeout(promise, ms)`，要求超时后既能抛错又能让传入的 AbortController 触发取消。
 
 **组合器对照**
 
@@ -91,7 +91,7 @@ Promise Resolution Procedure 规定 resolve 收到带 then 方法的对象时要
 
 「thenable 永不 settle 导致挂死」的根因：第三方对象不调用 resolve。一律加超时兜底。
 
-关于「await { then(r) { r(1) } } 的结果是？」，先自己给出判断再往下看：await 会把 thenable 异步展开，由对方调用 resolve 决定最终值。
+关于「await { `then(r)` { `r(1)` } } 的结果是？」，先自己给出判断再往下看：await 会把 thenable 异步展开，由对方调用 resolve 决定最终值。
 
 「unhandledRejection 在什么时候被判定？」的正确答案是「某轮循环结束时仍无处理器的 Promise」：晚一拍补 catch 可能消除告警，但依赖这个时序是脆弱写法。
 
@@ -138,13 +138,13 @@ unhandledRejection 在某轮循环结束仍无处理器时才判定，所以晚�
 
 ## 取消必须靠 AbortSignal 协作
 
-「Promise.race 超时后，被放弃的任务会？」的正确答案是「继续运行直至完成」：race 只是不再等待它；取消需要 AbortSignal 协作。
+「`Promise.race` 超时后，被放弃的任务会？」的正确答案是「继续运行直至完成」：race 只是不再等待它；取消需要 AbortSignal 协作。
 
 race 实现的超时只是「不再等待」，不是「取消」；要真正停手必须把 AbortSignal 一路透传到 fetch、定时器和业务循环。创建 Promise 时就挂 catch，不要依赖晚一拍补处理器消除告警。
 
-「基础：写一个可取消的超时」要验证的是：实现 withTimeout(promise, ms)，要求超时后既能抛错又能让传入的 AbortController 触发取消。动手时把 「race + controller.abort()」、「finally 清理定时器」 作为观察点。关键是把 signal 交给任务本身，而不是只包一层 race。
+「基础：写一个可取消的超时」要验证的是：实现 `withTimeout(promise, ms)`，要求超时后既能抛错又能让传入的 AbortController 触发取消。动手时把 「race + `controller.abort()`」、「finally 清理定时器」 作为观察点。关键是把 signal 交给任务本身，而不是只包一层 race。
 
-关于「thenable 与展开规则」：await / Promise.resolve 遇到带 then 方法的对象会异步调用它，把 resolve/reject 交给对方决定，并且防重入。
+关于「thenable 与展开规则」：await / `Promise.resolve` 遇到带 then 方法的对象会异步调用它，把 resolve/reject 交给对方决定，并且防重入。
 
 <Exercise title='基础：写一个可取消的超时' task='实现 withTimeout(promise, ms)，要求超时后既能抛错又能让传入的 AbortController 触发取消。' :hints='["race + controller.abort()","finally 清理定时器"]' solution='async function withTimeout(p, ms) {\n  const c = new AbortController()\n  const t = setTimeout(() =&gt; c.abort(), ms)\n  try { return await p(c.signal) } finally { clearTimeout(t) }\n}' explain='关键是把 signal 交给任务本身，而不是只包一层 race。' />
 

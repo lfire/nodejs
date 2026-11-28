@@ -19,7 +19,7 @@ Node 标准库之下是 libuv：它用 uv_handle_t 表示长期存在的资源�
 
 ## Node 的六阶段来自 uv_run
 
-一个已建立但空闲的 TCP 连接为什么能阻止进程退出，而一个已完成的 fs.readFile 不能？为什么 close 一个句柄时还要等 close 回调？
+一个已建立但空闲的 TCP 连接为什么能阻止进程退出，而一个已完成的 `fs.readFile` 不能？为什么 close 一个句柄时还要等 close 回调？
 
 uv_run 的一轮依次更新时间、跑到期定时器、处理 pending 与 idle/prepare、进入 uv__io_poll 等待 IO 就绪、执行 check（对应 setImmediate）、最后处理 closing handles。Node 的六阶段概念就是这段代码的映射。
 
@@ -35,12 +35,12 @@ Node 的「异步资源」概念直接映射 libuv 的这两个结构，async_ho
 | --- | --- | --- |
 | uv_handle_t | 长期，可 ref/unref | TCP 句柄、定时器、信号 |
 | uv_req_t | 一次操作，完成即销毁 | uv_fs_t、uv_write_t、uv_connect_t |
-| close 回调 | 在途请求结束后触发 | socket.close / handle.close |
+| close 回调 | 在途请求结束后触发 | `socket.close` / `handle.close` |
 
 
 ## uv_handle_t 与 uv_req_t 的生命周期
 
-「句柄与请求」按「结构」划分：uv_handle_t 对应 长期，可 ref/unref；uv_req_t 对应 一次操作，完成即销毁；close 回调 对应 在途请求结束后触发。最后一列「例子」依次是 TCP 句柄、定时器、信号；uv_fs_t、uv_write_t、uv_connect_t；socket.close / handle.close。
+「句柄与请求」按「结构」划分：uv_handle_t 对应 长期，可 ref/unref；uv_req_t 对应 一次操作，完成即销毁；close 回调 对应 在途请求结束后触发。最后一列「例子」依次是 TCP 句柄、定时器、信号；uv_fs_t、uv_write_t、uv_connect_t；`socket.close` / `handle.close`。
 
 uv_handle_t 表示长期资源（TCP 句柄、定时器、信号、async、fs_event），有 ref 计数；uv_req_t 表示一次操作（uv_fs_t、uv_write_t、uv_connect_t），完成后即销毁。只有引用中的活跃句柄参与进程退出判定。
 
@@ -57,7 +57,7 @@ uv_handle_t 表示长期资源（TCP 句柄、定时器、信号、async、fs_ev
 
 「把请求当句柄长期持有」的根因：请求完成后即失效。需要长期资源就显式创建句柄。
 
-「以为 close() 立即释放资源」的根因：close 回调才代表真正回收。把收尾逻辑放进 close 回调。
+「以为 `close()` 立即释放资源」的根因：close 回调才代表真正回收。把收尾逻辑放进 close 回调。
 
 本讲的核心结论：libuv 用 uv_handle_t 表示长期资源、uv_req_t 表示一次操作；进程退出判据是「没有引用中的活跃句柄与请求」；close 回调才代表真正回收，用于收尾；unref 让句柄不参与退出判定，但资源仍然存在。
 
@@ -70,7 +70,7 @@ close 单列一个阶段是因为句柄上可能还有在途请求：先标记�
 
 poll 的超时由最近定时器与是否有 check/idle 任务决定；close 回调单列一阶段是因为要等句柄上的在途请求全部完成。理解这些就能解释「服务空闲时 CPU 为零却仍活着」。
 
-验证句柄类型：用 getActiveResourcesInfo() 观察 server、timer、fs watcher 对应的资源名，再逐个 close 看活跃列表如何缩短。
+验证句柄类型：用 `getActiveResourcesInfo()` 观察 server、timer、fs watcher 对应的资源名，再逐个 close 看活跃列表如何缩短。
 
 动手验证时，「基础：让进程退出」对应的是：写一个含监听套接字与定时器却不退出的脚本，逐步 unref/close 直到能自然退出。
 
@@ -119,7 +119,7 @@ console.log('unref + close 之后进程可以自然退出')
 
 ## 把 readFile 的调用链一路画到底
 
-把源码视角落到验证：选 node:fs，沿 lib/fs.js → internalBinding('fs') → src/node_file.cc → uv_fs_read 画一条调用链；再用 getActiveResourcesInfo() 观察句柄类型。前者说明分层，后者说明生命周期。
+把源码视角落到验证：选 `node:fs`，沿 lib/fs.js → `internalBinding('fs')` → src/node_file.cc → uv_fs_read 画一条调用链；再用 `getActiveResourcesInfo()` 观察句柄类型。前者说明分层，后者说明生命周期。
 
 关于「一个已 unref 的定时器会阻止进程退出吗？」，先自己给出判断再往下看：unref 把它从活跃引用计数里摘掉，但进程存活期间它仍会触发。
 
@@ -131,7 +131,7 @@ console.log('unref + close 之后进程可以自然退出')
 
 | 现象 | 真正的原因 | 怎么改 |
 | --- | --- | --- |
-| 以为 close() 立即释放资源 | close 回调才代表真正回收 | 把收尾逻辑放进 close 回调 |
+| 以为 `close()` 立即释放资源 | close 回调才代表真正回收 | 把收尾逻辑放进 close 回调 |
 | 忘记 unref 守护定时器 | 进程永不退出 | unref 或退出流程里 clear |
 | 把请求当句柄长期持有 | 请求完成后即失效 | 需要长期资源就显式创建句柄 |
 

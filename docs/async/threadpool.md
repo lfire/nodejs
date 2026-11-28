@@ -51,11 +51,11 @@ console.log('提示：分别用 UV_THREADPOOL_SIZE=1 / 4 / 8 运行对比')
 ## 哪些 API 会提交到线程池
 
 
-fs 的大多数异步操作、dns.lookup、crypto.pbkdf2/scrypt/randomBytes 的部分路径、zlib 的异步方法会提交任务；而 net/http 的 socket 等待由内核与 epoll/kqueue 承担，不占线程。同步版本（*Sync）直接在主线程执行，也不占池。
+fs 的大多数异步操作、`dns.lookup`、crypto.pbkdf2/scrypt/randomBytes 的部分路径、zlib 的异步方法会提交任务；而 net/http 的 socket 等待由内核与 epoll/kqueue 承担，不占线程。同步版本（*Sync）直接在主线程执行，也不占池。
 
-「API 归属」按「操作」划分：http 请求等待 对应 内核 + libuv 轮询；fs.promises.readFile 对应 线程池；crypto.pbkdf2 对应 线程池。后面几项同样落在这套划分里：crypto.pbkdf2Sync 对应 JS 主线程；dns.lookup 对应 线程池。最后一列「是否占主线程」依次是 否；否；否；是。
+「API 归属」按「操作」划分：http 请求等待 对应 内核 + libuv 轮询；`fs.promises.readFile` 对应 线程池；`crypto.pbkdf2` 对应 线程池。后面几项同样落在这套划分里：`crypto.pbkdf2Sync` 对应 JS 主线程；`dns.lookup` 对应 线程池。最后一列「是否占主线程」依次是 否；否；否；是。
 
-libuv 线程池默认 4 条，环境变量 UV_THREADPOOL_SIZE 必须在进程启动前设置，运行中修改无效。提交到池里的典型任务包括 fs 多数异步操作、dns.lookup、crypto.pbkdf2/scrypt、部分 zlib 方法；每个任务完成后把结果放回事件循环，由主线程消费 JS 回调。
+libuv 线程池默认 4 条，环境变量 UV_THREADPOOL_SIZE 必须在进程启动前设置，运行中修改无效。提交到池里的典型任务包括 fs 多数异步操作、`dns.lookup`、crypto.pbkdf2/scrypt、部分 zlib 方法；每个任务完成后把结果放回事件循环，由主线程消费 JS 回调。
 
 网络 socket 不需要线程池，是因为 epoll/kqueue/IOCP 能直接告知「哪个 fd 就绪」；而文件系统在多数平台上没有等价的高效就绪通知，只能用线程把阻塞的 read 包装成异步。这个区别决定了「IO 密集」在不同 API 上的成本模型并不相同。
 
@@ -64,10 +64,10 @@ libuv 线程池默认 4 条，环境变量 UV_THREADPOOL_SIZE 必须在进程启
 | 操作 | 承担者 | 是否占主线程 |
 | --- | --- | --- |
 | http 请求等待 | 内核 + libuv 轮询 | 否 |
-| fs.promises.readFile | 线程池 | 否 |
-| crypto.pbkdf2 | 线程池 | 否 |
-| crypto.pbkdf2Sync | JS 主线程 | 是 |
-| dns.lookup | 线程池 | 否 |
+| `fs.promises.readFile` | 线程池 | 否 |
+| `crypto.pbkdf2` | 线程池 | 否 |
+| `crypto.pbkdf2Sync` | JS 主线程 | 是 |
+| `dns.lookup` | 线程池 | 否 |
 
 
 ## 哪些 API 会占线程池
@@ -154,7 +154,7 @@ libuv 线程池默认 4 条，环境变量 UV_THREADPOOL_SIZE 必须在进程启
 
 把线程池和 worker 连起来：池解决「别阻塞主线程」，worker 解决「用多核算力」。把 CPU 密集任务塞进池只是换地方占核，扩容要看 CPU 核数。
 
-把线程池和文件 IO 连起来：fs.readFile 的等待在线程池，但 JS 回调仍在主线程执行。若回调里做重计算，池再大也救不了主线程。
+把线程池和文件 IO 连起来：`fs.readFile` 的等待在线程池，但 JS 回调仍在主线程执行。若回调里做重计算，池再大也救不了主线程。
 
 <KnowledgeCard title='第 029 讲 · 一页纸速记' :points='["文件/DNS/部分 crypto 与 zlib 走默认 4 线程的 libuv 池","socket 等待由内核就绪通知承担，不占线程池","池解决主线程响应性，不增加 CPU 算力","UV_THREADPOOL_SIZE 需启动前设置并按压测取值"]' :pitfalls='["把线程池当成 CPU 扩容手段","UV_THREADPOOL_SIZE 调得过大","把文件 IO 变慢误判为网络故障"]' summary='线程池清楚了，下一讲回到 Promise 本身：thenable、组合器与未处理拒绝的细节。' />
 

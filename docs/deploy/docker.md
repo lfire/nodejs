@@ -75,7 +75,7 @@ console.log('.dockerignore 至少要排除 node_modules .git dist 日志与本�
 
 **多阶段与层缓存**
 
-builder 阶段装全部依赖并构建产物；runtime 阶段只复制 dist、package.json 与生产依赖，用 npm ci --omit=dev。把变动少的层（锁文件、依赖安装）放在前面，利用构建缓存；.dockerignore 排除 node_modules、.git、日志与本地产物。
+builder 阶段装全部依赖并构建产物；runtime 阶段只复制 dist、`package.json` 与生产依赖，用 npm ci --omit=dev。把变动少的层（锁文件、依赖安装）放在前面，利用构建缓存；.dockerignore 排除 node_modules、.git、日志与本地产物。
 
 
 ### 可复现与安全
@@ -94,7 +94,7 @@ builder 阶段装全部依赖并构建产物；runtime 阶段只复制 dist、pa
 
 填空处要补的是 `omit`。跳过 devDependencies。它同时减小镜像体积与潜在漏洞面。
 
-多阶段构建把 builder 与 runtime 分开：builder 装全部依赖并构建，runtime 只复制 dist、package.json 与锁文件，再 npm ci --omit=dev 装生产依赖。这样镜像不含编译工具链与开发依赖，体积与漏洞面同时下降。
+多阶段构建把 builder 与 runtime 分开：builder 装全部依赖并构建，runtime 只复制 dist、`package.json` 与锁文件，再 npm ci --omit=dev 装生产依赖。这样镜像不含编译工具链与开发依赖，体积与漏洞面同时下降。
 
 「基础：补 .dockerignore」要验证的是：写一份 .dockerignore，并说明每一项排除了什么、为什么会影响缓存或安全。动手时把 「排除 .env」、「排除本地 node_modules」 作为观察点。漏掉 .env 会直接把本地密钥打进镜像层。
 

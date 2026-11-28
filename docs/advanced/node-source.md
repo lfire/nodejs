@@ -21,7 +21,7 @@ description: 能从入口跟到环境创建与事件循环启动；源码、性�
 
 读 Node 源码不是为了改它，而是把前面所有「据说」变成可验证的事实：进程怎么启动、内置模块怎么注册、事件循环在哪里进入。
 
-执行 node app.mjs 之后，C++ 层先做了什么？node:fs 的 JS 与 C++ 边界在哪？为什么有些全局对象不需要 import？
+执行 node `app.mjs` 之后，C++ 层先做了什么？`node:fs` 的 JS 与 C++ 边界在哪？为什么有些全局对象不需要 import？
 
 引导脚本 lib/internal/bootstrap/node.js 负责把 process、Buffer、定时器等挂到全局，还处理内置模块注册与 internalBinding 桥接。所以文件第一行能读 process 不是语言特性，而是宿主提前注入的结果。
 
@@ -47,7 +47,7 @@ console.log('内置模块边界: lib/*.js (JS) <-> src/*.cc (C++) <-> deps/uv (l
 
 「源码分层」按「目录」划分：src/ 对应 C++ 启动与绑定；lib/ 对应 JS 标准库与引导；deps/v8 对应 JS 引擎。后面几项同样落在这套划分里：deps/uv 对应 事件循环与线程池。最后一列「关注点」依次是 Environment、async_wrap；bootstrap、internal/*；编译、GC；uv_run、句柄。
 
-源码分三层：src/ 是 C++ 实现（node_main.cc、env.cc、async_wrap 等），lib/ 是 JS 标准库与引导脚本（internal/bootstrap），deps/ 放 V8、libuv、openssl、c-ares 等依赖。启动从 node_main.cc 进入，创建 Isolate 与 Environment，加载内置模块，执行入口，最后 uv_run。
+源码分三层：src/ 是 C++ 实现（`node_main.cc`、`env.cc`、async_wrap 等），lib/ 是 JS 标准库与引导脚本（internal/bootstrap），deps/ 放 V8、libuv、openssl、c-ares 等依赖。启动从 `node_main.cc` 进入，创建 Isolate 与 Environment，加载内置模块，执行入口，最后 uv_run。
 
 填空处要补的是 `builtinModules`。获取内置模块名清单。它可以用来判断某个 import 是否属于 Node 内置能力，而不需要查文档。
 
@@ -55,7 +55,7 @@ console.log('内置模块边界: lib/*.js (JS) <-> src/*.cc (C++) <-> deps/uv (l
 
 把宿主注入连起来：globalThis 上的能力来自引导脚本，不是语言特性。
 
-动手验证时，「基础：跟一次启动路径」对应的是：按 node_main.cc → Environment → bootstrap → uv_run 四步，各写一句职责说明。
+动手验证时，「基础：跟一次启动路径」对应的是：按 `node_main.cc` → Environment → bootstrap → uv_run 四步，各写一句职责说明。
 
 **源码分层**
 
@@ -73,16 +73,16 @@ console.log('内置模块边界: lib/*.js (JS) <-> src/*.cc (C++) <-> deps/uv (l
 
 「从 main 函数逐行读到底」的根因：很快迷失在初始化细节里。按「启动 → 注入 → 执行 → 循环」分段读。
 
-动手验证时，「进阶：找一个内置模块的边界」对应的是：选 node:fs，找出它的 JS 封装文件与对应的 C++ 绑定，说明一次 readFile 跨了哪几层。
+动手验证时，「进阶：找一个内置模块的边界」对应的是：选 `node:fs`，找出它的 JS 封装文件与对应的 C++ 绑定，说明一次 readFile 跨了哪几层。
 
 
 ### 引导脚本注入宿主全局
 
 **内置模块与绑定**
 
-lib/internal/bootstrap 把 process、Buffer、定时器等注入全局；node: 前缀模块由 JS 层封装 + process.binding / internalBinding 调到底层 C++。理解这条边界，就能解释「为什么这个 API 是异步的」以及「哪些行为属于 libuv 而非 V8」。
+lib/internal/bootstrap 把 process、Buffer、定时器等注入全局；node: 前缀模块由 JS 层封装 + `process.binding` / internalBinding 调到底层 C++。理解这条边界，就能解释「为什么这个 API 是异步的」以及「哪些行为属于 libuv 而非 V8」。
 
-按「启动 → 注入 → 执行 → 循环」分段读，别从 main 逐行硬啃。选 node:fs 找 lib/fs.js 与 src/node_file.cc 的配对文件，把一次 readFile 的跨层调用链画出来。
+按「启动 → 注入 → 执行 → 循环」分段读，别从 main 逐行硬啃。选 `node:fs` 找 lib/fs.js 与 src/node_file.cc 的配对文件，把一次 readFile 的跨层调用链画出来。
 
 
 ## 内置模块通过 internalBinding 跨边界
@@ -93,9 +93,9 @@ lib/internal/bootstrap 把 process、Buffer、定时器等注入全局；node: �
 
 关于「示例中 Buffer 在全局里的类型是？」，先自己给出判断再往下看：Buffer 是注入全局的构造函数，同时也是 Uint8Array 的子类。
 
-本讲的核心结论：Node 源码分 src(C++)、lib(JS 标准库)、deps(V8/libuv)；启动路径：建 Isolate/Environment → 引导注入全局 → 执行入口 → uv_run；内置模块通过 internalBinding 跨越 JS/C++ 边界；按分段读源码，别从 main 逐行硬啃。
+本讲的核心结论：Node 源码分 `src(C++)`、`lib(JS 标准库)`、`deps(V8/libuv)`；启动路径：建 Isolate/Environment → 引导注入全局 → 执行入口 → uv_run；内置模块通过 internalBinding 跨越 JS/C++ 边界；按分段读源码，别从 main 逐行硬啃。
 
-关于「源码结构」：src/ 放 C++ 实现（node.cc、env.cc、async_wrap 等），lib/ 放 JS 标准库（internal/*），deps/ 放 V8、libuv、openssl 等依赖。
+关于「源码结构」：src/ 放 C++ 实现（`node.cc`、`env.cc`、async_wrap 等），lib/ 放 JS 标准库（internal/*），deps/ 放 V8、libuv、openssl 等依赖。
 
 
 ## 按分段读，别从 main 逐行硬啃
@@ -115,15 +115,15 @@ lib/internal/bootstrap 把 process、Buffer、定时器等注入全局；node: �
 
 ## 跟一次 node:fs 的调用链
 
-「进阶：找一个内置模块的边界」要验证的是：选 node:fs，找出它的 JS 封装文件与对应的 C++ 绑定，说明一次 readFile 跨了哪几层。动手时把 「看 lib/fs.js 与 src/node_file.cc」、「标出线程池提交点」 作为观察点。把调用链画出来，线程池那一讲就有了源码证据。
+「进阶：找一个内置模块的边界」要验证的是：选 `node:fs`，找出它的 JS 封装文件与对应的 C++ 绑定，说明一次 readFile 跨了哪几层。动手时把 「看 lib/fs.js 与 src/node_file.cc」、「标出线程池提交点」 作为观察点。把调用链画出来，线程池那一讲就有了源码证据。
 
-「基础：跟一次启动路径」要验证的是：按 node_main.cc → Environment → bootstrap → uv_run 四步，各写一句职责说明。动手时把 「对照源码目录」、「标注关键函数名」 作为观察点。能把四步连起来，就建立了源码地图。
+「基础：跟一次启动路径」要验证的是：按 `node_main.cc` → Environment → bootstrap → uv_run 四步，各写一句职责说明。动手时把 「对照源码目录」、「标注关键函数名」 作为观察点。能把四步连起来，就建立了源码地图。
 
 验证 internalBinding：沿 lib/fs.js → src/node_file.cc → uv_fs_read 画调用链，对照 builtinModules 列表。
 
 把源码和调试连起来：用 --inspect 在启动期断点，观察全局对象何时出现；再对照 builtinModules 看哪些模块在引导阶段注册。运行时现象与源码路径互证，比只读代码更容易建立整体图景。
 
-关于「内置模块与绑定」：lib/internal/bootstrap 把 process、Buffer、定时器等注入全局；node: 前缀模块由 JS 层封装 + process.binding / internalBinding 调到底层 C++。
+关于「内置模块与绑定」：lib/internal/bootstrap 把 process、Buffer、定时器等注入全局；node: 前缀模块由 JS 层封装 + `process.binding` / internalBinding 调到底层 C++。
 
 **在本机复现这一讲**
 

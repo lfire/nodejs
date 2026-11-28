@@ -19,11 +19,11 @@ description: 能逐阶段说清一次 tick 里回调的执行顺序；事件循�
 
 ## 把事件循环画成圈不足以解释输出顺序
 
-读示例时先留意一个命名陷阱：`console.log('[同步结束]')` 虽然叫「同步」，它却写在第二个 `await readFile` 之后，属于微任务阶段，而不是最初的同步栈。示例里两处顶层 await：第一次让出前注册了 timer / immediate / Promise.then；第二次让出时，Promise.then 的回调先入队执行，IO 完成后又要经过 check 与 timers 阶段，`await` 之后的代码才恢复。所以 `[microtask]`、`[immediate 顶层]`、`[timer]` 都排在 `[同步结束]` 前面。把这一步想清楚，输出顺序题就不用背了。
+读示例时先留意一个命名陷阱：`console.log('[同步结束]')` 虽然叫「同步」，它却写在第二个 `await readFile` 之后，属于微任务阶段，而不是最初的同步栈。示例里两处顶层 await：第一次让出前注册了 timer / immediate / `Promise.then`；第二次让出时，`Promise.then` 的回调先入队执行，IO 完成后又要经过 check 与 timers 阶段，`await` 之后的代码才恢复。所以 `[microtask]`、`[immediate 顶层]`、`[timer]` 都排在 `[同步结束]` 前面。把这一步想清楚，输出顺序题就不用背了。
 
 把事件循环画成一个圈不足以解释输出顺序。真正有用的是六个阶段和阶段之间的边界：每阶段取出什么回调、微任务何时插入、一次 tick 从哪里开始又在哪里结束。
 
-setTimeout(fn, 0) 和 setImmediate(fn) 谁先？在顶层调用与在 IO 回调里调用，答案可能相反。这不是随机，而是阶段顺序决定的。
+`setTimeout(fn, 0)` 和 `setImmediate(fn)` 谁先？在顶层调用与在 IO 回调里调用，答案可能相反。这不是随机，而是阶段顺序决定的。
 
 先把「tick」的范围划清楚：事件循环从 timers 到 close callbacks 走完一轮的过程；一轮里可能执行多个回调。后面凡是用到这个词的判断，都以此处定义为准。
 
@@ -76,7 +76,7 @@ timers 执行到期的 setTimeout/setInterval；pending callbacks 处理上一�
 | idle / prepare | libuv 内部 | — |
 | poll | 就绪 IO，可能等待 | fs / net / http |
 | check | 立即回调 | setImmediate |
-| close callbacks | 关闭事件 | socket.on('close') |
+| close callbacks | 关闭事件 | `socket.on`('close') |
 
 
 ## poll 是唯一可能停下来的地方
@@ -87,7 +87,7 @@ timers 处理到期定时器，pending callbacks 处理延后的系统回调，i
 
 填空处要补的是 `Immediate`。这个 API 的回调固定在 check 阶段执行。它名字里的 immediate 容易误导，实际并不比微任务更快。
 
-把六阶段和 Node API 逐项对应：setTimeout/setInterval → timers，setImmediate → check，socket 就绪 → poll，server.close 回调 → close callbacks，Promise → 阶段之间的微任务。能对应上，输出题就不用背。
+把六阶段和 Node API 逐项对应：setTimeout/setInterval → timers，setImmediate → check，socket 就绪 → poll，`server.close` 回调 → close callbacks，Promise → 阶段之间的微任务。能对应上，输出题就不用背。
 
 本讲的核心结论：六阶段顺序：timers → pending → idle/prepare → poll → check → close；每个阶段后都会排空微任务队列；poll 是唯一可能阻塞等待新 IO 的阶段；IO 回调里 setImmediate 一定先于下一轮 timers。
 
@@ -97,7 +97,7 @@ timers 处理到期定时器，pending callbacks 处理延后的系统回调，i
 
 循环从 timers 开始，若 poll 队列为空且没有 setImmediate，会在 poll 阶段等待新 IO；若有 setImmediate 或定时器将到期，则结束等待进入下一阶段。所谓「阻塞」通常就是某个阶段里的回调占住主线程太久。
 
-把阶段顺序做成可复现实验：在同一个 tick 里注册 timer、microtask、nextTick、IO 回调、immediate 与 close 事件，逐行写出预期输出再运行。再把注册位置从顶层移到 fs.readFile 回调里，对比顺序变化，比死记六阶段更牢。
+把阶段顺序做成可复现实验：在同一个 tick 里注册 timer、microtask、nextTick、IO 回调、immediate 与 close 事件，逐行写出预期输出再运行。再把注册位置从顶层移到 `fs.readFile` 回调里，对比顺序变化，比死记六阶段更牢。
 
 长任务的影响是整个阶段被占住：一个同步回调跑 100ms，后续阶段的所有回调都推迟 100ms。这不是「某个请求慢」，而是全局调度延迟。排查时看 monitorEventLoopDelay 的 P99，比看单接口耗时更能反映问题范围。
 
@@ -106,35 +106,35 @@ timers 处理到期定时器，pending callbacks 处理延后的系统回调，i
 
 ## 一次 tick 从哪里开始、在哪里结束
 
-「以为 setTimeout(0) 精确为 0ms」的根因：它只是最快在下一次 timers 阶段被检查。需要精确时序用 hrtime 测量，不要依赖 0。
+「以为 `setTimeout(0)` 精确为 0ms」的根因：它只是最快在下一次 timers 阶段被检查。需要精确时序用 hrtime 测量，不要依赖 0。
 
 「微任务在什么时机执行？」的正确答案是「每个阶段结束后且调用栈清空时」：每个阶段之后都会排空微任务队列，Promise 回调因此优先于下一个宏任务。
 
-关于「示例中 [同步结束] 会排在 [microtask] 前面吗？」，先自己给出判断再往下看：[同步结束] 这行写在第二个 await 之后，本身已是微任务 continuation；Promise.then 的回调比它更早入队，所以先打印。把它移到第一个 await 之前，才会看到同步输出排在微任务前面。
+关于「示例中 [同步结束] 会排在 [microtask] 前面吗？」，先自己给出判断再往下看：[同步结束] 这行写在第二个 await 之后，本身已是微任务 continuation；`Promise.then` 的回调比它更早入队，所以先打印。把它移到第一个 await 之前，才会看到同步输出排在微任务前面。
 
 动手验证时，「进阶：测量阶段延迟」对应的是：用 monitorEventLoopDelay 分别在空闲、忙等、密集 IO 三种情况下采样，解释 P99 差异。
 
 
 ## 顶层调用与 IO 回调里的顺序不一样
 
-顶层调用 setTimeout(0) 与 setImmediate 的顺序不确定，受进程启动耗时与系统时钟粒度影响；但在 IO 回调里二者同时注册时，setImmediate 一定先执行，因为当前就在 poll 阶段，之后必到 check，再下一轮才回 timers。
+顶层调用 `setTimeout(0)` 与 setImmediate 的顺序不确定，受进程启动耗时与系统时钟粒度影响；但在 IO 回调里二者同时注册时，setImmediate 一定先执行，因为当前就在 poll 阶段，之后必到 check，再下一轮才回 timers。
 
 「两处调用位置，先后顺序不同」不是两种可以互换的写法：顶层这一侧，从 timers 阶段开始，顺序受系统时钟与启动耗时影响，常见 t 先；IO 回调内这一侧，poll 之后必到 check，因此 i 一定先于 t。
 
 「把 setImmediate 当成「同步之后马上」」的根因：它固定在 check 阶段。在 IO 回调里它先于 timer，在顶层不一定。
 
-验证 IO 回调内的顺序：在 fs.readFile 回调里同时注册 setImmediate 与 setTimeout(0)，观察前者先执行；把同样代码移到顶层再跑，结果可能不同。差异来自所处阶段。
+验证 IO 回调内的顺序：在 `fs.readFile` 回调里同时注册 setImmediate 与 `setTimeout(0)`，观察前者先执行；把同样代码移到顶层再跑，结果可能不同。差异来自所处阶段。
 
 关于「六个阶段」：timers 执行到期的 setTimeout/setInterval；pending callbacks 处理上一轮延后的系统回调；idle/prepare 是内部使用；poll 取出就绪 IO 并可能等待；check 执行 setImmediate；close callbacks 处理关闭事件。
 
 
 ## 长回调为什么会推迟所有阶段
 
-「在 fs.readFile 的回调里同时注册 setImmediate 与 setTimeout(0)，通常？」的正确答案是「immediate 先」：IO 回调在 poll 阶段执行，之后必经 check 阶段，才回到下一轮 timers。
+「在 `fs.readFile` 的回调里同时注册 setImmediate 与 `setTimeout(0)`，通常？」的正确答案是「immediate 先」：IO 回调在 poll 阶段执行，之后必经 check 阶段，才回到下一轮 timers。
 
-在 IO 回调里 setImmediate 一定先于下一轮 timers，顶层调用则受启动耗时影响可能相反。setTimeout(0) 是最早检查时间而非精确延迟。长回调会占住整个阶段，把后续所有阶段推迟，所以要拆任务或交给 worker。
+在 IO 回调里 setImmediate 一定先于下一轮 timers，顶层调用则受启动耗时影响可能相反。`setTimeout(0)` 是最早检查时间而非精确延迟。长回调会占住整个阶段，把后续所有阶段推迟，所以要拆任务或交给 worker。
 
-「进阶：测量阶段延迟」要验证的是：用 monitorEventLoopDelay 分别在空闲、忙等、密集 IO 三种情况下采样，解释 P99 差异。动手时把 「用 percentile(99)」、「对比三种负载」 作为观察点。P99 反映的是「回调被推迟多久」，直接对应服务长尾延迟。
+「进阶：测量阶段延迟」要验证的是：用 monitorEventLoopDelay 分别在空闲、忙等、密集 IO 三种情况下采样，解释 P99 差异。动手时把 「用 `percentile(99)`」、「对比三种负载」 作为观察点。P99 反映的是「回调被推迟多久」，直接对应服务长尾延迟。
 
 关于「一次 tick 的边界」：循环从 timers 开始，若 poll 队列为空且没有 setImmediate，会在 poll 阶段等待新 IO；若有 setImmediate 或定时器将到期，则结束等待进入下一阶段。
 
@@ -142,7 +142,7 @@ timers 处理到期定时器，pending callbacks 处理延后的系统回调，i
 
 | 现象 | 真正的原因 | 怎么改 |
 | --- | --- | --- |
-| 以为 setTimeout(0) 精确为 0ms | 它只是最快在下一次 timers 阶段被检查 | 需要精确时序用 hrtime 测量，不要依赖 0 |
+| 以为 `setTimeout(0)` 精确为 0ms | 它只是最快在下一次 timers 阶段被检查 | 需要精确时序用 hrtime 测量，不要依赖 0 |
 | 把 setImmediate 当成「同步之后马上」 | 它固定在 check 阶段 | 在 IO 回调里它先于 timer，在顶层不一定 |
 | 在回调里做长循环 | 整个阶段被占住，后续阶段全推迟 | 拆任务或用 worker |
 

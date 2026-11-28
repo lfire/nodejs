@@ -57,7 +57,7 @@ node 启动时先创建 V8 Isolate 与 Context，再把 process、Buffer、定�
 
 ### 两个模块互相 require 时，为什么有时拿到空对象？为什么同一个模块被 require 十次只执行一次？为什么…？
 
-CommonJS 的语义是「同步执行 + 值拷贝式导出」：exports 是 module.exports 的一个引用，导出值在赋值那一刻确定。
+CommonJS 的语义是「同步执行 + 值拷贝式导出」：exports 是 `module.exports` 的一个引用，导出值在赋值那一刻确定。
 
 完整说明见[第 017 讲 · CommonJS 加载原理、模块包装与 require 缓存](/runtime/commonjs)。
 
@@ -91,7 +91,7 @@ nextTickQueue 在同一个宏任务回调内先于 microTaskQueue 排空，因�
 
 ### 为什么加了 data 监听后数据就开始自己流出来？为什么 pipe 之后还要监听 error？为什么同一个流不能既用…？
 
-流内部维护一个缓冲区与状态机：生产速度超过消费速度时，缓冲超过 highWaterMark，write() 返回 false；下游 drain 事件后再继续。
+流内部维护一个缓冲区与状态机：生产速度超过消费速度时，缓冲超过 highWaterMark，`write()` 返回 false；下游 drain 事件后再继续。
 
 完整说明见[第 036 讲 · 四种流、状态机与事件契约](/stream/stream-model)。
 

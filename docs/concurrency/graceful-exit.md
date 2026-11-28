@@ -21,9 +21,9 @@ description: 能实现不停机发布所需的连接排空逻辑；多进程、�
 
 优雅退出不是尽快结束进程，而是不再接新请求、把在途请求处理完、关闭资源、再退出。它本质上是实例与负载均衡之间的协作。
 
-收到 SIGTERM 后直接 process.exit() 会丢掉什么？server.close() 到底等什么？长连接与后台任务怎么处理？如果清理卡住，谁来兜底？
+收到 SIGTERM 后直接 `process.exit()` 会丢掉什么？`server.close()` 到底等什么？长连接与后台任务怎么处理？如果清理卡住，谁来兜底？
 
-优雅退出四步：就绪探针置失败让上游摘流、server.close() 停止监听并等在途请求结束、关闭连接池/消费者/定时器/watcher、设强制超时兜底。顺序不是习惯，而是「先别接新的，再处理旧的」。
+优雅退出四步：就绪探针置失败让上游摘流、`server.close()` 停止监听并等在途请求结束、关闭连接池/消费者/定时器/watcher、设强制超时兜底。顺序不是习惯，而是「先别接新的，再处理旧的」。
 
 填空处要补的是 `SIGTERM`。优雅退出的标准入口信号。SIGKILL 无法被捕获，所以平台会先发 SIGTERM 并给一段宽限期。
 
@@ -63,15 +63,15 @@ setTimeout(() => process.kill(process.pid, 'SIGTERM'), 100)
 
 <ConceptDiagram type='flow3' title='三层时间窗必须怎么对齐' labels='preStop 摘流::等上游不再转发|应用清理::排在途、清资源|平台宽限期::必须大于前两者之和' caption='三者不是各自独立的配置：preStop 留出的摘流时间与应用清理超时之和，必须小于 terminationGracePeriodSeconds，否则平台先发 SIGKILL，排空还没做完进程就没了。' />
 
-「关闭步骤」按「步骤」划分：摘流 对应 ready=false / 探针失败；停监听 对应 server.close()；清资源 对应 池、定时器、消费者。后面几项同样落在这套划分里：兜底超时 对应 强制 exit(1)。最后一列「漏掉的后果」依次是 新请求继续打到正在关闭的实例；在途请求被截断；句柄残留或重复消费；进程永远不退出。
+「关闭步骤」按「步骤」划分：摘流 对应 ready=false / 探针失败；停监听 对应 `server.close()`；清资源 对应 池、定时器、消费者。后面几项同样落在这套划分里：兜底超时 对应 强制 `exit(1)`。最后一列「漏掉的后果」依次是 新请求继续打到正在关闭的实例；在途请求被截断；句柄残留或重复消费；进程永远不退出。
 
 **四步关闭流程**
 
-① 把就绪探针置为失败，让负载均衡停止派新流量；② server.close() 停止监听并等在途请求结束；③ 关闭连接池、消费者、定时器、watcher 等资源；④ 设一个强制超时，超时后带非零码退出，避免永远挂着。
+① 把就绪探针置为失败，让负载均衡停止派新流量；② `server.close()` 停止监听并等在途请求结束；③ 关闭连接池、消费者、定时器、watcher 等资源；④ 设一个强制超时，超时后带非零码退出，避免永远挂着。
 
 「不设强制超时」的根因：某个资源卡住就永远不退出。设置 unref 的强制退出定时器。
 
-本讲的核心结论：优雅退出四步：摘流 → stop 监听 → 清资源 → 兜底退出；server.close 只处理监听与在途连接，其它资源自己清；长连接要主动通知，后台任务要响应 AbortSignal；应用层超时、preStop 与平台宽限期必须匹配。
+本讲的核心结论：优雅退出四步：摘流 → stop 监听 → 清资源 → 兜底退出；`server.close` 只处理监听与在途连接，其它资源自己清；长连接要主动通知，后台任务要响应 AbortSignal；应用层超时、preStop 与平台宽限期必须匹配。
 
 动手验证时，「基础：验证在途不丢」对应的是：在 shutdown 前发起一个 100ms 请求，发送 SIGTERM 后确认它仍正常完成。
 
@@ -80,20 +80,20 @@ setTimeout(() => process.kill(process.pid, 'SIGTERM'), 100)
 | 步骤 | 动作 | 漏掉的后果 |
 | --- | --- | --- |
 | 摘流 | ready=false / 探针失败 | 新请求继续打到正在关闭的实例 |
-| 停监听 | server.close() | 在途请求被截断 |
+| 停监听 | `server.close()` | 在途请求被截断 |
 | 清资源 | 池、定时器、消费者 | 句柄残留或重复消费 |
-| 兜底超时 | 强制 exit(1) | 进程永远不退出 |
+| 兜底超时 | 强制 `exit(1)` | 进程永远不退出 |
 
 
 ## server.close 只管监听与在途
 
-先把就绪探针置失败让上游摘流，再 server.close() 停止监听并等在途结束，随后关闭连接池、消费者、定时器与 watcher，最后设强制超时兜底。server.close 只管监听与在途连接，不主动断开 keep-alive 空闲连接。
+先把就绪探针置失败让上游摘流，再 `server.close()` 停止监听并等在途结束，随后关闭连接池、消费者、定时器与 watcher，最后设强制超时兜底。`server.close` 只管监听与在途连接，不主动断开 keep-alive 空闲连接。
 
-「server.close() 的回调表示？」的正确答案是「停止监听且在途连接处理完毕」：它只管监听与在途连接，其它资源要自己关。
+「`server.close()` 的回调表示？」的正确答案是「停止监听且在途连接处理完毕」：它只管监听与在途连接，其它资源要自己关。
 
-「SIGTERM 里直接 process.exit()」的根因：在途请求、日志与连接全部被截断。走排空流程，最后才退出。
+「SIGTERM 里直接 `process.exit()`」的根因：在途请求、日志与连接全部被截断。走排空流程，最后才退出。
 
-后台任务要响应同一个 AbortSignal，在检查点自行收尾；只靠 server.close 管不到它们。finally 里统一释放临时文件、流、订阅与定时器，避免「服务退出了但句柄还在」。
+后台任务要响应同一个 AbortSignal，在检查点自行收尾；只靠 `server.close` 管不到它们。finally 里统一释放临时文件、流、订阅与定时器，避免「服务退出了但句柄还在」。
 
 动手验证时，「进阶：接 K8s 生命周期」对应的是：说明 preStop 延迟、terminationGracePeriodSeconds 与应用清理超时的关系，并给出一组推荐值。
 
@@ -102,15 +102,15 @@ setTimeout(() => process.kill(process.pid, 'SIGTERM'), 100)
 
 **边界与验证**
 
-server.close() 只停止接受新连接，不会主动断开 keep-alive 空闲连接（新版本可用 closeIdleConnections）；WebSocket/SSE 要主动通知客户端重连。后台任务要收到 AbortSignal 后自行收尾。
+`server.close()` 只停止接受新连接，不会主动断开 keep-alive 空闲连接（新版本可用 closeIdleConnections）；WebSocket/SSE 要主动通知客户端重连。后台任务要收到 AbortSignal 后自行收尾。
 
-server.close() 只停止接受新连接并等在途结束，不会主动断开 keep-alive 空闲连接（新版本可用 closeIdleConnections）。WebSocket 与 SSE 要主动通知客户端重连，否则连接会一直挂着阻止退出。
+`server.close()` 只停止接受新连接并等在途结束，不会主动断开 keep-alive 空闲连接（新版本可用 closeIdleConnections）。WebSocket 与 SSE 要主动通知客户端重连，否则连接会一直挂着阻止退出。
 
-「以为 server.close() 会断开 keep-alive」的根因：空闲连接可能让 close 回调迟迟不来。用 closeIdleConnections 或限时兜底。
+「以为 `server.close()` 会断开 keep-alive」的根因：空闲连接可能让 close 回调迟迟不来。用 closeIdleConnections 或限时兜底。
 
 把四层超时连起来：客户端 &lt; Nginx &lt; 应用 &lt; 下游，外层必须大于内层，否则应用还在算、网关已断开。
 
-关于「四步关闭流程」：① 把就绪探针置为失败，让负载均衡停止派新流量；② server.close() 停止监听并等在途请求结束；③ 关闭连接池、消费者、定时器、watcher 等资源；④ 设一个强制超时，超时后带非零码退出，避免永远挂着。
+关于「四步关闭流程」：① 把就绪探针置为失败，让负载均衡停止派新流量；② `server.close()` 停止监听并等在途请求结束；③ 关闭连接池、消费者、定时器、watcher 等资源；④ 设一个强制超时，超时后带非零码退出，避免永远挂着。
 
 
 ## SIGTERM 与 SIGKILL 的差别
@@ -124,18 +124,18 @@ SIGTERM 可被捕获，SIGKILL 不能。平台先发 SIGTERM 并给 terminationG
 
 优雅退出是分布式协作：实例自己宣布「不再接流」，负载均衡通过健康检查或注册中心把流量摘走，中间需要一点时间窗口。因此 K8s 的 preStop / terminationGracePeriodSeconds 与应用的 SIGTERM 处理必须一起设计。
 
-验收可以很具体：在 shutdown 前发起一个 100ms 请求，发送 SIGTERM 后确认它仍正常完成；对比直接 process.exit() 的结果。再列出客户端、Nginx、应用、下游四层超时并给出一组不自相矛盾的数值。
+验收可以很具体：在 shutdown 前发起一个 100ms 请求，发送 SIGTERM 后确认它仍正常完成；对比直接 `process.exit()` 的结果。再列出客户端、Nginx、应用、下游四层超时并给出一组不自相矛盾的数值。
 
 「进阶：接 K8s 生命周期」要验证的是：说明 preStop 延迟、terminationGracePeriodSeconds 与应用清理超时的关系，并给出一组推荐值。动手时把 「宽限期要大于清理超时」、「preStop 留出摘流时间」 作为观察点。三层时间窗必须相互匹配，否则会出现「平台先杀进程」。
 
-关于「边界与验证」：server.close() 只停止接受新连接，不会主动断开 keep-alive 空闲连接（新版本可用 closeIdleConnections）；WebSocket/SSE 要主动通知客户端重连。
+关于「边界与验证」：`server.close()` 只停止接受新连接，不会主动断开 keep-alive 空闲连接（新版本可用 closeIdleConnections）；WebSocket/SSE 要主动通知客户端重连。
 
 **常见错因与修正**
 
 | 现象 | 真正的原因 | 怎么改 |
 | --- | --- | --- |
-| SIGTERM 里直接 process.exit() | 在途请求、日志与连接全部被截断 | 走排空流程，最后才退出 |
-| 以为 server.close() 会断开 keep-alive | 空闲连接可能让 close 回调迟迟不来 | 用 closeIdleConnections 或限时兜底 |
+| SIGTERM 里直接 `process.exit()` | 在途请求、日志与连接全部被截断 | 走排空流程，最后才退出 |
+| 以为 `server.close()` 会断开 keep-alive | 空闲连接可能让 close 回调迟迟不来 | 用 closeIdleConnections 或限时兜底 |
 | 不设强制超时 | 某个资源卡住就永远不退出 | 设置 unref 的强制退出定时器 |
 
 
@@ -143,7 +143,7 @@ SIGTERM 可被捕获，SIGKILL 不能。平台先发 SIGTERM 并给 terminationG
 
 「优雅退出为什么需要强制超时？」的正确答案是「防止某个清理步骤卡住导致永不退出」：兜底超时是可用性与正确性的最后平衡。
 
-「基础：验证在途不丢」要验证的是：在 shutdown 前发起一个 100ms 请求，发送 SIGTERM 后确认它仍正常完成。动手时把 「用 console.time 记录」、「对比直接 exit 的结果」 作为观察点。在途请求不丢，是优雅退出最核心的验收。
+「基础：验证在途不丢」要验证的是：在 shutdown 前发起一个 100ms 请求，发送 SIGTERM 后确认它仍正常完成。动手时把 「用 `console.time` 记录」、「对比直接 exit 的结果」 作为观察点。在途请求不丢，是优雅退出最核心的验收。
 
 验证在途不丢：shutdown 前发起 100ms 请求，发 SIGTERM 后确认它仍正常完成；对比直接 exit 的结果。
 
@@ -170,7 +170,7 @@ SIGTERM 可被捕获，SIGKILL 不能。平台先发 SIGTERM 并给 terminationG
 
 L6 收束。到这里服务已经能被安全守护与关闭，下一阶段把它变成可交付的工程。
 
-把 server.close 与 keep-alive 连起来：新版本可用 closeIdleConnections 主动断开空闲连接，否则 close 回调迟迟不来。
+把 `server.close` 与 keep-alive 连起来：新版本可用 closeIdleConnections 主动断开空闲连接，否则 close 回调迟迟不来。
 
 <KnowledgeCard title='第 060 讲 · 一页纸速记' :points='["优雅退出四步：摘流 → stop 监听 → 清资源 → 兜底退出","server.close 只处理监听与在途连接，其它资源自己清","长连接要主动通知，后台任务要响应 AbortSignal","应用层超时、preStop 与平台宽限期必须匹配"]' :pitfalls='["SIGTERM 里直接 process.exit()","以为 server.close() 会断开 keep-alive","不设强制超时"]' summary='L6 收束。到这里服务已经能被安全守护与关闭，下一阶段把它变成可交付的工程。' />
 

@@ -12,10 +12,10 @@ description: 从 132 讲汇总的高频错因、根因与修正方式。
 | 讲次 | 现象 | 真正的原因 | 怎么改 |
 | --- | --- | --- | --- |
 | [001](/guide/what-is-nodejs) | 以为 Node 是多线程处理每个请求 | 把内核的 IO 并行误当成 JS 并行 | 记住 JS 回调串行进入主线程，只有 IO 等待被外包 |
-| [001](/guide/what-is-nodejs) | 在浏览器里 require('node:fs') 报错 | 把宿主 API 当成语言内置 | 区分 ECMAScript 内置对象与 Node 模块 |
+| [001](/guide/what-is-nodejs) | 在浏览器里 `require('node:fs')` 报错 | 把宿主 API 当成语言内置 | 区分 ECMAScript 内置对象与 Node 模块 |
 | [002](/guide/setup) | npm install 全局包装完，项目仍报找不到模块 | 全局包不在项目解析路径里 | 用本地 devDependencies 与 npx，不要依赖全局安装 |
 | [002](/guide/setup) | 本地能跑、CI 报错 | Node 版本或锁文件不一致 | 固定 .nvmrc / engines，CI 用 npm ci 而不是 npm install |
-| [003](/guide/execution-model) | 顶层 await 报语法错误 | 文件被当成 CommonJS（无 type: module 且扩展名是 .js） | 用 .mjs 或 package.json 里 type: module |
+| [003](/guide/execution-model) | 顶层 await 报语法错误 | 文件被当成 CommonJS（无 type: module 且扩展名是 .js） | 用 .mjs 或 `package.json` 里 type: module |
 | [003](/guide/execution-model) | 循环引用时拿到 undefined | ESM 绑定尚未求值完成 | 把共享状态抽到第三个模块，或改成函数内延迟读取 |
 | [004](/guide/toolchain) | 本地通过、CI 失败 | 两边命令或 Node 版本不同 | 统一 npm ci + 同一个 npm run check，固定 engines |
 | [004](/guide/toolchain) | 格式化与 lint 互相打架 | 两套规则都管同一处排版 | 让 linter 关闭格式类规则，格式化只由 Prettier 负责 |
@@ -33,17 +33,17 @@ description: 从 132 讲汇总的高频错因、根因与修正方式。
 | [008](/basics/this-prototype) | 把方法当回调传出去后报错 | 隐式绑定丢失，严格模式下 this 为 undefined | 用箭头函数包裹或提前 bind |
 | [008](/basics/this-prototype) | 实例之间共享了数组状态 | 可变对象放在原型上，被所有实例共享 | 在构造函数/字段初始化里为每实例创建 |
 | [009](/basics/types-coercion) | 用 if (query.flag) 判断字符串开关 | 'false' 与 '0' 都是真值 | 先解析成布尔，再判断 |
-| [009](/basics/types-coercion) | 用 typeof 判断数组或 null | 二者都返回 object | Array.isArray / 直接 === null |
+| [009](/basics/types-coercion) | 用 typeof 判断数组或 null | 二者都返回 object | `Array.isArray` / 直接 === null |
 | [010](/basics/object-descriptors) | freeze 之后嵌套对象仍被修改 | freeze 是浅层，只处理自有属性 | 递归冻结或用不可变数据结构 |
 | [010](/basics/object-descriptors) | defineProperty 加的属性枚举不到 | 布尔描述符默认是 false | 显式写 enumerable: true / configurable: true |
-| [011](/basics/iteration) | 把生成器当数组重复遍历 | 迭代器是单次消费，用完 done 恒为 true | 每次遍历重新调用 Symbol.iterator() |
-| [011](/basics/iteration) | break 后资源没释放 | 忘记在 finally 里清理 | 把清理放进生成器的 finally，for...of 会调用 return() |
+| [011](/basics/iteration) | 把生成器当数组重复遍历 | 迭代器是单次消费，用完 done 恒为 true | 每次遍历重新调用 `Symbol.iterator()` |
+| [011](/basics/iteration) | break 后资源没释放 | 忘记在 finally 里清理 | 把清理放进生成器的 finally，for...of 会调用 `return()` |
 | [012](/basics/promise-state) | 用 try/catch 接 then 里的异常 | 异常发生在微任务，栈已不同 | 用 .catch 或 async 内 await + try/catch |
-| [012](/basics/promise-state) | Promise.all 里一个失败就以为其它任务取消 | 其它 Promise 仍会继续执行 | 需要取消就配 AbortSignal |
-| [013](/basics/async-await) | 循环里逐个 await 导致超时 | 并发度被降到 1 | 分批 Promise.all 或并发池 |
+| [012](/basics/promise-state) | `Promise.all` 里一个失败就以为其它任务取消 | 其它 Promise 仍会继续执行 | 需要取消就配 AbortSignal |
+| [013](/basics/async-await) | 循环里逐个 await 导致超时 | 并发度被降到 1 | 分批 `Promise.all` 或并发池 |
 | [013](/basics/async-await) | 忘记 await 导致异常丢失 | 旁路 Promise 的 rejection 无人处理 | return / await 每一条分支 |
-| [014](/basics/errors) | 包装异常时丢掉原始错误 | 只 new Error('失败') 不传 cause | 用 { cause } 保留，日志里打完整链 |
-| [014](/basics/errors) | 自定义错误 instanceof 失效 | 没设置 name/原型，或编译目标过低 | 显式 super、设置 name，必要时 Object.setPrototypeOf |
+| [014](/basics/errors) | 包装异常时丢掉原始错误 | 只 new `Error('失败')` 不传 cause | 用 { cause } 保留，日志里打完整链 |
+| [014](/basics/errors) | 自定义错误 instanceof 失效 | 没设置 name/原型，或编译目标过低 | 显式 super、设置 name，必要时 `Object.setPrototypeOf` |
 | [015](/basics/capstone) | then 回调同步执行 | 没用 queueMicrotask / MutationObserver 调度 | 所有回调统一异步化 |
 | [015](/basics/capstone) | 链式断在第二步 | 回调里没 return 内层 Promise | resolve(fn(...)) 要能展开 thenable |
 
@@ -53,10 +53,10 @@ description: 从 132 讲汇总的高频错因、根因与修正方式。
 | --- | --- | --- | --- |
 | [016](/runtime/architecture) | 把「单线程」理解成「不能并发」 | IO 并发由内核与 libuv 承担 | 区分 JS 执行并发与 IO 并发 |
 | [016](/runtime/architecture) | 线程池打满误判为网络问题 | 文件/DNS/crypto 排队，表现为整体变慢 | 测 UV_THREADPOOL_SIZE 与任务队列 |
-| [017](/runtime/commonjs) | 给 exports 重新赋值导致导出丢失 | exports = {...} 切断了与 module.exports 的引用 | 用 module.exports = {...} |
+| [017](/runtime/commonjs) | 给 exports 重新赋值导致导出丢失 | exports = {...} 切断了与 `module.exports` 的引用 | 用 `module.exports` = {...} |
 | [017](/runtime/commonjs) | 循环引用拿到空对象 | 对方 exports 尚未填充完 | 把共享状态抽到第三模块，或改为函数内延迟读取 |
-| [018](/runtime/esm) | 在 ESM 里直接用 __dirname | 该变量由 CJS 包装函数注入，ESM 没有 | 用 import.meta.url + fileURLToPath |
-| [018](/runtime/esm) | 用变量拼接静态 import 路径 | 静态解析阶段不接受表达式 | 改用 await import(expr) |
+| [018](/runtime/esm) | 在 ESM 里直接用 __dirname | 该变量由 CJS 包装函数注入，ESM 没有 | 用 `import.meta.url` + fileURLToPath |
+| [018](/runtime/esm) | 用变量拼接静态 import 路径 | 静态解析阶段不接受表达式 | 改用 await `import(expr)` |
 | [019](/runtime/dual-package) | 加 exports 后子路径报错 | 未列出的路径被封死 | 显式导出允许的子路径，或调整内部引用 |
 | [019](/runtime/dual-package) | 双包出现两份单例状态 | CJS/ESM 各初始化了一次 | 共享状态收敛到唯一实现，入口只做包装 |
 | [020](/runtime/package-json) | 发布后缺少 dist 产物 | files 白名单没包含构建目录 | 把 dist 列入 files，并用 --dry-run 验证 |
@@ -66,22 +66,22 @@ description: 从 132 讲汇总的高频错因、根因与修正方式。
 | [022](/runtime/scripts-bin) | scripts 里写 shell 专属语法，Windows 上失败 | 跨平台 shell 差异 | 改用 Node 脚本或 cross-env 之类工具 |
 | [022](/runtime/scripts-bin) | bin 命令安装了却执行不了 | 缺 shebang 或文件未被发布 | 首行加 #!/usr/bin/env node，检查 files 白名单 |
 | [023](/runtime/buffer) | 按字节切分后中文变乱码 | utf8 字符被截断 | 用 StringDecoder 或按字符边界处理 |
-| [023](/runtime/buffer) | 改了 slice 结果污染原数据 | subarray 共享底层内存 | 需要独立副本就 Buffer.from |
+| [023](/runtime/buffer) | 改了 slice 结果污染原数据 | subarray 共享底层内存 | 需要独立副本就 `Buffer.from` |
 | [024](/runtime/fs) | 崩溃后配置变半个 JSON | 直接覆盖写入 | 临时文件 + sync + rename |
-| [024](/runtime/fs) | fs.watch 触发两次 | 编辑器先写临时文件再重命名 | 去抖并重新读取内容校验 |
-| [025](/runtime/capstone) | 把全部逻辑写进 cli.mjs | 核心逻辑无法被 import 与测试 | 拆出 src/core.mjs，CLI 只做 I/O 与退出码 |
+| [024](/runtime/fs) | `fs.watch` 触发两次 | 编辑器先写临时文件再重命名 | 去抖并重新读取内容校验 |
+| [025](/runtime/capstone) | 把全部逻辑写进 `cli.mjs` | 核心逻辑无法被 import 与测试 | 拆出 src/core.mjs，CLI 只做 I/O 与退出码 |
 | [025](/runtime/capstone) | 用 readFile 读整个日志 | 内存随文件大小线性增长 | 改用 createReadStream + for await |
 
 ## L3 · 事件循环与异步编程
 
 | 讲次 | 现象 | 真正的原因 | 怎么改 |
 | --- | --- | --- | --- |
-| [026](/async/event-loop) | 以为 setTimeout(0) 精确为 0ms | 它只是最快在下一次 timers 阶段被检查 | 需要精确时序用 hrtime 测量，不要依赖 0 |
+| [026](/async/event-loop) | 以为 `setTimeout(0)` 精确为 0ms | 它只是最快在下一次 timers 阶段被检查 | 需要精确时序用 hrtime 测量，不要依赖 0 |
 | [026](/async/event-loop) | 把 setImmediate 当成「同步之后马上」 | 它固定在 check 阶段 | 在 IO 回调里它先于 timer，在顶层不一定 |
 | [027](/async/microtasks) | 递归 nextTick 导致服务无响应 | nextTickQueue 在本轮被反复填满 | 改成 setImmediate 分批，让每轮循环都能推进 |
 | [027](/async/microtasks) | 以为 nextTick 是「下一个 tick」 | 它其实在当前操作尾部执行 | 命名误导，按「当前操作结束前」理解 |
 | [028](/async/timers) | 用 setInterval 做耗时不确定的任务 | 回调堆积、漂移甚至重入 | 改递归 setTimeout 或任务队列 |
-| [028](/async/timers) | 守护定时器阻止进程退出 | Timeout 仍是引用中的活跃句柄 | unref() 或退出流程里 clearTimeout |
+| [028](/async/timers) | 守护定时器阻止进程退出 | Timeout 仍是引用中的活跃句柄 | `unref()` 或退出流程里 clearTimeout |
 | [029](/async/threadpool) | 把线程池当成 CPU 扩容手段 | 它只是排队搬运任务 | CPU 密集任务用 worker/进程并控制并发 |
 | [029](/async/threadpool) | UV_THREADPOOL_SIZE 调得过大 | 上下文切换与内存上升 | 按实际并发与核数压测取值 |
 | [030](/async/promise-internals) | 用 race 做超时就以为请求被取消 | 原任务继续执行，可能产生副作用 | 透传 AbortSignal 到 IO 层 |
@@ -89,22 +89,22 @@ description: 从 132 讲汇总的高频错因、根因与修正方式。
 | [031](/async/async-errors) | 在兜底里继续处理请求 | 进程状态不确定，可能放大故障 | 记录 → 停止接流 → 优雅退出 → 重启 |
 | [031](/async/async-errors) | reject 之后没 return | 后续代码继续执行，产生二次副作用 | 错误分支里立即 return |
 | [032](/async/async-local-storage) | 用模块级变量存当前用户 | 并发请求互相覆盖 | 改用 ALS 或显式传参 |
-| [032](/async/async-local-storage) | 用 enterWith 导致作用域外泄漏 | 它修改当前执行上下文而非建立明确作用域 | 优先用 als.run(fn) |
-| [033](/async/concurrency) | 一次性 Promise.all 上万任务 | 瞬时打满连接池与描述符 | 用并发池限制在途数 |
+| [032](/async/async-local-storage) | 用 enterWith 导致作用域外泄漏 | 它修改当前执行上下文而非建立明确作用域 | 优先用 `als.run`(fn) |
+| [033](/async/concurrency) | 一次性 `Promise.all` 上万任务 | 瞬时打满连接池与描述符 | 用并发池限制在途数 |
 | [033](/async/concurrency) | 失败立即全量重试 | 惊群放大故障 | 指数退避 + 抖动 + 重试预算 |
 | [034](/async/abort) | 用 race 实现超时就以为取消了 | 被放弃的任务仍在跑 | 把 signal 透传到下游 |
-| [034](/async/abort) | 同步长循环无法响应取消 | 没有检查点 | 循环里周期性 signal.throwIfAborted() |
-| [035](/async/capstone) | abort 后继续取任务 | 只在任务内部检查了信号 | worker 取任务前也要检查 signal.aborted |
+| [034](/async/abort) | 同步长循环无法响应取消 | 没有检查点 | 循环里周期性 `signal.throwIfAborted()` |
+| [035](/async/capstone) | abort 后继续取任务 | 只在任务内部检查了信号 | worker 取任务前也要检查 `signal.aborted` |
 | [035](/async/capstone) | 把取消计入失败率 | 指标语义被污染 | 分开统计 cancelled 与 failed |
 
 ## L4 · Stream、Buffer 与网络 IO
 
 | 讲次 | 现象 | 真正的原因 | 怎么改 |
 | --- | --- | --- | --- |
-| [036](/stream/stream-model) | 混用 on('data') 与 for await | 两种模式切换导致数据丢失 | 一条链路只用一种消费方式 |
-| [036](/stream/stream-model) | pipe 后不监听 error | 某段失败无处上报，链路静默挂死 | 每段都注册 error，或用 pipeline() |
-| [037](/stream/backpressure) | 忽略 write() 返回值 | 缓冲无限增长，最终 OOM | 检查返回值并 await drain |
-| [037](/stream/backpressure) | 把 read() === null 当成结束 | 提前终止读取，丢数据 | 等 readable 或用 for await |
+| [036](/stream/stream-model) | 混用 `on('data')` 与 for await | 两种模式切换导致数据丢失 | 一条链路只用一种消费方式 |
+| [036](/stream/stream-model) | pipe 后不监听 error | 某段失败无处上报，链路静默挂死 | 每段都注册 error，或用 `pipeline()` |
+| [037](/stream/backpressure) | 忽略 `write()` 返回值 | 缓冲无限增长，最终 OOM | 检查返回值并 await drain |
+| [037](/stream/backpressure) | 把 `read()` === null 当成结束 | 提前终止读取，丢数据 | 等 readable 或用 for await |
 | [038](/stream/transform) | 按 chunk 直接 split 丢数据 | 记录跨 chunk 被切断 | 实例上保留 rest，_flush 里收尾 |
 | [038](/stream/transform) | _transform 忘记调 callback | 流永久挂起 | 所有分支都要走到 cb |
 | [039](/stream/large-files) | 用 readFile 再 split | 整文件进内存且再复制一份数组 | 改流式逐行处理 |
@@ -134,10 +134,10 @@ description: 从 132 讲汇总的高频错因、根因与修正方式。
 | [048](/core/memory-leak) | 组件卸载不移除监听 | emitter 仍持有回调闭包 | 配对解绑，或用 { signal } 选项 |
 | [049](/core/heap-snapshot) | 只拍一张快照就下结论 | 无法区分正常常驻对象与新增泄漏 | 至少前后两张做对比 |
 | [049](/core/heap-snapshot) | 按 Shallow Size 排序找元凶 | 小容器可能持有巨大 Retained Size | 优先看 Retained Size 与新增数 |
-| [050](/core/libuv-loop) | 以为 close() 立即释放资源 | close 回调才代表真正回收 | 把收尾逻辑放进 close 回调 |
+| [050](/core/libuv-loop) | 以为 `close()` 立即释放资源 | close 回调才代表真正回收 | 把收尾逻辑放进 close 回调 |
 | [050](/core/libuv-loop) | 忘记 unref 守护定时器 | 进程永不退出 | unref 或退出流程里 clear |
 | [051](/core/handles) | async_hooks 里打同步日志 | 日志本身又创建异步资源导致递归 | 用 writeSync 或关闭钩子再输出 |
-| [051](/core/handles) | 以为 close() 之后资源立刻消失 | close 回调才表示回收 | 收尾放进 close 回调 |
+| [051](/core/handles) | 以为 `close()` 之后资源立刻消失 | close 回调才表示回收 | 收尾放进 close 回调 |
 | [052](/core/napi) | 为几十次加法引入 WASM | 跨边界开销超过收益 | 先剖析，确认热点成立 |
 | [052](/core/napi) | 原生插件里直接操作 V8 内部对象 | 版本升级即失效 | 只用 N-API 稳定接口 |
 | [053](/core/capstone) | 一看到内存涨就调大 --max-old-space-size | 只推迟 OOM | 先取证再改引用 |
@@ -153,14 +153,14 @@ description: 从 132 讲汇总的高频错因、根因与修正方式。
 | [055](/concurrency/cluster) | worker 崩溃直接整体重启 | 所有连接同时断开 | 逐个替换 + 优雅退出 |
 | [056](/concurrency/worker-threads) | 每个请求开一个 worker | 创建与销毁开销压过收益 | 固定大小的 worker 池 |
 | [056](/concurrency/worker-threads) | 用 postMessage 传大 Buffer 不 transfer | 结构化克隆产生大拷贝 | 用 transferList 或 SharedArrayBuffer |
-| [057](/concurrency/shared-memory) | 用普通 ++ 做跨线程计数 | 读改写交错导致丢失更新 | 用 Atomics.add |
-| [057](/concurrency/shared-memory) | 在主线程 Atomics.wait | 主线程不允许阻塞等待 | 只在 worker 里 wait |
+| [057](/concurrency/shared-memory) | 用普通 ++ 做跨线程计数 | 读改写交错导致丢失更新 | 用 `Atomics.add` |
+| [057](/concurrency/shared-memory) | 在主线程 `Atomics.wait` | 主线程不允许阻塞等待 | 只在 worker 里 wait |
 | [058](/concurrency/ipc) | 不带 id 直接按顺序配对 | 并发请求结果错配 | 每条消息带唯一 id |
 | [058](/concurrency/ipc) | 子进程抛错不回传 | 父进程只能等超时 | catch 后 send 结构化 error |
 | [059](/concurrency/daemon) | 无限重启不设限 | 崩溃循环打满 CPU 与磁盘日志 | 加时间窗口与次数上限 |
 | [059](/concurrency/daemon) | 用进程存在判断可用 | 无法反映下游与连接池状态 | 加业务级就绪探针 |
-| [060](/concurrency/graceful-exit) | SIGTERM 里直接 process.exit() | 在途请求、日志与连接全部被截断 | 走排空流程，最后才退出 |
-| [060](/concurrency/graceful-exit) | 以为 server.close() 会断开 keep-alive | 空闲连接可能让 close 回调迟迟不来 | 用 closeIdleConnections 或限时兜底 |
+| [060](/concurrency/graceful-exit) | SIGTERM 里直接 `process.exit()` | 在途请求、日志与连接全部被截断 | 走排空流程，最后才退出 |
+| [060](/concurrency/graceful-exit) | 以为 `server.close()` 会断开 keep-alive | 空闲连接可能让 close 回调迟迟不来 | 用 closeIdleConnections 或限时兜底 |
 | [061](/concurrency/capstone) | 把任务状态放在 worker 本地内存 | 崩溃后无法恢复 | 主进程持有在途状态 |
 | [061](/concurrency/capstone) | worker 崩溃直接丢弃任务 | 静默丢数据 | 重入队 + 幂等键 |
 
@@ -168,18 +168,18 @@ description: 从 132 讲汇总的高频错因、根因与修正方式。
 
 | 讲次 | 现象 | 真正的原因 | 怎么改 |
 | --- | --- | --- | --- |
-| [062](/engineering/project-layout) | 领域层直接读 process.env | 测试要改全局环境，行为隐式 | 通过构造函数/参数注入配置 |
+| [062](/engineering/project-layout) | 领域层直接读 `process.env` | 测试要改全局环境，行为隐式 | 通过构造函数/参数注入配置 |
 | [062](/engineering/project-layout) | 用 utils/ 承接所有东西 | 边界消失，逐渐变成大泥球 | 按职责命名目录，限制跨层引用 |
 | [063](/engineering/typescript-setup) | module 与 moduleResolution 不成对 | 编译器解析与运行时不一致 | 统一用 NodeNext |
 | [063](/engineering/typescript-setup) | 服务端项目里引入 DOM lib | 全局类型误导，误用浏览器 API | lib 只声明 ES 标准库，types 限定 node |
-| [064](/engineering/type-design) | 给 req.body 直接 as User | 只是告诉编译器别检查，运行时仍可能缺字段 | 边界用 zod 校验再进业务层 |
+| [064](/engineering/type-design) | 给 `req.body` 直接 as User | 只是告诉编译器别检查，运行时仍可能缺字段 | 边界用 zod 校验再进业务层 |
 | [064](/engineering/type-design) | 公共函数依赖返回类型推断 | 重构实现时签名被悄悄改变 | 显式声明公共 API 的返回类型 |
 | [065](/engineering/lint-format) | ESLint 与 Prettier 都管引号 | 规则冲突、反复改写 | linter 关闭格式类规则 |
 | [065](/engineering/lint-format) | 只在编辑器里配格式化 | 没装插件的同事提交未格式化代码 | CI 里加 --check |
 | [066](/engineering/node-test) | 异步用例忘记 await | 用例提前通过，断言结果被忽略 | async 函数里 await 所有断言 |
 | [066](/engineering/node-test) | 用例依赖执行顺序 | 并行/乱序时偶发失败 | beforeEach 重建夹具 |
-| [067](/engineering/mock) | 测试里真的 sleep 一秒 | 慢且受调度影响 | 用 mock.timers 推进虚拟时间 |
-| [067](/engineering/mock) | 事后替换 ESM 导出 | 绑定已确定，通常不生效 | 提前抽象注入点或用 mock.module |
+| [067](/engineering/mock) | 测试里真的 sleep 一秒 | 慢且受调度影响 | 用 `mock.timers` 推进虚拟时间 |
+| [067](/engineering/mock) | 事后替换 ESM 导出 | 绑定已确定，通常不生效 | 提前抽象注入点或用 `mock.module` |
 | [068](/engineering/coverage) | 把覆盖率当质量目标 | 为凑数字写无断言用例 | 关注关键分支与变异得分 |
 | [068](/engineering/coverage) | 忽略错误分支覆盖 | 线上异常路径全是盲区 | 为失败路径写用例 |
 | [069](/engineering/benchmark) | 基准结果不累加输出 | JIT 可能把整段计算优化掉 | 把结果写进 sink 并最终使用 |
@@ -187,7 +187,7 @@ description: 从 132 讲汇总的高频错因、根因与修正方式。
 | [070](/engineering/release) | 破坏性变更只升 PATCH | 下游自动升级后崩溃 | 按 semver 升 MAJOR 并写迁移说明 |
 | [070](/engineering/release) | 跳过 --dry-run | 发布后才发现漏了 dist 或 bin | 把 dry-run 写进发布脚本 |
 | [071](/engineering/capstone) | 一次性全部重写 | 无法逐步对照行为，容易引入回归 | 每抽一层就跑一次对照 |
-| [071](/engineering/capstone) | 领域层保留 console.log | 测试输出被污染、逻辑难复用 | 输出交给入口层 |
+| [071](/engineering/capstone) | 领域层保留 `console.log` | 测试输出被污染、逻辑难复用 | 输出交给入口层 |
 
 ## L8 · Web 服务与主流框架
 
@@ -199,13 +199,13 @@ description: 从 132 讲汇总的高频错因、根因与修正方式。
 | [073](/web/body-parse) | multipart 整体转字符串 | 二进制被破坏且内存暴涨 | 用流式解析器落盘 |
 | [074](/web/express) | 中间件里忘记 next 或响应 | 请求永久挂起 | 每条分支都要有明确出口 |
 | [074](/web/express) | 错误中间件注册在路由之前 | 后续路由抛的错它接不到 | 放在所有路由之后 |
-| [075](/web/koa) | 中间件里不 await next() | 响应阶段代码提前执行，行为错乱 | 始终 await next() |
-| [075](/web/koa) | 同一个中间件调用两次 next() | dispatch 检测到并抛错 | 保持一次调用 |
+| [075](/web/koa) | 中间件里不 await `next()` | 响应阶段代码提前执行，行为错乱 | 始终 await `next()` |
+| [075](/web/koa) | 同一个中间件调用两次 `next()` | dispatch 检测到并抛错 | 保持一次调用 |
 | [076](/web/fastify) | 不写 response schema | 退回通用序列化，性能优势打折 | 为核心接口补响应契约 |
 | [076](/web/fastify) | 把钩子当中间件随意排序 | 阶段由框架固定，顺序不如预期 | 按生命周期选对应钩子 |
 | [077](/web/nest) | 在 Controller 里直接 new Repository | 失去可替换性，测试要连真库 | 构造函数声明依赖 |
 | [077](/web/nest) | 模块不写 exports 却到处 import | 运行时解析失败 | 显式声明对外暴露的 Provider |
-| [078](/web/egg-hono) | 在边缘运行时里 import node:fs | 打包或运行直接失败 | 改用 Web API 或平台提供的 KV/存储 |
+| [078](/web/egg-hono) | 在边缘运行时里 import `node:fs` | 打包或运行直接失败 | 改用 Web API 或平台提供的 KV/存储 |
 | [078](/web/egg-hono) | 把 Egg 约定当成限制随意绕过 | 团队结构不一致，插件生态失效 | 沿框架扩展点定制 |
 | [079](/web/rest-openapi) | 用 POST 承载所有操作 | 语义丢失，缓存与重试都难做 | 按资源与方法建模 |
 | [079](/web/rest-openapi) | 幂等键只在客户端生成不落库 | 进程重启后去重失效 | 服务端持久化键与首次结果 |
@@ -234,7 +234,7 @@ description: 从 132 讲汇总的高频错因、根因与修正方式。
 | [088](/data/mq) | 失败即无限重试 | 毒消息拖垮整个队列 | 设次数上限并进死信 |
 | [089](/data/idempotency) | 释放锁时只 DEL 不比对令牌 | 可能删掉别人持有的锁 | 比对 value 后删除，用 Lua 保证原子 |
 | [089](/data/idempotency) | 锁不设过期 | 持有者崩溃造成死锁 | 带租约 TTL + 看门狗 |
-| [090](/data/validation) | 给 req.body 断言类型代替校验 | 编译期骗过自己，运行时照样崩 | 入口处 safeParse |
+| [090](/data/validation) | 给 `req.body` 断言类型代替校验 | 编译期骗过自己，运行时照样崩 | 入口处 safeParse |
 | [090](/data/validation) | 校验散落在各业务函数 | 规则不一致且容易漏 | 集中在边界一次校验 |
 | [091](/data/capstone) | 每次请求实时全量算分 | 读路径被热点拖垮 | 写入侧累加 + 周期衰减 |
 | [091](/data/capstone) | 互动请求里同步写 Redis 和数据库 | 任一依赖抖动就影响主流程 | 异步入队，主流程只做校验 |
@@ -258,7 +258,7 @@ description: 从 132 讲汇总的高频错因、根因与修正方式。
 | [098](/security/error-strategy) | 对所有错误一视同仁重试 | 4xx 与编程错误被无意义放大 | 先分类再决策 |
 | [098](/security/error-strategy) | 重试没有总预算 | 层层包装的调用各自重试形成乘法效应 | 设次数与总时长双重上限 |
 | [099](/security/hardening) | 容器默认 root 运行 | 漏洞直接获得容器内高权限 | Dockerfile 建用户并 USER 切换 |
-| [099](/security/hardening) | 生产直接回传 err.stack | 泄露路径、依赖与配置线索 | 统一错误映射，只回 traceId |
+| [099](/security/hardening) | 生产直接回传 `err.stack` | 泄露路径、依赖与配置线索 | 统一错误映射，只回 traceId |
 | [100](/security/capstone) | 把鉴权放在限流之后但无审计 | 拦截不可追溯，无法区分攻击与误配 | 每次拦截写结构化审计 |
 | [100](/security/capstone) | 业务接口各自实现一遍校验 | 规则逐渐漂移 | 集中在网关并做回归测试 |
 

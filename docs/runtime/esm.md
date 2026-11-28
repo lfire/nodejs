@@ -20,9 +20,9 @@ ESM 把「找文件、建立绑定、执行代码」拆成三个独立阶段，�
 
 ## ESM 把加载拆成三个独立阶段
 
-「CJS 与 ESM 对照」按「维度」列出 5 项；「CommonJS」一列依次是 运行时同步 require、值（module.exports 对象）、不支持，对应的「维度」是 加载时机、导出语义、顶层 await。
+「CJS 与 ESM 对照」按「维度」列出 5 项；「CommonJS」一列依次是 运行时同步 require、值（`module.exports` 对象）、不支持，对应的「维度」是 加载时机、导出语义、顶层 await。
 
-示例演示 await import('node:path') 的动态导入、import.meta.url 的形态，以及用 createRequire 桥接 CJS。顶层 await 能直接写，是因为整个文件在 ESM 求值阶段执行。
+示例演示 await `import('node:path')` 的动态导入、`import.meta.url` 的形态，以及用 createRequire 桥接 CJS。顶层 await 能直接写，是因为整个文件在 ESM 求值阶段执行。
 
 先把「活绑定」的范围划清楚：导入变量与导出变量指向同一个绑定，导出方后续赋值会实时反映到所有导入方。后面凡是用到这个词的判断，都以此处定义为准。
 
@@ -31,7 +31,7 @@ ESM 把「找文件、建立绑定、执行代码」拆成三个独立阶段，�
 | 维度 | CommonJS | ESM |
 | --- | --- | --- |
 | 加载时机 | 运行时同步 require | 解析/实例化/求值三阶段 |
-| 导出语义 | 值（module.exports 对象） | 活绑定 |
+| 导出语义 | 值（`module.exports` 对象） | 活绑定 |
 | 顶层 await | 不支持 | 支持 |
 | 循环引用 | 拿到未填充完的 exports | 可能触发 TDZ |
 | 静态分析 | 困难 | 天然支持 |
@@ -48,9 +48,9 @@ ESM 的三阶段不是实现细节，而是语义来源：解析阶段建静态�
 
 「顶层 await 能用的根本原因？」的正确答案是「ESM 求值阶段允许异步等待」：CJS 同步执行模型没有可等待的求值阶段。
 
-本讲的核心结论：ESM 三阶段：解析建图 → 实例化建绑定 → 求值填值；导出是活绑定，循环引用可能触发暂时性死区；顶层 await 合法，import 说明符必须静态可分析；ESM 里用 import.meta.url / createRequire 补齐 CJS 能力。
+本讲的核心结论：ESM 三阶段：解析建图 → 实例化建绑定 → 求值填值；导出是活绑定，循环引用可能触发暂时性死区；顶层 await 合法，import 说明符必须静态可分析；ESM 里用 `import.meta.url` / createRequire 补齐 CJS 能力。
 
-把 ESM 与打包器连起来：静态结构让 tree-shaking 与并行加载成为可能；动态 import() 会形成新的分块边界。理解静态/动态的差别，才能判断哪些代码会被拆包。
+把 ESM 与打包器连起来：静态结构让 tree-shaking 与并行加载成为可能；动态 `import()` 会形成新的分块边界。理解静态/动态的差别，才能判断哪些代码会被拆包。
 
 动手验证时，「基础：换算 __dirname」对应的是：在 .mjs 里打印当前文件所在目录，并说明为什么不能直接拼字符串。
 
@@ -65,11 +65,11 @@ ESM 的三阶段不是实现细节，而是语义来源：解析阶段建静态�
 ## 活绑定与静态性
 
 
-ESM 导出的是绑定的引用而不是值快照，导出方后续赋值会被导入方看到。静态模块结构让打包器与引擎能做 tree-shaking、预解析与并行加载，但也意味着不能动态拼接 import 说明符（需要 import() 动态导入）。
+ESM 导出的是绑定的引用而不是值快照，导出方后续赋值会被导入方看到。静态模块结构让打包器与引擎能做 tree-shaking、预解析与并行加载，但也意味着不能动态拼接 import 说明符（需要 `import()` 动态导入）。
 
 「动态场景的两种写法」不是两种可以互换的写法：静态 import这一侧，说明符必须是字面量，可被静态分析与预加载；动态 import()这一侧，返回 Promise，在运行时决定加载哪个模块。
 
-import 说明符必须是静态可分析的字面量，运行时决定加载目标要用 await import(expr)。import.meta.url 是模块自身的 file: URL，配合 fileURLToPath 与 new URL 可以替代 __dirname/__filename；直接拼字符串处理路径会在空格与百分号编码上出错。
+import 说明符必须是静态可分析的字面量，运行时决定加载目标要用 await `import(expr)`。`import.meta.url` 是模块自身的 file: URL，配合 fileURLToPath 与 new URL 可以替代 __dirname/__filename；直接拼字符串处理路径会在空格与百分号编码上出错。
 
 「循环引用里顶层读 const 报 TDZ」的根因：绑定已建、值未填。延迟到函数内读取，或抽公共模块。
 
@@ -82,7 +82,7 @@ import 说明符必须是静态可分析的字面量，运行时决定加载目�
 
 「ESM 导出的是？」的正确答案是「活绑定」：导出方后续赋值会被导入方观察到，这是与 CJS 最重要的语义差别。
 
-「在 ESM 里直接用 __dirname」的根因：该变量由 CJS 包装函数注入，ESM 没有。用 import.meta.url + fileURLToPath。
+「在 ESM 里直接用 __dirname」的根因：该变量由 CJS 包装函数注入，ESM 没有。用 `import.meta.url` + fileURLToPath。
 
 「进阶：验证活绑定」要验证的是：写两个 ESM 模块，一个导出 let 并在函数里修改，另一个导入后观察值随时间变化。动手时把 「导出 let 而非 const」、「用定时器观察」 作为观察点。导入方读到的是绑定，inc 之后会看到新值；CJS 的值导出不具备这个语义。
 
@@ -112,30 +112,30 @@ console.log('桥接 CJS:', typeof require('node:os').platform)
 
 ## import 说明符必须静态可分析
 
-「用变量拼接静态 import 路径」的根因：静态解析阶段不接受表达式。改用 await import(expr)。
+「用变量拼接静态 import 路径」的根因：静态解析阶段不接受表达式。改用 await `import(expr)`。
 
-ESM 里没有 CommonJS 的五个注入参数，也没有 require。需要加载 CJS 时用 createRequire(import.meta.url)，需要读包内 JSON 时用 fs 显式读取并 JSON.parse，或用 import assertions/with 语法（取决于 Node 版本）。
+ESM 里没有 CommonJS 的五个注入参数，也没有 require。需要加载 CJS 时用 `createRequire(import.meta.url)`，需要读包内 JSON 时用 fs 显式读取并 `JSON.parse`，或用 import assertions/with 语法（取决于 Node 版本）。
 
-import 说明符必须静态可分析，需要运行时决定就改用 await import()。ESM 里没有 __dirname/__filename，要用 import.meta.url 配合 fileURLToPath 换算；在 ESM 里加载 CJS 用 createRequire。双包发布时给 import 与 require 分别指向正确制式的实现文件。
+import 说明符必须静态可分析，需要运行时决定就改用 await `import()`。ESM 里没有 __dirname/__filename，要用 `import.meta.url` 配合 fileURLToPath 换算；在 ESM 里加载 CJS 用 createRequire。双包发布时给 import 与 require 分别指向正确制式的实现文件。
 
 **常见错因与修正**
 
 | 现象 | 真正的原因 | 怎么改 |
 | --- | --- | --- |
-| 在 ESM 里直接用 __dirname | 该变量由 CJS 包装函数注入，ESM 没有 | 用 import.meta.url + fileURLToPath |
-| 用变量拼接静态 import 路径 | 静态解析阶段不接受表达式 | 改用 await import(expr) |
+| 在 ESM 里直接用 __dirname | 该变量由 CJS 包装函数注入，ESM 没有 | 用 `import.meta.url` + fileURLToPath |
+| 用变量拼接静态 import 路径 | 静态解析阶段不接受表达式 | 改用 await `import(expr)` |
 | 循环引用里顶层读 const 报 TDZ | 绑定已建、值未填 | 延迟到函数内读取，或抽公共模块 |
 
 
 ## 在 .mjs 里换算 __dirname
 
-填空处要补的是 `import.meta.url`。ESM 里用模块自身 URL 定位目录。import.meta.url 是 file: URL，配合 new URL('.', ...) 与 fileURLToPath 可替代 __dirname。
+填空处要补的是 `import.meta.url`。ESM 里用模块自身 URL 定位目录。`import.meta.url` 是 file: URL，配合 new `URL('.', ...)` 与 fileURLToPath 可替代 __dirname。
 
-关于「ESM 里 console.log(__dirname) 会？」，先自己给出判断再往下看：__dirname/__filename 来自 CommonJS 的包装函数，ESM 里要用 import.meta.url 换算。
+关于「ESM 里 `console.log`(__dirname) 会？」，先自己给出判断再往下看：__dirname/__filename 来自 CommonJS 的包装函数，ESM 里要用 `import.meta.url` 换算。
 
 把迁移成本列清楚：包.json 里的 type、文件扩展名、exports 条件、顶层 await、__dirname 换算、测试框架兼容性、监控 SDK 的加载方式。逐项验证后再切，比先改文件再逐个修报错省事得多。
 
-「基础：换算 __dirname」要验证的是：在 .mjs 里打印当前文件所在目录，并说明为什么不能直接拼字符串。动手时把 「用 new URL('.', import.meta.url)」、「处理空格与百分号编码」 作为观察点。URL 语义会处理路径分隔符与编码，比手写字符串切片可靠。
+「基础：换算 __dirname」要验证的是：在 .mjs 里打印当前文件所在目录，并说明为什么不能直接拼字符串。动手时把 「用 new `URL('.', import.meta.url)`」、「处理空格与百分号编码」 作为观察点。URL 语义会处理路径分隔符与编码，比手写字符串切片可靠。
 
 动手验证时，「进阶：验证活绑定」对应的是：写两个 ESM 模块，一个导出 let 并在函数里修改，另一个导入后观察值随时间变化。
 

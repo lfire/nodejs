@@ -26,7 +26,7 @@ description: 按阶段整理的 132 讲核心结论与模块索引。
 | 008 | [this 绑定规则、原型链与 class 语法糖](/basics/this-prototype) | this 由调用形式决定，不由定义位置决定；箭头函数走词法 this |
 | 009 | [类型系统、装箱与隐式转换的边界](/basics/types-coercion) | + 有字符串参与就拼接，- * / 走数值转换 |
 | 010 | [属性描述符、Proxy 与 Reflect](/basics/object-descriptors) | 属性描述符决定可枚举、可写、可配置，defineProperty 默认全 false |
-| 011 | [迭代协议、生成器与惰性求值](/basics/iteration) | 可迭代提供 Symbol.iterator，迭代器提供 next()，生成器两者兼备 |
+| 011 | [迭代协议、生成器与惰性求值](/basics/iteration) | 可迭代提供 `Symbol.iterator`，迭代器提供 `next()`，生成器两者兼备 |
 | 012 | [Promise 状态机与 then 的调度语义](/basics/promise-state) | Promise 三态单向迁移一次，结果锁定 |
 | 013 | [async / await、错误传播与并发组合](/basics/async-await) | await 让出的是函数执行权，不阻塞线程 |
 | 014 | [异常类型、错误因果与异步栈](/basics/errors) | 用 { cause } 保留原始异常，包装时不丢根因 |
@@ -68,7 +68,7 @@ description: 按阶段整理的 132 讲核心结论与模块索引。
 | --- | --- | --- |
 | 036 | [四种流、状态机与事件契约](/stream/stream-model) | 四种流按能力划分，流动/暂停是按消费方式划分 |
 | 037 | [highWaterMark、pipe 与背压传播](/stream/backpressure) | highWaterMark 是触发写暂停的阈值，不是硬容量 |
-| 038 | [自定义 Transform 与对象模式](/stream/transform) | _transform 处理一段、this.push 输出、cb() 收尾，三者缺一不可 |
+| 038 | [自定义 Transform 与对象模式](/stream/transform) | _transform 处理一段、`this.push` 输出、`cb()` 收尾，三者缺一不可 |
 | 039 | [大文件处理、逐行解析与内存边界](/stream/large-files) | 恒定内存 = 流式读 + 按记录解析 + 背压写 + 不全量聚合 |
 | 040 | [net 模块、TCP 粘包与协议帧设计](/stream/net-tcp) | TCP 是字节流，不保留 write 边界 |
 | 041 | [UDP / dgram 与无连接通信](/stream/udp) | UDP 无连接、按数据报交付，天然没有粘包 |
@@ -111,7 +111,7 @@ description: 按阶段整理的 132 讲核心结论与模块索引。
 | 063 | [TypeScript 接入：配置、编译与运行](/engineering/typescript-setup) | TypeScript 配置要与 Node 的模块规则对齐，ESM 用 NodeNext 成对设置 |
 | 064 | [类型设计：泛型、narrowing 与声明文件](/engineering/type-design) | 泛型保留输入输出关系，判别联合让分支类型精确 |
 | 065 | [ESLint / Prettier / editorconfig 与门禁](/engineering/lint-format) | Prettier 管排版、ESLint 管语义，职责必须分离 |
-| 066 | [node:test 与单元测试的组织方式](/engineering/node-test) | node:test 自带 test/describe/hooks，Node 20+ 无需额外依赖 |
+| 066 | [node:test 与单元测试的组织方式](/engineering/node-test) | `node:test` 自带 test/describe/hooks，Node 20+ 无需额外依赖 |
 | 067 | [测试替身：时间、网络、随机与模块替换](/engineering/mock) | 测试不稳定的根源是时间/网络/随机/全局状态 |
 | 068 | [覆盖率、变异测试与测试有效性](/engineering/coverage) | 覆盖率只说明代码被执行，不说明断言有效 |
 | 069 | [基准测试、性能回归与 Artillery 压测](/engineering/benchmark) | 微基准要预热、足量迭代并让结果被使用 |
@@ -124,8 +124,8 @@ description: 按阶段整理的 132 讲核心结论与模块索引。
 | --- | --- | --- |
 | 072 | [原生 http 服务器：请求、路由与响应](/web/http-server) | 原生服务器 = 路由表 + 方法分发 + 统一错误边界 |
 | 073 | [请求体解析、上传与内容协商](/web/body-parse) | 请求体三道边界：体积、类型、结构 |
-| 074 | [Express：中间件链与路由分层](/web/express) | Express = 按注册顺序执行的中间件链，next() 移交控制权 |
-| 075 | [Koa 洋葱模型与 Context 设计](/web/koa) | Koa 洋葱模型：await next() 前请求阶段、后响应阶段 |
+| 074 | [Express：中间件链与路由分层](/web/express) | Express = 按注册顺序执行的中间件链，`next()` 移交控制权 |
+| 075 | [Koa 洋葱模型与 Context 设计](/web/koa) | Koa 洋葱模型：await `next()` 前请求阶段、后响应阶段 |
 | 076 | [Fastify：schema、钩子与序列化性能](/web/fastify) | Fastify 以 JSON Schema 为核心：校验、文档、序列化共用一份契约 |
 | 077 | [Nest：模块、依赖注入与装饰器](/web/nest) | Nest = Module 组织边界 + Controller 处理 HTTP + Provider 承载逻辑 |
 | 078 | [Egg 约定式与 Hono 边缘运行时](/web/egg-hono) | Egg 用约定目录与插件换团队一致性，定制要走扩展点 |
@@ -194,7 +194,7 @@ description: 按阶段整理的 132 讲核心结论与模块索引。
 
 | 讲次 | 主题 | 速记要点 |
 | --- | --- | --- |
-| 119 | [Node 源码结构与启动流程](/advanced/node-source) | Node 源码分 src(C++)、lib(JS 标准库)、deps(V8/libuv) |
+| 119 | [Node 源码结构与启动流程](/advanced/node-source) | Node 源码分 `src(C++)`、`lib(JS 标准库)`、`deps(V8/libuv)` |
 | 120 | [libuv 事件循环源码与线程池调度](/advanced/libuv-source) | uv_run 六阶段与 Node 事件循环一一对应 |
 | 121 | [V8 Isolate、嵌入与内存上限](/advanced/v8-embed) | Isolate 拥有独立堆与 GC，Context 是其内的全局环境 |
 | 122 | [极致优化：从剖析到热路径重写](/advanced/optimization) | 优化闭环：基线 → 剖析 → 假设 → 只改热点 → 同脚本验证 |

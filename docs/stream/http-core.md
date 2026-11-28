@@ -93,20 +93,20 @@ req 是可读流，headers 在头部解析完成后立即可用，body 要逐块
 
 **响应侧：ServerResponse 是 Writable**
 
-res.writeHead 设置状态与头，多次 res.write 分块输出，res.end 结束。省略 Content-Length 时 Node 会用 chunked 编码；SSE 则保持连接打开、按事件格式持续 write，直到客户端断开。
+`res.writeHead` 设置状态与头，多次 `res.write` 分块输出，`res.end` 结束。省略 Content-Length 时 Node 会用 chunked 编码；SSE 则保持连接打开、按事件格式持续 write，直到客户端断开。
 
 永远不要假定一次 data 就是完整 body，同时按累计字节数设上限，超限立即 destroy 请求流并返回 413。SSE 要关闭代理缓冲、保持连接打开并在 close 时清理定时器。
 
 
 ## Content-Length 与 chunked 的分工
 
-Content-Length 与 Transfer-Encoding: chunked 有什么区别？为什么大响应要用 res.write 而不是一次性 res.end？为什么 HTTP/2 里不再用 chunked？
+Content-Length 与 Transfer-Encoding: chunked 有什么区别？为什么大响应要用 `res.write` 而不是一次性 `res.end`？为什么 HTTP/2 里不再用 chunked？
 
 请求体限流要按累计字节，Content-Length 只是客户端声明，chunked 请求甚至没有长度头。超限立即 destroy 并返回 413；只回错误但不停止读取仍会继续消耗带宽与内存。JSON 解析失败返回 400 而不是 500，因为它属于客户端错误。
 
 「不设 Content-Length 且多次 write，Node 会用？」的正确答案是「chunked 分块传输」：长度未知时，chunked 让接收方靠结束块判断消息边界。
 
-「进阶：实现 SSE 推送」要验证的是：写一个 /events 端点，每秒推送一条带 id 的事件，客户端断开时清理定时器。动手时把 「content-type: text/event-stream」、「req.on('close') 清理」 作为观察点。连接生命周期管理是实时推送里最容易漏的部分。
+「进阶：实现 SSE 推送」要验证的是：写一个 /events 端点，每秒推送一条带 id 的事件，客户端断开时清理定时器。动手时把 「content-type: text/event-stream」、「`req.on`('close') 清理」 作为观察点。连接生命周期管理是实时推送里最容易漏的部分。
 
 动手验证时，「基础：限制上传体积」对应的是：给示例加 1KB 上限，超过时返回 413 并销毁请求流，说明为什么要 destroy。
 
@@ -117,7 +117,7 @@ SSE 用 text/event-stream 保持连接打开，按 id/data/空行格式持续 wr
 
 「把 req 当字符串直接解析」的根因：body 是流，可能分多次到达。for await 聚合或管道处理。
 
-「SSE 里误调 res.end」的根因：连接关闭，客户端停止接收。保持打开，监听 close 做清理。
+「SSE 里误调 `res.end`」的根因：连接关闭，客户端停止接收。保持打开，监听 close 做清理。
 
 把 req/res 两条流和框架连起来：body 解析要在路由之前、响应头要在 write 之前、错误映射要统一。Express 只是把这些约定封装成中间件。
 
@@ -129,7 +129,7 @@ SSE 用 text/event-stream 保持连接打开，按 id/data/空行格式持续 wr
 | --- | --- | --- |
 | 把 req 当字符串直接解析 | body 是流，可能分多次到达 | for await 聚合或管道处理 |
 | 上传不设体积上限 | 超大请求打爆内存 | 按 content-length 与累计字节数双重限流 |
-| SSE 里误调 res.end | 连接关闭，客户端停止接收 | 保持打开，监听 close 做清理 |
+| SSE 里误调 `res.end` | 连接关闭，客户端停止接收 | 保持打开，监听 close 做清理 |
 
 
 ## 给原生服务器加上体积上限

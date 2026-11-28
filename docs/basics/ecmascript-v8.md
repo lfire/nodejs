@@ -28,7 +28,7 @@ description: 能区分语言标准、宿主 API 与引擎职责；JavaScript 语
 
 「同一个能力的两处来源」不是两种可以互换的写法：规范定义这一侧，任何符合 ECMAScript 的引擎都必须提供；宿主提供这一侧，只有 Node 提供，浏览器里没有这个模块。
 
-「三层职责对照」按「层」划分：ECMAScript 对应 语法、类型、内置对象、执行语义；宿主（Node / 浏览器） 对应 可被 JS 调用的宿主能力；引擎（V8） 对应 编译、执行、内存与优化策略。最后一列「典型例子」依次是 Promise、Proxy、迭代协议；node:fs、process、DOM、fetch；Ignition、TurboFan、GC、隐藏类。
+「三层职责对照」按「层」划分：ECMAScript 对应 语法、类型、内置对象、执行语义；宿主（Node / 浏览器） 对应 可被 JS 调用的宿主能力；引擎（V8） 对应 编译、执行、内存与优化策略。最后一列「典型例子」依次是 Promise、Proxy、迭代协议；`node:fs`、process、DOM、fetch；Ignition、TurboFan、GC、隐藏类。
 
 示例用 typeof 分别检查语言内置（Object、Promise）、Node 注入（process、Buffer、setImmediate）以及浏览器才有的 document，再确认 Inspector 是否可用。这几行把三层边界变成可观察的结果，比记名词更直观。
 
@@ -66,7 +66,7 @@ ECMAScript 只规定语言行为；WHATWG / Node 各自提供宿主 API（浏览
 | 层 | 定义什么 | 典型例子 |
 | --- | --- | --- |
 | ECMAScript | 语法、类型、内置对象、执行语义 | Promise、Proxy、迭代协议 |
-| 宿主（Node / 浏览器） | 可被 JS 调用的宿主能力 | node:fs、process、DOM、fetch |
+| 宿主（Node / 浏览器） | 可被 JS 调用的宿主能力 | `node:fs`、process、DOM、fetch |
 | 引擎（V8） | 编译、执行、内存与优化策略 | Ignition、TurboFan、GC、隐藏类 |
 
 
@@ -109,7 +109,7 @@ V8 的流水线可以再细：Parser 生成 AST，Ignition 生成字节码并收
 
 「V8 的 TurboFan 主要做什么？」的正确答案是「把热点函数优化成机器码」：Ignition 生成字节码并收集反馈，TurboFan 负责热点优化，反馈失效时去优化。
 
-关于「在浏览器里执行 import fs from 'node:fs' 会怎样？」，先自己给出判断再往下看：模块解析属于宿主职责；node: 前缀是 Node 特有的内置模块命名空间。
+关于「在浏览器里执行 import fs from '`node:fs`' 会怎样？」，先自己给出判断再往下看：模块解析属于宿主职责；node: 前缀是 Node 特有的内置模块命名空间。
 
 「Promise 属于哪一层？」的正确答案是「ECMAScript 语言内置」：Promise 由规范定义，任何合规引擎都提供；Node 只是也实现了它。
 
@@ -140,7 +140,7 @@ V8 的流水线可以再细：Parser 生成 AST，Ignition 生成字节码并收
 
 验证三层边界有个很直接的办法：把 builtinModules 打出来，看看哪些是 Node 内置；再检查 globalThis 上哪些属性来自宿主；最后用 --trace-opt 观察一个函数何时被优化、何时 deopt。这三项把「规范/宿主/引擎」从名词变成可观察的事实。
 
-宿主能力的边界在跨平台代码里最明显：node:fs、node:net、process 在浏览器里没有，Web 标准的 Request/Response/ReadableStream 在多数运行时都有。写通用库时把宿主相关能力隔离到适配层，用能力探测（typeof、动态 import 加 try/catch）而不是假设，才能一份代码多端运行。
+宿主能力的边界在跨平台代码里最明显：`node:fs`、`node:net`、process 在浏览器里没有，Web 标准的 Request/Response/ReadableStream 在多数运行时都有。写通用库时把宿主相关能力隔离到适配层，用能力探测（typeof、动态 import 加 try/catch）而不是假设，才能一份代码多端运行。
 
 这条分界线会在后面反复用到。接下来从最容易被误解、又最影响 Node 内存与异步行为的闭包开始。
 

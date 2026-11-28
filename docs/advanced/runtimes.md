@@ -81,7 +81,7 @@ for (const x of ['node: 内置模块覆盖', '原生插件 / N-API', '流与 TLS
 
 npm 包的兼容边界不止模块解析：原生插件 ABI、postinstall 脚本、node: 专有模块、process 与 Buffer 全局假设、测试框架与覆盖率工具，都要逐项盘点。计划里最容易被低估的是监控 SDK 与 APM 探针。
 
-能力探测要动态做：用 try { await import('node:fs') } catch {} 判断，而不是静态 import 后在边缘运行时打包失败。把运行时相关能力隔离到适配层，业务代码只依赖抽象。
+能力探测要动态做：用 try { await `import('node:fs')` } catch {} 判断，而不是静态 import 后在边缘运行时打包失败。把运行时相关能力隔离到适配层，业务代码只依赖抽象。
 
 填空处要补的是 `Deno`。探测 Deno 全局对象。能力探测比假设运行时更适合写多目标兼容代码。
 
@@ -147,7 +147,7 @@ node examples/lessons/124-runtimes.mjs
 
 ## 纯 Web 标准、无状态、可回滚的服务适合先试
 
-关于「示例中 caps.node 为 true 且 bun/deno 为 false 说明？」，先自己给出判断再往下看：process.versions.node 是 Node 特有的版本信息。
+关于「示例中 `caps.node` 为 true 且 bun/deno 为 false 说明？」，先自己给出判断再往下看：`process.versions.node` 是 Node 特有的版本信息。
 
 本讲的核心结论：三者差异在宿主 API、权限模型与工具链，不在 JS 语言；Bun 兼容导向、Deno Web 标准与显式权限、Node 生态与运维最成熟；迁移先盘点依赖与 node: API，再验证可观测与回滚；纯 Web 标准、无状态、可回滚的服务适合先试。
 
@@ -157,7 +157,7 @@ node examples/lessons/124-runtimes.mjs
 
 把运行时选型和第 78 讲连起来：Egg/Hono 的差异同样来自目标运行时。先定能力边界再选框架或运行时，是同一条原则在不同尺度上的应用。
 
-把能力探测与打包连起来：静态 import('node:fs') 在边缘运行时打包失败，动态 import + try/catch 才能跨端。
+把能力探测与打包连起来：静态 `import('node:fs')` 在边缘运行时打包失败，动态 import + try/catch 才能跨端。
 
 动手验证时，「进阶：设计双运行时验证」对应的是：让同一套测试在 Node 与目标运行时都跑，并对比关键指标与日志格式。
 

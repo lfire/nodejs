@@ -23,7 +23,7 @@ Isolate 拥有独立的堆、GC、编译缓存与执行状态；Context 是 Isol
 
 「隔离层级」按「概念」划分：进程 对应 完整地址空间；Isolate 对应 堆、GC、编译缓存；Context 对应 全局对象与内置对象。后面几项同样落在这套划分里：Agent 对应 事件循环与微任务队列。最后一列「能否共享」依次是 需 IPC；需克隆或 SAB；同一 Isolate 内可切换；规范级概念。
 
-填空处要补的是 `Heap`。读取 V8 堆统计信息。它与 process.memoryUsage().rss 互补：一个看 V8 堆，一个看进程常驻内存。
+填空处要补的是 `Heap`。读取 V8 堆统计信息。它与 `process.memoryUsage()`.rss 互补：一个看 V8 堆，一个看进程常驻内存。
 
 跨 Isolate 不能直接引用对象：postMessage 走结构化克隆，transferList 转移 ArrayBuffer 所有权，SharedArrayBuffer 才真正共享。这就是 worker 之间必须显式通信的原因，不是 API 设计偷懒。
 

@@ -16,7 +16,8 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 
 from course_data import LESSONS, STAGES, TOPICS, SCENARIOS, APPENDIX
-from render_lesson import count_components, normalize, load_diagrams
+from render_lesson import (count_components, normalize, load_diagrams,
+                           mark_inline_code)
 
 DOCS = ROOT / "docs"
 VP = DOCS / ".vitepress"
@@ -417,9 +418,13 @@ def check_quiz_balance():
                         rights.append(html.unescape(str(opts[a])))
                 except (ValueError, TypeError):
                     pass
+        # 讲义正文会给限定名补 inline code，组件选项里的同一段文字是纯文本；
+        # 比对时两边都剥掉反引号，比较语义而不是排版标记。
+        rights_plain = [x.replace("`", "") for x in rights]
         for right in re.findall(r"正确答案是「([^」]+)」", md):
-            if not any(right == x or right in x or x in right for x in rights):
-                mismatch.append((l["n"], right[:26]))
+            r = right.replace("`", "")
+            if not any(r == x or r in x or x in r for x in rights_plain):
+                mismatch.append((l["n"], r[:26]))
     total = sum(dist.values())
     top = max(dist.values()) / total if total else 1.0
     ok("检测题正确答案位置分布均衡（<= 45%）", total >= 300 and top <= 0.45,
@@ -600,6 +605,25 @@ def check_diagrams():
     ok("图与所在章节正文讲的是同一件事", not unrelated, f"{unrelated[:4]}")
 
 
+def check_inline_code():
+    """复用渲染层规则做幂等校验：再跑一次标记不应有任何变化。"""
+    bare, mis = [], []
+    for p in sorted(DOCS.rglob("*.md")):
+        if ".vitepress" in p.parts:
+            continue
+        text = read(p)
+        marked = mark_inline_code(text)
+        if marked != text:
+            for a, b in zip(text.split("\n"), marked.split("\n")):
+                if a != b:
+                    bare.append((p.name, a[:60]))
+                    break
+        if "`Node.js`" in text or "`node.js`" in text:
+            mis.append(p.name)
+    ok("正文限定名都已补 inline code", not bare, f"{len(bare)} 处 {bare[:4]}")
+    ok("未把 Node.js 误标为代码", not mis, f"{mis[:4]}")
+
+
 def check_no_raw_checkbox():
     """VitePress 默认不启用 GFM 任务列表，`- [ ]` 会以字面量显示。"""
     bad = [str(p.relative_to(DOCS)) for p in DOCS.rglob("*.md")
@@ -733,6 +757,7 @@ def main():
     check_graduation()
     check_anchor_keys()
     check_no_raw_checkbox()
+    check_inline_code()
     check_diagrams()
     check_senior_coverage()
     check_content()

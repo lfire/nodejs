@@ -21,13 +21,13 @@ Node 里的流不是「读文件的另一种写法」，而是一套有状态、
 
 Node 里的流不是读文件的另一种写法，而是一套有状态、有事件契约的抽象。Readable 生产、Writable 消费、Duplex 双向、Transform 边读边改；先分清能力，再谈流动与暂停两种模式。
 
-为什么加了 data 监听后数据就开始自己流出来？为什么 pipe 之后还要监听 error？为什么同一个流不能既用 for await 又用 on('data')？
+为什么加了 data 监听后数据就开始自己流出来？为什么 pipe 之后还要监听 error？为什么同一个流不能既用 for await 又用 `on('data')`？
 
-两种消费模式要分清：流动模式由 data 事件主动推送，暂停模式由 read() 或 for await 主动拉取。添加 data 监听会把流切到流动模式，之后再混用 read() 容易丢数据。一条链路只用一种方式，是流编程的基本纪律。
+两种消费模式要分清：流动模式由 data 事件主动推送，暂停模式由 `read()` 或 for await 主动拉取。添加 data 监听会把流切到流动模式，之后再混用 `read()` 容易丢数据。一条链路只用一种方式，是流编程的基本纪律。
 
-「四种流」按「类型」划分：Readable 对应 被读取；Writable 对应 被写入；Duplex 对应 读写兼有。后面几项同样落在这套划分里：Transform 对应 读进后改写再输出。最后一列「例子」依次是 fs.createReadStream、http.IncomingMessage；fs.createWriteStream、http.ServerResponse；net.Socket；zlib.createGzip、自定义转换器。
+「四种流」按「类型」划分：Readable 对应 被读取；Writable 对应 被写入；Duplex 对应 读写兼有。后面几项同样落在这套划分里：Transform 对应 读进后改写再输出。最后一列「例子」依次是 `fs.createReadStream`、`http.IncomingMessage`；`fs.createWriteStream`、`http.ServerResponse`；`net.Socket`；`zlib.createGzip`、自定义转换器。
 
-四种流按能力划分：Readable 被读取、Writable 被写入、Duplex 两者兼有、Transform 在读写之间做转换。net.Socket 是 Duplex，zlib.createGzip 是 Transform，fs.createReadStream 是 Readable，http.ServerResponse 是 Writable。类型决定它支持哪些事件与方法。
+四种流按能力划分：Readable 被读取、Writable 被写入、Duplex 两者兼有、Transform 在读写之间做转换。`net.Socket` 是 Duplex，`zlib.createGzip` 是 Transform，`fs.createReadStream` 是 Readable，`http.ServerResponse` 是 Writable。类型决定它支持哪些事件与方法。
 
 **流动模式与拉取模式**
 
@@ -53,17 +53,17 @@ console.log('对象模式:', duplexish.readableObjectMode)
 
 | 类型 | 能力 | 例子 |
 | --- | --- | --- |
-| Readable | 被读取 | fs.createReadStream、http.IncomingMessage |
-| Writable | 被写入 | fs.createWriteStream、http.ServerResponse |
-| Duplex | 读写兼有 | net.Socket |
-| Transform | 读进后改写再输出 | zlib.createGzip、自定义转换器 |
+| Readable | 被读取 | `fs.createReadStream`、`http.IncomingMessage` |
+| Writable | 被写入 | `fs.createWriteStream`、`http.ServerResponse` |
+| Duplex | 读写兼有 | `net.Socket` |
+| Transform | 读进后改写再输出 | `zlib.createGzip`、自定义转换器 |
 
 
 ### 流动模式与暂停模式
 
 **四种类型与两种模式**
 
-Readable/Writable/Duplex/Transform 是按能力划分；流动模式（flowing）靠 data 事件主动推送，暂停模式（paused）靠 read() 或 for await 主动拉取。切换模式会改变数据消费方式，混用容易丢数据。
+Readable/Writable/Duplex/Transform 是按能力划分；流动模式（flowing）靠 data 事件主动推送，暂停模式（paused）靠 `read()` 或 for await 主动拉取。切换模式会改变数据消费方式，混用容易丢数据。
 
 
 ### 事件契约与 end / finish
@@ -77,28 +77,28 @@ Readable 有 data/end/readable/error；Writable 有 drain/finish/error；pipe �
 
 ## pipe 不转发 error
 
-流动模式靠 data 事件主动推送，暂停模式靠 read() 或 for await 主动拉取，混用容易丢数据。Readable 有 data/end/readable/error，Writable 有 drain/finish/error；pipe 负责连接两者并转发背压，但不转发 error。
+流动模式靠 data 事件主动推送，暂停模式靠 `read()` 或 for await 主动拉取，混用容易丢数据。Readable 有 data/end/readable/error，Writable 有 drain/finish/error；pipe 负责连接两者并转发背压，但不转发 error。
 
-流内部维护一个缓冲区与状态机：生产速度超过消费速度时，缓冲超过 highWaterMark，write() 返回 false；下游 drain 事件后再继续。这个「生产者主动询问是否还能写」的机制，就是背压的雏形。
+流内部维护一个缓冲区与状态机：生产速度超过消费速度时，缓冲超过 highWaterMark，`write()` 返回 false；下游 drain 事件后再继续。这个「生产者主动询问是否还能写」的机制，就是背压的雏形。
 
-「pipe 后不监听 error」的根因：某段失败无处上报，链路静默挂死。每段都注册 error，或用 pipeline()。
+「pipe 后不监听 error」的根因：某段失败无处上报，链路静默挂死。每段都注册 error，或用 `pipeline()`。
 
-「pipe 会自动转发 error 吗？」的正确答案是「不会，需要每段单独处理或用 pipeline」：这正是官方推荐 stream.pipeline 的原因：它统一处理错误与销毁。
+「pipe 会自动转发 error 吗？」的正确答案是「不会，需要每段单独处理或用 pipeline」：这正是官方推荐 `stream.pipeline` 的原因：它统一处理错误与销毁。
 
-关于「Readable.from(['a','b']) 默认是什么模式？」，先自己给出判断再往下看：只有添加 data 监听、pipe 或 for await 之后才开始真正产出数据。
+关于「`Readable.from`(['a','b']) 默认是什么模式？」，先自己给出判断再往下看：只有添加 data 监听、pipe 或 for await 之后才开始真正产出数据。
 
 「以为 end 等于关闭底层资源」的根因：end 只是数据读完。需要时显式 destroy / close。
 
 事件契约：Readable 有 data/end/readable/error，Writable 有 drain/finish/error，Duplex 两边都有。pipe 负责把两者连起来并转发背压，但不转发 error；stream/promises 的 pipeline 会在任一环节出错时销毁整条链路，避免句柄泄漏。
 
-动手验证时，「基础：对比两种消费方式」对应的是：用同一个 Readable 分别以 on('data') 与 for await 读取，说明模式切换发生在哪一步。
+动手验证时，「基础：对比两种消费方式」对应的是：用同一个 Readable 分别以 `on('data')` 与 for await 读取，说明模式切换发生在哪一步。
 
 **常见错因与修正**
 
 | 现象 | 真正的原因 | 怎么改 |
 | --- | --- | --- |
-| 混用 on('data') 与 for await | 两种模式切换导致数据丢失 | 一条链路只用一种消费方式 |
-| pipe 后不监听 error | 某段失败无处上报，链路静默挂死 | 每段都注册 error，或用 pipeline() |
+| 混用 `on('data')` 与 for await | 两种模式切换导致数据丢失 | 一条链路只用一种消费方式 |
+| pipe 后不监听 error | 某段失败无处上报，链路静默挂死 | 每段都注册 error，或用 `pipeline()` |
 | 以为 end 等于关闭底层资源 | end 只是数据读完 | 需要时显式 destroy / close |
 
 
@@ -106,15 +106,15 @@ Readable 有 data/end/readable/error；Writable 有 drain/finish/error；pipe �
 
 填空处要补的是 `pipeline`。把多段流串起来并统一处理错误与销毁。pipeline 在任一环节出错时销毁整条链路，比手写 pipe 链安全得多。
 
-把四种流串成实验：用 Readable.from 生成数据、Transform 做一次转换、Writable 慢消费，用 pipeline 连接；再在中间注入一次错误，对比 pipe 与 pipeline 的清理行为。两项分别验证类型契约与错误传播。
+把四种流串成实验：用 `Readable.from` 生成数据、Transform 做一次转换、Writable 慢消费，用 pipeline 连接；再在中间注入一次错误，对比 pipe 与 pipeline 的清理行为。两项分别验证类型契约与错误传播。
 
 「Transform 流的特点是？」的正确答案是「读入数据、转换后输出」：它是 Duplex 的特例，_transform 里把输入写成输出。
 
 「进阶：用 pipeline 处理错误」要验证的是：构造一段中途抛错的 Transform，验证 pipeline 会销毁上下游且 Promise 被拒绝。动手时把 「对比手写 pipe」、「检查 destroy 是否被调用」 作为观察点。错误传播与资源销毁，是流链路里最容易被漏掉的两件事。
 
-「基础：对比两种消费方式」要验证的是：用同一个 Readable 分别以 on('data') 与 for await 读取，说明模式切换发生在哪一步。动手时把 「不要在同一实例上混用」、「观察 end 事件」 作为观察点。for await 走异步迭代器接口，属于主动拉取语义。
+「基础：对比两种消费方式」要验证的是：用同一个 Readable 分别以 `on('data')` 与 for await 读取，说明模式切换发生在哪一步。动手时把 「不要在同一实例上混用」、「观察 end 事件」 作为观察点。for await 走异步迭代器接口，属于主动拉取语义。
 
-验证模式切换：先注册 data 监听，再调用 read()，观察是否丢数据；改成纯 for await 后对比。一条链路只用一种消费方式。
+验证模式切换：先注册 data 监听，再调用 `read()`，观察是否丢数据；改成纯 for await 后对比。一条链路只用一种消费方式。
 
 动手验证时，「进阶：用 pipeline 处理错误」对应的是：构造一段中途抛错的 Transform，验证 pipeline 会销毁上下游且 Promise 被拒绝。
 
@@ -133,7 +133,7 @@ Readable 有 data/end/readable/error；Writable 有 drain/finish/error；pipe �
 
 ## 类型契约与状态机决定后面所有流问题
 
-「混用 on('data') 与 for await」的根因：两种模式切换导致数据丢失。一条链路只用一种消费方式。
+「混用 `on('data')` 与 for await」的根因：两种模式切换导致数据丢失。一条链路只用一种消费方式。
 
 end 只表示数据生产完毕，finish 只表示写入完成，都不等于底层资源已释放。需要时显式 destroy 或 close，并在 close 回调里做收尾。异步迭代器（for await）会在提前 break 时自动 destroy，比手写事件监听更安全。
 
@@ -147,7 +147,7 @@ end 只表示数据生产完毕，finish 只表示写入完成，都不等于底
 
 把流的事件和生命周期连起来：end/finish 只表示数据结束，close 才表示资源释放；异步迭代器在提前 break 时会自动 destroy，比手写监听更安全。
 
-关于「四种类型与两种模式」：Readable/Writable/Duplex/Transform 是按能力划分；流动模式（flowing）靠 data 事件主动推送，暂停模式（paused）靠 read() 或 for await 主动拉取。
+关于「四种类型与两种模式」：Readable/Writable/Duplex/Transform 是按能力划分；流动模式（flowing）靠 data 事件主动推送，暂停模式（paused）靠 `read()` 或 for await 主动拉取。
 
 <KnowledgeCard title='第 036 讲 · 一页纸速记' :points='["四种流按能力划分，流动/暂停是按消费方式划分","一条链路只用一种消费模式，避免丢数据","pipe 不转发 error，优先用 stream/promises 的 pipeline","end/finish 表示数据结束，不等于底层句柄已释放"]' :pitfalls='["混用 on(&#39;data&#39;) 与 for await","pipe 后不监听 error","以为 end 等于关闭底层资源"]' summary='类型契约清楚了，下一讲把最关键的机制补上：highWaterMark 与背压。' />
 

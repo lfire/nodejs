@@ -256,10 +256,10 @@ Node 启动流程、libuv 源码、V8 Isolate、极致优化与运行时取舍
 | [优雅退出与发布策略](/topics/graceful-exit) | SIGTERM 排空、健康检查、PM2、金丝雀/蓝绿/滚动与回滚条件 | 高阶 |
 | [负载均衡与网关深潜](/topics/load-balancing) | 四层七层、LVS/Nginx/DNS、负载均衡算法与 RPC 侧负载均衡 | 高阶 |
 | [内存泄漏排查实战](/topics/memory-leak) | 堆快照对比、retaining path、V8 GC 日志与四类典型泄漏复现 | 资深 |
-| [测试体系深潜](/topics/testing-deep) | Mocha/FIRST、node:test、Artillery 压测、契约测试与覆盖率有效性 | 进阶 |
+| [测试体系深潜](/topics/testing-deep) | Mocha/FIRST、`node:test`、Artillery 压测、契约测试与覆盖率有效性 | 进阶 |
 | [脚手架与 CLI 工程](/topics/cli-scaffold) | commander、inquirer、模板下载、进度样式与发布到 npm | 进阶 |
 | [五大框架对照重构](/topics/framework-compare) | Express/Koa/Egg/Nest/Fastify 的中间件模型、依赖注入与同一业务的四种写法 | 高阶 |
-| [TypeScript 工程化深潜](/topics/ts-nodejs) | 配置矩阵、类型设计、装饰器与 DI、声明文件与 d.ts 发布 | 进阶 |
+| [TypeScript 工程化深潜](/topics/ts-nodejs) | 配置矩阵、类型设计、装饰器与 DI、声明文件与 `d.ts` 发布 | 进阶 |
 | [高频面试与异步执行逻辑](/topics/interview) | 事件循环输出题、Promise 链、async/await、闭包与 this 的系统拆解 | 进阶 |
 | [参考课程对照与学习路线](/topics/reference-map) | 两门慕课课程的全部章节映射到本站讲次，并给出补遗落点与选路建议 | 入门 |
 

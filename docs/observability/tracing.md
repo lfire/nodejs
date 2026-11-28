@@ -24,7 +24,7 @@ description: 能串起跨服务的 span 并控制采样成本；可观测与线�
 
 一次请求穿过网关、业务服务、数据库与队列，单看每个服务的日志都拼不出全貌。分布式追踪用 traceId/spanId 把这条路径显式记录下来。
 
-trace 由多个 span 组成，每个 span 带 traceId、spanId、parentSpanId、起止时间、状态与属性。父子关系还原调用路径，属性带上状态码、db.system、http.route 等标签，才能按维度筛选慢链路。
+trace 由多个 span 组成，每个 span 带 traceId、spanId、parentSpanId、起止时间、状态与属性。父子关系还原调用路径，属性带上状态码、`db.system`、`http.route` 等标签，才能按维度筛选慢链路。
 
 填空处要补的是 `traceId`。W3C 追踪上下文头的核心字段。下游解析它后创建子 span，链路才不会断。
 
@@ -78,9 +78,9 @@ for (const s of spans) console.log(' ', s.name, 'parent=', s.parentSpanId ?? 'ro
 
 一次请求是一个 trace，其中每段工作是一个 span，带 traceId、spanId、parentSpanId、开始/结束时间、状态与属性。跨进程时通过 HTTP 头（如 traceparent）或消息头传播上下文，服务端取出后创建子 span。
 
-「基础：补 span 属性与错误标记」要验证的是：给 db.query span 加 db.system、duration 与 status=error，并说明慢查询如何被筛选出来。动手时把 「属性名统一」、「错误要带 code」 作为观察点。结构化属性让「按数据库查慢链路」成为一次查询。
+「基础：补 span 属性与错误标记」要验证的是：给 `db.query` span 加 `db.system`、duration 与 status=error，并说明慢查询如何被筛选出来。动手时把 「属性名统一」、「错误要带 code」 作为观察点。结构化属性让「按数据库查慢链路」成为一次查询。
 
-动手验证时，「基础：补 span 属性与错误标记」对应的是：给 db.query span 加 db.system、duration 与 status=error，并说明慢查询如何被筛选出来。
+动手验证时，「基础：补 span 属性与错误标记」对应的是：给 `db.query` span 加 `db.system`、duration 与 status=error，并说明慢查询如何被筛选出来。
 
 **追踪概念**
 

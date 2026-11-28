@@ -31,20 +31,20 @@ description: 能用中间件与分层结构重构原生服务器；工程实战�
 | 原生层 | Express 对应 | 保留什么 |
 | --- | --- | --- |
 | routes Map | Router | handler 纯逻辑 |
-| readBody | express.json + limit | 体积上限语义 |
+| readBody | `express.json` + limit | 体积上限语义 |
 | try/catch 映射 | 错误中间件 | 统一错误结构 |
-| server.listen | app.listen | 契约测试 |
+| `server.listen` | `app.listen` | 契约测试 |
 
 <CheckList id='L128' title='第 128 讲 · 落地自检' :items='["验证「重构时顺手改响应格式」不会复现：一次只改一层，逐次跑测试","验证「把业务规则写进控制器」不会复现：下沉到 service","完成练习「基础：跑契约测试」"]' />
 
 
 ## 原生层与中间件的一一对应
 
-「替换对照」按「原生层」划分：routes Map 对应 Router；readBody 对应 express.json + limit；try/catch 映射 对应 错误中间件。后面几项同样落在这套划分里：server.listen 对应 app.listen。最后一列「保留什么」依次是 handler 纯逻辑；体积上限语义；统一错误结构；契约测试。
+「替换对照」按「原生层」划分：routes Map 对应 Router；readBody 对应 `express.json` + limit；try/catch 映射 对应 错误中间件。后面几项同样落在这套划分里：`server.listen` 对应 `app.listen`。最后一列「保留什么」依次是 handler 纯逻辑；体积上限语义；统一错误结构；契约测试。
 
 填空处要补的是 `next`。错误中间件的第四个参数，是框架识别它的依据。错误中间件必须注册在所有路由之后。
 
-routes Map 换成 Router，readBody 换成 express.json 与体积校验，try/catch 映射换成四参数错误中间件；handlers 里的纯逻辑原样保留，只把 req/res 适配挪到控制器层。
+routes Map 换成 Router，readBody 换成 `express.json` 与体积校验，try/catch 映射换成四参数错误中间件；handlers 里的纯逻辑原样保留，只把 req/res 适配挪到控制器层。
 
 「把 repository 抽成接口的主要收益是？」的正确答案是「下一里程碑换数据库时只替换实现」：依赖方向决定改动面。
 
@@ -55,7 +55,7 @@ routes Map 换成 Router，readBody 换成 express.json 与体积校验，try/ca
 
 关于「示例中 POST /users 返回？」，先自己给出判断再往下看：解析中间件拿到 name，路由 handler 返回新用户。
 
-async handler 的错误要显式转成 next(err)，否则 Express 4 不会自动接住 Promise rejection，表现为请求挂住或 unhandledRejection。包装器或支持 Promise 的框架二选一。
+async handler 的错误要显式转成 `next(err)`，否则 Express 4 不会自动接住 Promise rejection，表现为请求挂住或 unhandledRejection。包装器或支持 Promise 的框架二选一。
 
 动手验证时，「进阶：补分层测试」对应的是：为 service 写纯逻辑单测、为控制器写带内存 repository 的集成测试。
 
@@ -69,7 +69,7 @@ async handler 的错误要显式转成 next(err)，否则 Express 4 不会自动
 
 验证迁移：一次只换一层、逐次跑契约测试，记录改动文件数与新增依赖。
 
-关于「逐层替换」：server.mjs 换成 app + Router；body.mjs 换成 express.json 与自定义体积校验；错误映射换成四参数中间件；handlers 里的纯逻辑尽量原样保留，只把 req/res 适配挪到控制器层。
+关于「逐层替换」：`server.mjs` 换成 app + Router；`body.mjs` 换成 `express.json` 与自定义体积校验；错误映射换成四参数中间件；handlers 里的纯逻辑尽量原样保留，只把 req/res 适配挪到控制器层。
 
 重构一次只改一层、逐次跑测试；把业务规则放在 service、数据访问放在 repository，下一里程碑换数据库时只替换 repository 实现。
 
@@ -115,13 +115,13 @@ console.log('注意：中间件顺序 = 日志 -> 体积 -> 解析 -> 路由 -> 
 
 ## 中间件顺序不能随意放
 
-中间件顺序不能随意：日志追踪 → 解析 → 鉴权 → 路由 → 错误处理。把 body 解析放在路由之后，handler 读不到 req.body；错误中间件放在路由之前，后续抛错接不到。
+中间件顺序不能随意：日志追踪 → 解析 → 鉴权 → 路由 → 错误处理。把 body 解析放在路由之后，handler 读不到 `req.body`；错误中间件放在路由之前，后续抛错接不到。
 
 「中间件顺序随意放」的根因：body 解析晚于路由导致读不到数据。按依赖顺序注册。
 
 「重构时顺手改响应格式」的根因：契约测试失败且无法归因。一次只改一层，逐次跑测试。
 
-把 async 错误包装连起来：Express 4 不自动接 Promise rejection，包装器把 reject 转 next(err)。
+把 async 错误包装连起来：Express 4 不自动接 Promise rejection，包装器把 reject 转 `next(err)`。
 
 关于「用户系统与分层」：新增注册/登录时把业务规则放到 service、数据访问放到 repository（先用内存实现），控制器只做参数与响应。
 

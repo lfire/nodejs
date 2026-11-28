@@ -57,7 +57,7 @@ console.log('箭头词法:', obj.arrow())
 
 默认绑定、隐式绑定、显式绑定（call/apply/bind）、new 绑定按优先级生效；箭头函数没有自己的 this，沿词法作用域向外找。严格模式下默认绑定是 undefined 而不是全局对象，ESM 默认就是严格模式。
 
-this 的四条绑定可以形式化为优先级：new &gt; 显式（call/apply/bind）&gt; 隐式（obj.f()）&gt; 默认。bind 返回的函数内部记录绑定值，后续再 call 也改不了；箭头函数没有 [[ThisMode]]，沿词法作用域向外找。ESM 默认严格模式，所以默认绑定是 undefined 而不是全局对象。
+this 的四条绑定可以形式化为优先级：new &gt; 显式（call/apply/bind）&gt; 隐式（`obj.f()`）&gt; 默认。bind 返回的函数内部记录绑定值，后续再 call 也改不了；箭头函数没有 [[ThisMode]]，沿词法作用域向外找。ESM 默认严格模式，所以默认绑定是 undefined 而不是全局对象。
 
 属性读取会触发 [[Get]]：先查自有属性，未命中沿 [[Prototype]] 逐层向上，遇到访问器就调用 getter 并传入最初的 receiver。class 的方法定义在原型上且不可枚举，字段初始化才落在实例上。把可变对象放在原型上，看似「共享一份默认值」，实际会让所有实例读写同一个引用。
 
@@ -68,9 +68,9 @@ this 的四条绑定可以形式化为优先级：new &gt; 显式（call/apply/b
 
 ## 默认、隐式、显式、new
 
-「绑定规则优先级」按「调用形式」划分：new F() 对应 新建实例；call/apply/bind 对应 显式指定的对象；obj.f() 对应 obj。后面几项同样落在这套划分里：f() 对应 严格模式 undefined / 否则全局；箭头函数 对应 词法外层的 this。最后一列「备注」依次是 优先级最高；bind 返回的函数不能再被 call 改写；隐式绑定，赋值后立即丢失；ESM 默认严格模式。
+「绑定规则优先级」按「调用形式」划分：new `F()` 对应 新建实例；call/apply/bind 对应 显式指定的对象；`obj.f()` 对应 obj。后面几项同样落在这套划分里：`f()` 对应 严格模式 undefined / 否则全局；箭头函数 对应 词法外层的 this。最后一列「备注」依次是 优先级最高；bind 返回的函数不能再被 call 改写；隐式绑定，赋值后立即丢失；ESM 默认严格模式。
 
-示例依次演示隐式调用、解绑后的默认绑定、call 显式指定、new 绑定与原型链判断，最后用箭头函数说明词法 this。注意 obj.arrow() 打印 undefined 而不是报错：箭头函数取到模块顶层的 this，可选链让结果安全地停在 undefined。
+示例依次演示隐式调用、解绑后的默认绑定、call 显式指定、new 绑定与原型链判断，最后用箭头函数说明词法 this。注意 `obj.arrow()` 打印 undefined 而不是报错：箭头函数取到模块顶层的 this，可选链让结果安全地停在 undefined。
 
 工程中最常见的 this 丢失是把对象方法当回调传给第三方库。两种修法各有场景：bind 适合把函数交给别人调用（生成固定绑定的新函数），箭头函数包裹适合在同一作用域内定义。判断标准是「谁决定调用点」——由外部决定就 bind，由自己决定就用词法 this。
 
@@ -82,10 +82,10 @@ this 的四条绑定可以形式化为优先级：new &gt; 显式（call/apply/b
 
 | 调用形式 | this 指向 | 备注 |
 | --- | --- | --- |
-| new F() | 新建实例 | 优先级最高 |
+| new `F()` | 新建实例 | 优先级最高 |
 | call/apply/bind | 显式指定的对象 | bind 返回的函数不能再被 call 改写 |
-| obj.f() | obj | 隐式绑定，赋值后立即丢失 |
-| f() | 严格模式 undefined / 否则全局 | ESM 默认严格模式 |
+| `obj.f()` | obj | 隐式绑定，赋值后立即丢失 |
+| `f()` | 严格模式 undefined / 否则全局 | ESM 默认严格模式 |
 | 箭头函数 | 词法外层的 this | 不受以上四条影响 |
 
 
@@ -98,7 +98,7 @@ this 的四条绑定可以形式化为优先级：new &gt; 显式（call/apply/b
 
 「class 的方法实际放在哪里？」的正确答案是「原型上且不可枚举」：方法定义在原型上，字段初始化才落在实例。
 
-验证原型链可以做三个实验：Object.getPrototypeOf 看链、在原型上放数组看共享、用 class 与对象字面量分别创建同名方法看枚举差异。三者分别对应查找、共享与语法糖。
+验证原型链可以做三个实验：`Object.getPrototypeOf` 看链、在原型上放数组看共享、用 class 与对象字面量分别创建同名方法看枚举差异。三者分别对应查找、共享与语法糖。
 
 <CodeTabs title='同一段逻辑，两种 this 写法' :tabs='[{"label":"普通方法","code":"const handler = {\n  id: 1,\n  run() { setTimeout(function () {\n    console.log(this?.id) // undefined\n  }, 0) }\n}","note":"回调是默认绑定，丢失了外层 this。"},{"label":"箭头函数","code":"const handler = {\n  id: 1,\n  run() { setTimeout(() => {\n    console.log(this.id) // 1\n  }, 0) }\n}","note":"箭头函数沿词法作用域取到 run 的 this。"}]' />
 
@@ -139,7 +139,7 @@ class 是原型链的语法糖，但细节不少：方法定义在原型上且�
 
 「ESM 里直接调用一个普通函数，this 是？」的正确答案是「undefined」：ESM 默认严格模式，默认绑定为 undefined。
 
-关于「obj.arrow() 的输出是？」，先自己给出判断再往下看：箭头函数在对象字面量里定义，词法外层是模块顶层；ESM 顶层的 this 是 undefined，可选链让它返回 undefined 而不是抛错。
+关于「`obj.arrow()` 的输出是？」，先自己给出判断再往下看：箭头函数在对象字面量里定义，词法外层是模块顶层；ESM 顶层的 this 是 undefined，可选链让它返回 undefined 而不是抛错。
 
 「基础：修复丢失的 this」要验证的是：把示例里的 detached 改成能打印 obj，给出 bind 与箭头函数两种写法。动手时把 「注意 bind 返回新函数」、「箭头函数取词法 this」 作为观察点。两种方案适用场景不同：bind 适合传给第三方回调，箭头适合在同一作用域内定义。
 

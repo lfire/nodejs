@@ -17,7 +17,7 @@ sys.path.insert(0, str(HERE))
 from course_data import (STAGES, LESSONS, SCENARIOS, SCENARIO_CATS, TOPICS,
                          APPENDIX, VALID_DIRS)
 from render_lesson import (render_lesson, normalize, count_components, esc, tag,
-                           md_cell, spread_options)
+                           md_cell, spread_options, mark_inline_code)
 import site_templates as T
 from foundation_page import PAGE as FOUNDATION_PAGE
 from senior_page import PAGE as SENIOR_PAGE
@@ -128,6 +128,9 @@ def load_content():
 
 def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
+    # 所有生成页面统一在落盘前补正文内联代码标记，保证 132 讲与导览/专题/附录一致。
+    if path.suffix == ".md":
+        text = mark_inline_code(text)
     path.write_text(text.rstrip() + "\n", encoding="utf-8")
 
 

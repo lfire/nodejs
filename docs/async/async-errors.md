@@ -19,7 +19,7 @@ description: 能设计不会吞错的异步错误边界与进程级兜底；事�
 
 ## try/catch 为什么接不住定时器里的抛错
 
-try/catch 为什么接不住 setTimeout 里的抛错？EventEmitter  emit('error') 没有监听器为什么会直接崩进程？兜底 handler 里该做什么、不该做什么？
+try/catch 为什么接不住 setTimeout 里的抛错？EventEmitter  `emit('error')` 没有监听器为什么会直接崩进程？兜底 handler 里该做什么、不该做什么？
 
 异步错误最麻烦的是「从哪个栈、以什么形态」到达你面前。await 边界、EventEmitter 的 error 事件和进程级兜底是三条不同的路径，混着处理就会吞错或崩进程。
 
@@ -63,13 +63,13 @@ Promise.reject(new Error('漏网'))
 
 Node 对「没有 error 监听器的 emitter」选择直接抛错而不是静默忽略，是刻意的安全默认：一个没人处理的错误往往意味着状态已损坏。同理，进程级兜底的目标不是继续服务，而是让失败可见、可重启、可复盘。
 
-EventEmitter 对没有 error 监听器的 emit('error') 直接抛未捕获异常，是刻意的安全默认，迫使调用方显式处理。events.once 与 { signal } 选项能自动解绑监听器，避免错误监听器堆积成 MaxListenersExceededWarning。
+EventEmitter 对没有 error 监听器的 `emit('error')` 直接抛未捕获异常，是刻意的安全默认，迫使调用方显式处理。`events.once` 与 { signal } 选项能自动解绑监听器，避免错误监听器堆积成 MaxListenersExceededWarning。
 
-「基础：给 emitter 补错误边界」要验证的是：写一个会 emit('error') 的模块，分别在有/无监听器时运行，记录差异。动手时把 「对比两次输出」、「说明为何选择抛错」 作为观察点。无监听器时进程以非零码退出，这个默认能及早暴露漏处理。
+「基础：给 emitter 补错误边界」要验证的是：写一个会 `emit('error')` 的模块，分别在有/无监听器时运行，记录差异。动手时把 「对比两次输出」、「说明为何选择抛错」 作为观察点。无监听器时进程以非零码退出，这个默认能及早暴露漏处理。
 
-验证兜底：分别触发 unhandledRejection 与 uncaughtException，确认日志带 err.code 与 traceId，且进程以非零码退出而不是继续服务。
+验证兜底：分别触发 unhandledRejection 与 uncaughtException，确认日志带 `err.code` 与 traceId，且进程以非零码退出而不是继续服务。
 
-动手验证时，「基础：给 emitter 补错误边界」对应的是：写一个会 emit('error') 的模块，分别在有/无监听器时运行，记录差异。
+动手验证时，「基础：给 emitter 补错误边界」对应的是：写一个会 `emit('error')` 的模块，分别在有/无监听器时运行，记录差异。
 
 **错误路径**
 
@@ -102,9 +102,9 @@ EventEmitter 没有 error 监听器会直接抛未捕获异常，这是刻意的
 
 「包装回调时漏掉同步抛错」的根因：executor 内的 throw 需要 catch。用 try/catch 包住回调调用。
 
-关于「回调包装里 if (err) reject(err) 少了 return 会？」，先自己给出判断再往下看：Promise 状态虽只认第一次，但后面的代码仍会真实执行。
+关于「回调包装里 if (err) `reject(err)` 少了 return 会？」，先自己给出判断再往下看：Promise 状态虽只认第一次，但后面的代码仍会真实执行。
 
-进程级兜底的动作顺序固定：结构化日志（带 err.code 与 cause 链）、就绪探针置失败停止接流、排空在途连接、非零码退出，由守护进程重启。不要在兜底里重试或恢复业务状态，进程状态已经不可信。
+进程级兜底的动作顺序固定：结构化日志（带 `err.code` 与 cause 链）、就绪探针置失败停止接流、排空在途连接、非零码退出，由守护进程重启。不要在兜底里重试或恢复业务状态，进程状态已经不可信。
 
 「reject 之后没 return」的根因：后续代码继续执行，产生二次副作用。错误分支里立即 return。
 
@@ -136,9 +136,9 @@ EventEmitter 没有 error 监听器会直接抛未捕获异常，这是刻意的
 
 「EventEmitter 没有 error 监听器会？」的正确答案是「抛出未捕获异常」：这是 Node 的安全默认值，迫使调用方显式处理错误。
 
-「进阶：实现优雅兜底」要验证的是：在 uncaughtException 里记录日志、关闭服务器、设置 exitCode，并说明为什么不用 process.exit()。动手时把 「server.close 要等待」、「给清理设超时」 作为观察点。process.exit 会截断未完成的异步写日志与连接排空。
+「进阶：实现优雅兜底」要验证的是：在 uncaughtException 里记录日志、关闭服务器、设置 exitCode，并说明为什么不用 `process.exit()`。动手时把 「`server.close` 要等待」、「给清理设超时」 作为观察点。`process.exit` 会截断未完成的异步写日志与连接排空。
 
-动手验证时，「进阶：实现优雅兜底」对应的是：在 uncaughtException 里记录日志、关闭服务器、设置 exitCode，并说明为什么不用 process.exit()。
+动手验证时，「进阶：实现优雅兜底」对应的是：在 uncaughtException 里记录日志、关闭服务器、设置 exitCode，并说明为什么不用 `process.exit()`。
 
 <Exercise title='基础：给 emitter 补错误边界' task='写一个会 emit(&#39;error&#39;) 的模块，分别在有/无监听器时运行，记录差异。' :hints='["对比两次输出","说明为何选择抛错"]' solution='const em = new EventEmitter()\nsetImmediate(() =&gt; em.emit(&#39;error&#39;, new Error(&#39;boom&#39;)))' explain='无监听器时进程以非零码退出，这个默认能及早暴露漏处理。' />
 
@@ -159,7 +159,7 @@ EventEmitter 没有 error 监听器会直接抛未捕获异常，这是刻意的
 
 错误边界立住后，下一讲解决日志与链路追踪的关键：请求上下文如何跨异步调用自动透传。
 
-把错误通道和框架连起来：Express 用 next(err) 走错误中间件，Koa 用最外层 try/catch 接 await 链；回调式 API 用 error 事件。写适配器时要显式把一条通道转成另一条。
+把错误通道和框架连起来：Express 用 `next(err)` 走错误中间件，Koa 用最外层 try/catch 接 await 链；回调式 API 用 error 事件。写适配器时要显式把一条通道转成另一条。
 
 收束时把错误设计和第 101 讲结构化日志、第 105 讲错误聚合连起来：cause 链、code 分类、fingerprint 都建立在「错误对象先设计好」这一步上。
 

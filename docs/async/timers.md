@@ -21,7 +21,7 @@ setTimeout、setInterval、setImmediate 看起来都是「稍后执行」，但�
 
 setTimeout、setInterval、setImmediate 看着都是「稍后执行」，但分属不同阶段，精度、漂移与清理方式都不一样。把它们当作定时语义而不是睡眠函数来用，才能写出可靠任务。
 
-setInterval(fn, 100) 能保证每 100ms 执行一次吗？如果 fn 自己耗时 150ms 呢？进程退出前忘了清理定时器会发生什么？
+`setInterval(fn, 100)` 能保证每 100ms 执行一次吗？如果 fn 自己耗时 150ms 呢？进程退出前忘了清理定时器会发生什么？
 
 「三种 API 对照」按「API」列出 4 项；「阶段」一列依次是 timers、timers、check，对应的「API」是 setTimeout、setInterval、setImmediate。
 
@@ -79,7 +79,7 @@ setTimeout 的延迟是「最早检查时间」而不是「精确执行时间」
 ### 清理、unref 与超时控制
 
 
-定时器返回 Timeout 对象，clearTimeout/clearInterval 解除；unref() 让它不再阻止进程退出，ref() 加回。Node 20 起 AbortSignal.timeout 与 timers/promises 的 setTimeout 能配合取消语义使用。
+定时器返回 Timeout 对象，clearTimeout/clearInterval 解除；`unref()` 让它不再阻止进程退出，`ref()` 加回。Node 20 起 `AbortSignal.timeout` 与 timers/promises 的 setTimeout 能配合取消语义使用。
 
 
 ## 递归 setTimeout 按实际结束时间排下一次
@@ -94,11 +94,11 @@ setInterval 按固定周期注册回调，但回调本身耗时会让后续触�
 
 「用 setInterval 做耗时不确定的任务」的根因：回调堆积、漂移甚至重入。改递归 setTimeout 或任务队列。
 
-「守护定时器阻止进程退出」的根因：Timeout 仍是引用中的活跃句柄。unref() 或退出流程里 clearTimeout。
+「守护定时器阻止进程退出」的根因：Timeout 仍是引用中的活跃句柄。`unref()` 或退出流程里 clearTimeout。
 
-「以为 setTimeout(0) 会比 setImmediate 快」的根因：顶层顺序受启动耗时影响。在 IO 回调里才有确定的 check 先后。
+「以为 `setTimeout(0)` 会比 setImmediate 快」的根因：顶层顺序受启动耗时影响。在 IO 回调里才有确定的 check 先后。
 
-「基础：对比漂移」要验证的是：分别用 setInterval 与递归 setTimeout 跑 5 轮，每轮人为忙等 30ms，打印实际间隔。动手时把 「用 performance.now()」、「观察是否堆积」 作为观察点。递归写法把下一次排在这次结束后，间隔更可控。
+「基础：对比漂移」要验证的是：分别用 setInterval 与递归 setTimeout 跑 5 轮，每轮人为忙等 30ms，打印实际间隔。动手时把 「用 `performance.now()`」、「观察是否堆积」 作为观察点。递归写法把下一次排在这次结束后，间隔更可控。
 
 动手验证时，「基础：对比漂移」对应的是：分别用 setInterval 与递归 setTimeout 跑 5 轮，每轮人为忙等 30ms，打印实际间隔。
 
@@ -107,27 +107,27 @@ setInterval 按固定周期注册回调，但回调本身耗时会让后续触�
 | 现象 | 真正的原因 | 怎么改 |
 | --- | --- | --- |
 | 用 setInterval 做耗时不确定的任务 | 回调堆积、漂移甚至重入 | 改递归 setTimeout 或任务队列 |
-| 守护定时器阻止进程退出 | Timeout 仍是引用中的活跃句柄 | unref() 或退出流程里 clearTimeout |
-| 以为 setTimeout(0) 会比 setImmediate 快 | 顶层顺序受启动耗时影响 | 在 IO 回调里才有确定的 check 先后 |
+| 守护定时器阻止进程退出 | Timeout 仍是引用中的活跃句柄 | `unref()` 或退出流程里 clearTimeout |
+| 以为 `setTimeout(0)` 会比 setImmediate 快 | 顶层顺序受启动耗时影响 | 在 IO 回调里才有确定的 check 先后 |
 
 
 ## 给定时任务加取消信号
 
 填空处要补的是 `AbortController`。创建可取消的信号源。timers/promises 接受 signal，取消时会以 AbortError 拒绝，便于统一错误边界。
 
-Timeout 对象同时具备 ref()/unref()、hasRef() 与 refresh()。unref 把定时器从活跃引用计数里摘掉，进程不会因为它而不退出，但它在进程存活期间仍会触发；clearTimeout 才是真正取消。守护任务常用 unref，关键任务必须保持 ref。
+Timeout 对象同时具备 ref()/unref()、`hasRef()` 与 `refresh()`。unref 把定时器从活跃引用计数里摘掉，进程不会因为它而不退出，但它在进程存活期间仍会触发；clearTimeout 才是真正取消。守护任务常用 unref，关键任务必须保持 ref。
 
-把定时器知识落到验证：用 performance.now() 测 sleep(30) 的实际耗时；再制造一次忙等 100ms，看定时器被推迟多少；最后给定时任务加 SIGTERM 取消路径，确认没有残留句柄拖住进程退出。三项分别对应精度、调度与生命周期。
+把定时器知识落到验证：用 `performance.now()` 测 `sleep(30)` 的实际耗时；再制造一次忙等 100ms，看定时器被推迟多少；最后给定时任务加 SIGTERM 取消路径，确认没有残留句柄拖住进程退出。三项分别对应精度、调度与生命周期。
 
-「想让定时器不再阻止进程退出，用？」的正确答案是「unref()」：unref 把句柄从活跃引用计数里摘掉，定时器仍会在进程存活时触发。
+「想让定时器不再阻止进程退出，用？」的正确答案是「`unref()`」：unref 把句柄从活跃引用计数里摘掉，定时器仍会在进程存活时触发。
 
-关于「await sleep(30) 的实际等待时间通常是？」，先自己给出判断再往下看：延迟是最早检查时间，加上系统时钟粒度与调度开销，只会大于等于声明值。
+关于「await `sleep(30)` 的实际等待时间通常是？」，先自己给出判断再往下看：延迟是最早检查时间，加上系统时钟粒度与调度开销，只会大于等于声明值。
 
-Node 20 的 timers/promises 提供可 await 的 setTimeout 并支持 { signal }，取消时以 AbortError 拒绝。配合 AbortSignal.timeout 与 AbortSignal.any，可以把「超时」「用户取消」「服务关闭」合并成同一个协作式协议，而不是层层包 race。
+Node 20 的 timers/promises 提供可 await 的 setTimeout 并支持 { signal }，取消时以 AbortError 拒绝。配合 `AbortSignal.timeout` 与 `AbortSignal.any`，可以把「超时」「用户取消」「服务关闭」合并成同一个协作式协议，而不是层层包 race。
 
-「进阶：给定时任务加取消」要验证的是：用 AbortController 在进程收到 SIGTERM 时取消所有在途睡眠，并确认没有残留句柄。动手时把 「监听 process.on('SIGTERM')」、「catch AbortError」 作为观察点。优雅退出要求定时任务也能被中断，而不是等它自然到期。
+「进阶：给定时任务加取消」要验证的是：用 AbortController 在进程收到 SIGTERM 时取消所有在途睡眠，并确认没有残留句柄。动手时把 「监听 `process.on`('SIGTERM')」、「catch AbortError」 作为观察点。优雅退出要求定时任务也能被中断，而不是等它自然到期。
 
-验证精度：跑 sleep(30) 十次记录实际耗时分布，再插入一段忙等观察偏移；用 hrtime 或 performance.now() 计时，避免 Date.now() 受系统时钟调整影响。
+验证精度：跑 `sleep(30)` 十次记录实际耗时分布，再插入一段忙等观察偏移；用 hrtime 或 `performance.now()` 计时，避免 `Date.now()` 受系统时钟调整影响。
 
 **在本机复现这一讲**
 
@@ -160,7 +160,7 @@ node examples/lessons/028-timers.mjs
 
 定时器在 libuv 里按到期时间组织成最小堆，timers 阶段只取出已到期的那批。所谓「不精确」有两层原因：系统时钟粒度与主线程是否被占住。因此定时任务不能用来做精确节流，也不能假设回调会按声明间隔被调度。
 
-「setInterval(fn, 100) 中 fn 耗时 150ms，会发生？」的正确答案是「后续触发被推迟或合并，产生漂移」：事件循环阶段被占住时，到期回调只能等待主线程空闲。
+「`setInterval(fn, 100)` 中 fn 耗时 150ms，会发生？」的正确答案是「后续触发被推迟或合并，产生漂移」：事件循环阶段被占住时，到期回调只能等待主线程空闲。
 
 定时任务不能当精确节流：延迟只是下限，还要加上主线程被占住的时间。timers/promises 配合 AbortSignal 能写出可取消的等待。优雅退出时要让在途睡眠响应取消信号，而不是等它自然到期。
 
@@ -168,7 +168,7 @@ node examples/lessons/028-timers.mjs
 
 本讲的核心结论：setTimeout 的延迟是最早检查时间，不是精确执行时间；setInterval 在回调变慢时会漂移/堆积，递归 setTimeout 更可控；unref 让定时器不阻止退出，clear* 才是真正取消；timers/promises 配合 AbortSignal 可写出可取消的等待。
 
-把定时器和 TCP 超时连起来：应用层 setTimeout 到时只是把回调排进 timers，若主线程被占住仍会推迟。给关键调用设 AbortSignal.timeout 也只是发出信号，任务要自己检查。
+把定时器和 TCP 超时连起来：应用层 setTimeout 到时只是把回调排进 timers，若主线程被占住仍会推迟。给关键调用设 `AbortSignal.timeout` 也只是发出信号，任务要自己检查。
 
 把生命周期和优雅退出连起来：SIGTERM 时遍历在途定时器，能取消的取消、不能取消的 unref，确保没有句柄拖住进程。
 

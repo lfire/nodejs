@@ -21,11 +21,11 @@ Node 20 起内置测试框架趋于稳定，不装依赖就能写单测、子测
 
 为什么测试里忘记 await 会通过？为什么用例之间共享状态会导致偶发失败？为什么 describe/it 的嵌套能表达前置与清理？
 
-test/describe 组织用例，before/after 系列管理夹具，异步用例必须返回或 await Promise，否则断言发生在用例结束后被误判通过。断言用 node:assert/strict，语义明确且不会因隐式转换假通过。
+test/describe 组织用例，before/after 系列管理夹具，异步用例必须返回或 await Promise，否则断言发生在用例结束后被误判通过。断言用 `node:assert/strict`，语义明确且不会因隐式转换假通过。
 
-断言选 node:assert/strict：strictEqual、deepStrictEqual、throws、rejects、match 各自语义明确，不会因隐式转换假通过。用 looseEqual 或直接比较引用，容易写出「永远为真」的用例。
+断言选 `node:assert/strict`：strictEqual、deepStrictEqual、throws、rejects、match 各自语义明确，不会因隐式转换假通过。用 looseEqual 或直接比较引用，容易写出「永远为真」的用例。
 
-**用 node:test 写一组可重复用例**
+**用 `node:test` 写一组可重复用例**
 
 ```js
 import test, { describe, it, beforeEach } from 'node:test'
@@ -63,7 +63,7 @@ console.log('运行：node --test examples/lessons/066-node-test.mjs')
 
 ## test / describe / hooks 的组织方式
 
-node:test 的用例收集、隔离执行与 TAP 输出是三层独立能力。test/it 定义用例，describe 分组，before/after/beforeEach/afterEach 管理夹具；异步用例必须返回或 await Promise，否则断言发生在用例结束后被误判通过。
+`node:test` 的用例收集、隔离执行与 TAP 输出是三层独立能力。test/it 定义用例，describe 分组，before/after/beforeEach/afterEach 管理夹具；异步用例必须返回或 await Promise，否则断言发生在用例结束后被误判通过。
 
 「断言选择」按「断言」划分：strictEqual 对应 原始值相等；deepStrictEqual 对应 对象/数组结构；throws / rejects 对应 异常与 Promise 拒绝。后面几项同样落在这套划分里：match 对应 正则匹配字符串。最后一列「避免」依次是 用 == 的 looseEqual；只比引用；catch 里不断言；手写 includes 拼接。
 
@@ -71,7 +71,7 @@ node:test 的用例收集、隔离执行与 TAP 输出是三层独立能力。te
 
 验证断言选择：strictEqual 与 looseEqual 对 '1' 与 1 的差别，说明为什么统一用 assert/strict。
 
-本讲的核心结论：node:test 自带 test/describe/hooks，Node 20+ 无需额外依赖；异步用例必须返回或 await Promise；beforeEach 重建夹具，用例之间不共享状态；断言用 assert/strict，测试名描述行为而非实现。
+本讲的核心结论：`node:test` 自带 test/describe/hooks，Node 20+ 无需额外依赖；异步用例必须返回或 await Promise；beforeEach 重建夹具，用例之间不共享状态；断言用 assert/strict，测试名描述行为而非实现。
 
 **断言选择**
 
@@ -87,7 +87,7 @@ node:test 的用例收集、隔离执行与 TAP 输出是三层独立能力。te
 
 **用例结构**
 
-test/it 定义一个用例，describe 分组；before/after/beforeEach/afterEach 管理夹具。异步用例必须返回或 await Promise，否则框架认为已通过。断言用 node:assert/strict，优先选语义明确的 strictEqual、deepStrictEqual、rejects。
+test/it 定义一个用例，describe 分组；before/after/beforeEach/afterEach 管理夹具。异步用例必须返回或 await Promise，否则框架认为已通过。断言用 `node:assert/strict`，优先选语义明确的 strictEqual、deepStrictEqual、rejects。
 
 
 ### 可重复与隔离
@@ -104,11 +104,11 @@ Node 20 起内置测试框架趋于稳定，不装依赖就能写单测。用例
 
 测试框架本质上是「收集用例 → 逐个隔离执行 → 汇总 TAP 结果」。异步用例必须把 Promise 交回框架，否则断言发生在用例结束后，失败被吞掉或误报成功——这是 Node 测试里最隐蔽的错误之一。
 
-框架靠返回的 Promise 判断用例结束，所以 async 函数里所有断言都要 await，包括 assert.rejects。漏 await 的失败可能被吞掉，或者在用例已结束后才抛出，表现成随机失败。
+框架靠返回的 Promise 判断用例结束，所以 async 函数里所有断言都要 await，包括 `assert.rejects`。漏 await 的失败可能被吞掉，或者在用例已结束后才抛出，表现成随机失败。
 
-「node:test 里异步用例必须？」的正确答案是「返回或 await Promise」：否则框架无法知道何时结束，断言可能落在使用例之外。
+「`node:test` 里异步用例必须？」的正确答案是「返回或 await Promise」：否则框架无法知道何时结束，断言可能落在使用例之外。
 
-关于「assert.throws(() =&gt; parsePort('0'), RangeError) 会？」，先自己给出判断再往下看：parsePort 对 0 抛 RangeError，断言期望该类型，因此通过。
+关于「`assert.throws`(() =&gt; `parsePort('0')`, RangeError) 会？」，先自己给出判断再往下看：parsePort 对 0 抛 RangeError，断言期望该类型，因此通过。
 
 把 TAP 输出与 CI 连起来：框架靠返回的 Promise 判断用例结束，异步用例漏 await 会随机通过或随机失败。
 
@@ -138,9 +138,9 @@ Node 20 起内置测试框架趋于稳定，不装依赖就能写单测。用例
 
 把测试接进工程：node --test 直接跑，--experimental-test-coverage 看覆盖，配合 pre-commit 与 CI 的 check 命令。先给核心领域逻辑写边界用例，再逐步覆盖应用层编排，比一开始追求高数字更有价值。
 
-「基础：补边界用例」要验证的是：给 parsePort 增加 NaN、Infinity、空格字符串与前后端端口边界的用例。动手时把 「用 assert.throws 指定错误类型」、「覆盖 1 与 65535」 作为观察点。边界值比正常值更能暴露校验漏洞；空白字符串会被 Number 隐式转换，严格校验必须在转换前检查原始输入。
+「基础：补边界用例」要验证的是：给 parsePort 增加 NaN、Infinity、空格字符串与前后端端口边界的用例。动手时把 「用 `assert.throws` 指定错误类型」、「覆盖 1 与 65535」 作为观察点。边界值比正常值更能暴露校验漏洞；空白字符串会被 Number 隐式转换，严格校验必须在转换前检查原始输入。
 
-「进阶：测异步函数」要验证的是：为带重试的函数写用例，验证成功、可重试失败、不可重试失败三条路径。动手时把 「用 assert.rejects」、「控制重试次数避免慢」 作为观察点。异步断言必须 await，否则 TAP 结果不可信。
+「进阶：测异步函数」要验证的是：为带重试的函数写用例，验证成功、可重试失败、不可重试失败三条路径。动手时把 「用 `assert.rejects`」、「控制重试次数避免慢」 作为观察点。异步断言必须 await，否则 TAP 结果不可信。
 
 动手验证时，「进阶：测异步函数」对应的是：为带重试的函数写用例，验证成功、可重试失败、不可重试失败三条路径。
 

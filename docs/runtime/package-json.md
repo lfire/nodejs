@@ -5,7 +5,7 @@ description: 能写清包的入口、文件白名单与发布元数据；运行�
 
 # 第 020 讲 · package.json 全字段与发布清单
 
-package.json 不只是依赖清单，它同时决定模块类型、入口、哪些文件会被发布、脚本如何执行、以及安装时的兼容性提示。这一讲按「解析 / 发布 / 运行」三组把关键字段过一遍，避免发布后才发现漏了文件或装不上。
+`package.json` 不只是依赖清单，它同时决定模块类型、入口、哪些文件会被发布、脚本如何执行、以及安装时的兼容性提示。这一讲按「解析 / 发布 / 运行」三组把关键字段过一遍，避免发布后才发现漏了文件或装不上。
 
 <StageHeader stage='运行时、模块与包' level='基础' time='40 分钟' goal='能写清包的入口、文件白名单与发布元数据' prereq='第 019 讲' />
 
@@ -19,17 +19,17 @@ package.json 不只是依赖清单，它同时决定模块类型、入口、哪�
 
 ## package.json 同时管解析、发布与运行
 
-package.json 不只是依赖清单，它同时决定模块类型、入口、哪些文件会被发布、脚本如何执行以及安装时的兼容性提示。按「解析 / 发布 / 运行」三组去记，比逐条背字段更不容易漏。
+`package.json` 不只是依赖清单，它同时决定模块类型、入口、哪些文件会被发布、脚本如何执行以及安装时的兼容性提示。按「解析 / 发布 / 运行」三组去记，比逐条背字段更不容易漏。
 
 为什么本地能跑，npm publish 之后别人 require 不到？为什么 files 白名单写了却把 README 漏掉？为什么某些依赖装到了 devDependencies 结果线上缺包？都是配置问题而不是代码问题。
 
 「字段分组速查」按「组」列出 4 项；「字段」一列依次是 type / exports / main / imports、files / bin / private、scripts / engines / packageManager，对应的「组」是 解析、发布、运行。
 
-package.json 可以按三组读：解析组（type、main、module、exports、imports）、发布组（files、bin、private、publishConfig）、运行组（scripts、engines、packageManager、dependencies 谱系）。分组之后，字段之间的优先级才容易记。
+`package.json` 可以按三组读：解析组（type、main、module、exports、imports）、发布组（files、bin、private、publishConfig）、运行组（scripts、engines、packageManager、dependencies 谱系）。分组之后，字段之间的优先级才容易记。
 
-type 决定 .js 被当 ESM 还是 CJS；exports 优先于 main；imports 定义包内私有别名；engines 声明运行时约束。files 是发布白名单，但 package.json、README、LICENSE 与 main 指向的文件始终包含。dependencies 与 devDependencies 决定 npm ci --omit=dev 之后还剩什么。
+type 决定 .js 被当 ESM 还是 CJS；exports 优先于 main；imports 定义包内私有别名；engines 声明运行时约束。files 是发布白名单，但 `package.json`、README、LICENSE 与 main 指向的文件始终包含。dependencies 与 devDependencies 决定 npm ci --omit=dev 之后还剩什么。
 
-示例读取本仓库的 package.json，打印 name、type、scripts、devDependencies、files 与 bin，并提示用 --dry-run 复核清单。它同时演示了读配置时应该关注哪几组字段。
+示例读取本仓库的 `package.json`，打印 name、type、scripts、devDependencies、files 与 bin，并提示用 --dry-run 复核清单。它同时演示了读配置时应该关注哪几组字段。
 
 bin 字段把文件注册成命令，安装时 npm 在 .bin 目录创建链接；入口首行必须有 shebang（#!/usr/bin/env node），否则系统不知道用哪个解释器。全局安装时链接到全局可执行目录，本地安装时放在 node_modules/.bin 供 scripts 调用。
 
@@ -80,11 +80,11 @@ files 是发布白名单，package.json/README/LICENSE 会始终包含；bin 把
 
 ## 发布白名单与 bin 指令
 
-files 是发布白名单，但 package.json、README、LICENSE 与 main 指向的文件会始终包含。npm 打包时还会叠加 .npmignore 与 .gitignore 的规则。常见事故是构建产物在 dist/ 却没进白名单，本地能跑、发布后缺文件。
+files 是发布白名单，但 `package.json`、README、LICENSE 与 main 指向的文件会始终包含。npm 打包时还会叠加 .npmignore 与 .gitignore 的规则。常见事故是构建产物在 dist/ 却没进白名单，本地能跑、发布后缺文件。
 
-npm 在打包时会按 files 白名单与 .npmignore / .gitignore 取交集，但 package.json、README、LICENSE、main 指向的文件永远包含。因此「本地能跑但发布后缺文件」通常是构建产物没进白名单，或者 main 指向了 dist/ 却没把 dist/ 列进去。
+npm 在打包时会按 files 白名单与 .npmignore / .gitignore 取交集，但 `package.json`、README、LICENSE、main 指向的文件永远包含。因此「本地能跑但发布后缺文件」通常是构建产物没进白名单，或者 main 指向了 dist/ 却没把 dist/ 列进去。
 
-先把「files」的范围划清楚：package.json 中声明的发布白名单；未声明时按 .npmignore/.gitignore 排除，但核心元数据文件始终包含。后面凡是用到这个词的判断，都以此处定义为准。
+先把「files」的范围划清楚：`package.json` 中声明的发布白名单；未声明时按 .npmignore/.gitignore 排除，但核心元数据文件始终包含。后面凡是用到这个词的判断，都以此处定义为准。
 
 填空处要补的是 `node`。shebang 让系统知道用哪个解释器执行。npm 在安装包时会为 bin 字段创建可执行链接，缺 shebang 会导致脚本无法直接运行。
 
@@ -154,13 +154,13 @@ node examples/lessons/020-package-json.mjs
 
 依赖分组直接决定生产镜像内容：dependencies 是运行时所需，devDependencies 在 npm ci --omit=dev 后被跳过，peerDependencies 由宿主提供，optionalDependencies 失败不阻断安装。把运行时依赖误放进 devDependencies，本地无感、线上 MODULE_NOT_FOUND。
 
-「package.json 里 exports 存在时，入口以谁为准？」的正确答案是「exports」：exports 优先级最高，且会限制未列出的子路径。
+「`package.json` 里 exports 存在时，入口以谁为准？」的正确答案是「exports」：exports 优先级最高，且会限制未列出的子路径。
 
 包的配置讲完了，下一讲进入依赖树与锁文件：可复现构建到底靠什么。
 
 把字段分组和排障连起来：找不到模块查 exports/type，缺文件查 files，装不上查 engines/packageManager，生产缺依赖查 dependencies 分组。按组定位比逐字段翻文档快得多。
 
-收束时把 package.json 与第 21 讲的锁文件、第 22 讲的生命周期串起来：入口、依赖树、执行入口三份配置共同决定一个包能否被正确安装与运行。
+收束时把 `package.json` 与第 21 讲的锁文件、第 22 讲的生命周期串起来：入口、依赖树、执行入口三份配置共同决定一个包能否被正确安装与运行。
 
 把 bin 和 scripts 连起来：局部安装时 bin 在 node_modules/.bin 供 scripts 调用，全局安装时链到全局可执行目录；入口 shebang 决定系统用哪个解释器。三处对齐命令才可用。
 

@@ -76,22 +76,22 @@ description: 从零基础到高级工程师的四级通关判据、15 阶段可�
 
 ### L2 · 运行时、模块与包
 
-- [第 016 讲](/runtime/architecture)：fs.readFile 的等待主要由谁承担？
+- [第 016 讲](/runtime/architecture)：`fs.readFile` 的等待主要由谁承担？
 - [第 017 讲](/runtime/commonjs)：同一个模块被 require 多次，顶层代码执行几次？
 - [第 018 讲](/runtime/esm)：ESM 导出的是？
 - [第 019 讲](/runtime/dual-package)：exports 字段存在时，未列出的子路径会？
 
 ### L3 · 事件循环与异步编程
 
-- [第 026 讲](/async/event-loop)：在 fs.readFile 的回调里同时注册 setImmediate 与 setTimeout(0)，通常？
-- [第 027 讲](/async/microtasks)：在 setImmediate 回调里同时注册 nextTick 与 Promise.then，谁先执行？
-- [第 028 讲](/async/timers)：setInterval(fn, 100) 中 fn 耗时 150ms，会发生？
+- [第 026 讲](/async/event-loop)：在 `fs.readFile` 的回调里同时注册 setImmediate 与 `setTimeout(0)`，通常？
+- [第 027 讲](/async/microtasks)：在 setImmediate 回调里同时注册 nextTick 与 `Promise.then`，谁先执行？
+- [第 028 讲](/async/timers)：`setInterval(fn, 100)` 中 fn 耗时 150ms，会发生？
 - [第 029 讲](/async/threadpool)：下列哪项不占 libuv 线程池？
 
 ### L4 · Stream、Buffer 与网络 IO
 
 - [第 036 讲](/stream/stream-model)：Transform 流的特点是？
-- [第 037 讲](/stream/backpressure)：Writable.write() 返回 false 表示？
+- [第 037 讲](/stream/backpressure)：`Writable.write()` 返回 false 表示？
 - [第 038 讲](/stream/transform)：_flush 的典型用途是？
 - [第 039 讲](/stream/large-files)：流式处理的峰值内存主要取决于？
 
@@ -107,7 +107,7 @@ description: 从零基础到高级工程师的四级通关判据、15 阶段可�
 - [第 054 讲](/concurrency/child-process)：输出量很大时应选？
 - [第 055 讲](/concurrency/cluster)：cluster 里真正持有监听套接字的是？
 - [第 056 讲](/concurrency/worker-threads)：worker_threads 之间默认如何传递数据？
-- [第 057 讲](/concurrency/shared-memory)：Atomics.compareExchange 的典型用途是？
+- [第 057 讲](/concurrency/shared-memory)：`Atomics.compareExchange` 的典型用途是？
 
 ### L7 · 工程化、TypeScript 与测试
 
@@ -121,7 +121,7 @@ description: 从零基础到高级工程师的四级通关判据、15 阶段可�
 - [第 072 讲](/web/http-server)：路径存在但方法不支持应返回？
 - [第 073 讲](/web/body-parse)：限制上传体积时，最可靠的判据是？
 - [第 074 讲](/web/express)：Express 错误中间件的识别特征是？
-- [第 075 讲](/web/koa)：Koa 里 await next() 之后的代码在什么时候执行？
+- [第 075 讲](/web/koa)：Koa 里 await `next()` 之后的代码在什么时候执行？
 
 ### L9 · 数据持久化与中间件
 

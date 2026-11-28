@@ -59,7 +59,7 @@ libuv 是 Node「非阻塞」四个字的实际承担者。把 uv_run 的阶段�
 
 「把 libuv 当成线程池」的根因：它主要是事件循环，线程池只是补位。区分 uv__io_poll 与 threadpool。
 
-动手验证时，「进阶：跟踪一次 readFile」对应的是：从 fs.readFile 的 JS 封装一路写到 uv_fs_t 提交与回调回主线程，标出每一步所在层。
+动手验证时，「进阶：跟踪一次 readFile」对应的是：从 `fs.readFile` 的 JS 封装一路写到 uv_fs_t 提交与回调回主线程，标出每一步所在层。
 
 
 ## 句柄、请求与线程池
@@ -71,7 +71,7 @@ uv_handle_t 表示长期资源，uv_req_t 表示一次操作；网络 IO 用各�
 
 「以为所有 IO 都走线程池」的根因：socket 用就绪通知。按 API 类型分别判断。
 
-验证句柄类型：getActiveResourcesInfo() 列出 server/timer/watcher，逐个 close 看列表缩短。
+验证句柄类型：`getActiveResourcesInfo()` 列出 server/timer/watcher，逐个 close 看列表缩短。
 
 关于「uv_run 的阶段」：每轮先更新时间、跑到期定时器、处理 pending 回调、idle/prepare、进入 uv__io_poll 等待 IO 就绪、执行 check（对应 setImmediate）、最后处理 closing handles。
 
@@ -135,9 +135,9 @@ socket 走内核就绪通知，文件与 DNS 走线程池；close 单列阶段�
 
 「网络 socket 的就绪通知主要由？」的正确答案是「epoll/kqueue/IOCP 等内核机制」：这是 IO 密集场景能撑住大量连接的原因。
 
-把源码视角落到验证：沿 lib/fs.js → internalBinding('fs') → src/node_file.cc → uv_fs_read 画调用链；再用 getActiveResourcesInfo() 列出活跃资源类型。前者说明分层，后者说明生命周期。
+把源码视角落到验证：沿 lib/fs.js → `internalBinding('fs')` → src/node_file.cc → uv_fs_read 画调用链；再用 `getActiveResourcesInfo()` 列出活跃资源类型。前者说明分层，后者说明生命周期。
 
-「进阶：跟踪一次 readFile」要验证的是：从 fs.readFile 的 JS 封装一路写到 uv_fs_t 提交与回调回主线程，标出每一步所在层。动手时把 「对照 lib/fs.js 与 src/node_file.cc」、「标出线程池队列」 作为观察点。把调用链画出来，第 029 讲的结论就有了源码落点。
+「进阶：跟踪一次 readFile」要验证的是：从 `fs.readFile` 的 JS 封装一路写到 uv_fs_t 提交与回调回主线程，标出每一步所在层。动手时把 「对照 lib/fs.js 与 src/node_file.cc」、「标出线程池队列」 作为观察点。把调用链画出来，第 029 讲的结论就有了源码落点。
 
 <Exercise title='基础：画 uv_run 流程图' task='按六个阶段画出 uv_run 一轮，并标出 poll 超时由哪些因素决定。' :hints='["标注最近定时器","标注是否有 check 任务"]' solution='// timeout = min(nextTimer, hasIdle ? 0 : Infinity)' explain='能解释超时计算，才算读懂 poll 阶段。' />
 

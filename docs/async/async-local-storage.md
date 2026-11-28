@@ -23,7 +23,7 @@ description: 能实现跨异步调用透传 traceId 而不污染参数；事件�
 
 填空处要补的是 `AsyncLocalStorage`。建立一段异步上下文作用域。run 内部创建的所有异步资源都会继承这份 store，是请求级上下文的标准做法。
 
-ALS 的开销来自每个异步资源的 init/before 钩子，热路径上不应无意义嵌套。enterWith 会修改当前执行上下文而非建立明确作用域，容易造成作用域外泄漏；优先用 run() 或 asyncResource.runInAsyncScope，让作用域边界清晰可见。
+ALS 的开销来自每个异步资源的 init/before 钩子，热路径上不应无意义嵌套。enterWith 会修改当前执行上下文而非建立明确作用域，容易造成作用域外泄漏；优先用 `run()` 或 `asyncResource.runInAsyncScope`，让作用域边界清晰可见。
 
 **两个并发请求各自的上下文**
 
@@ -83,22 +83,22 @@ log('作用域外')
 
 ALS 的 store 挂在异步资源的层级上，而不是调用栈上：await 之后函数帧已经换过，但它创建的 Promise 续体仍属于同一棵异步树，所以能取回原 store。这也解释了为什么它无法跨越 worker_threads 与子进程——那是全新的资源树。
 
-ALS 基于 async_hooks 的异步资源树：run() 建立作用域，内部创建的所有异步资源继承同一份 store，所以 await 之后的续体、定时器和 Promise 回调都能读回上下文。跨 worker_threads 与子进程是全新的资源树，不会自动传播。
+ALS 基于 async_hooks 的异步资源树：`run()` 建立作用域，内部创建的所有异步资源继承同一份 store，所以 await 之后的续体、定时器和 Promise 回调都能读回上下文。跨 worker_threads 与子进程是全新的资源树，不会自动传播。
 
-跨 worker_threads、child_process 与外部服务时 ALS 不会自动传播，因为那是全新的异步资源树或进程。必须把 traceId 显式放进 workerData、IPC 消息头或 HTTP 头，消费端再用 run() 重建作用域——这正是分布式追踪的起点。
+跨 worker_threads、child_process 与外部服务时 ALS 不会自动传播，因为那是全新的异步资源树或进程。必须把 traceId 显式放进 workerData、IPC 消息头或 HTTP 头，消费端再用 `run()` 重建作用域——这正是分布式追踪的起点。
 
 收束时把 ALS 和第 106 讲分布式追踪连起来：进程内靠异步资源树，进程间靠 traceparent 头。两者是同一条链路在不同边界上的实现。
 
 
 ## await 之后仍能读回同一份上下文
 
-AsyncLocalStorage 基于 async_hooks 的异步资源树：run() 建立一段作用域，内部创建的所有异步资源都继承同一份 store。await 之后的续体、Promise 回调、定时器都能读回上下文，而不同请求之间互不干扰——这是它优于模块级全局变量的地方。
+AsyncLocalStorage 基于 async_hooks 的异步资源树：`run()` 建立一段作用域，内部创建的所有异步资源都继承同一份 store。await 之后的续体、Promise 回调、定时器都能读回上下文，而不同请求之间互不干扰——这是它优于模块级全局变量的地方。
 
 「AsyncLocalStorage 的上下文靠什么传播？」的正确答案是「异步资源树（async_hooks）」：因此 await 之后的续体仍能读到同一份 store。
 
-「用 enterWith 导致作用域外泄漏」的根因：它修改当前执行上下文而非建立明确作用域。优先用 als.run(fn)。
+「用 enterWith 导致作用域外泄漏」的根因：它修改当前执行上下文而非建立明确作用域。优先用 `als.run`(fn)。
 
-把 traceId 注入放在请求入口（中间件或网关层），logger 内部直接 als.getStore() 读取，业务函数签名就不需要层层传 context。日志、指标与追踪共享同一个 id，才能在故障排查时把三条数据串成一条链路。
+把 traceId 注入放在请求入口（中间件或网关层），logger 内部直接 `als.getStore()` 读取，业务函数签名就不需要层层传 context。日志、指标与追踪共享同一个 id，才能在故障排查时把三条数据串成一条链路。
 
 
 ## 跨进程与跨线程不会自动传播
@@ -120,7 +120,7 @@ ALS 有额外开销，热路径里不要无意义地嵌套；在 enterWith 与 r
 | 现象 | 真正的原因 | 怎么改 |
 | --- | --- | --- |
 | 用模块级变量存当前用户 | 并发请求互相覆盖 | 改用 ALS 或显式传参 |
-| 用 enterWith 导致作用域外泄漏 | 它修改当前执行上下文而非建立明确作用域 | 优先用 als.run(fn) |
+| 用 enterWith 导致作用域外泄漏 | 它修改当前执行上下文而非建立明确作用域 | 优先用 `als.run`(fn) |
 | 以为 traceId 会自动跨进程 | ALS 只在同一进程内传播 | 在消息头/任务载荷里显式携带 |
 
 
@@ -128,11 +128,11 @@ ALS 有额外开销，热路径里不要无意义地嵌套；在 enterWith 与 r
 
 关于「示例中 B-2 会先打印「下游返回」吗？」，先自己给出判断再往下看：B 的延迟更短；两个请求的 ALS 作用域互不干扰，只由真实异步时序决定先后。
 
-「基础：给日志自动加前缀」要验证的是：封装一个 logger，让它自动从 ALS 读 traceId 并加到每条日志，不修改业务函数签名。动手时把 「logger 内部 getStore()」、「没有上下文时回退 '-'」 作为观察点。上下文在基础设施层注入，业务代码无需感知。
+「基础：给日志自动加前缀」要验证的是：封装一个 logger，让它自动从 ALS 读 traceId 并加到每条日志，不修改业务函数签名。动手时把 「logger 内部 `getStore()`」、「没有上下文时回退 '-'」 作为观察点。上下文在基础设施层注入，业务代码无需感知。
 
-「进阶：把上下文带到队列消息」要验证的是：模拟把任务发给另一个进程/worker，要求消费端日志里的 traceId 与生产端一致。动手时把 「消息里带 traceId」、「消费端用 als.run 重建作用域」 作为观察点。跨边界必须显式序列化上下文，这是分布式追踪的起点。
+「进阶：把上下文带到队列消息」要验证的是：模拟把任务发给另一个进程/worker，要求消费端日志里的 traceId 与生产端一致。动手时把 「消息里带 traceId」、「消费端用 `als.run` 重建作用域」 作为观察点。跨边界必须显式序列化上下文，这是分布式追踪的起点。
 
-把 traceId 注入放在请求入口，让 logger 自动读取，业务函数签名保持干净。ALS 有额外开销，热路径不要无意义嵌套；优先用 run() 建立明确作用域而不是 enterWith。跨边界时把 traceId 放进消息头或任务载荷显式传递。
+把 traceId 注入放在请求入口，让 logger 自动读取，业务函数签名保持干净。ALS 有额外开销，热路径不要无意义嵌套；优先用 `run()` 建立明确作用域而不是 enterWith。跨边界时把 traceId 放进消息头或任务载荷显式传递。
 
 <Exercise title='基础：给日志自动加前缀' task='封装一个 logger，让它自动从 ALS 读 traceId 并加到每条日志，不修改业务函数签名。' :hints='["logger 内部 getStore()","没有上下文时回退 &#39;-&#39;"]' solution='function info(msg) { console.log(`[${als.getStore()?.traceId ?? &#39;-&#39;}] ${msg}`) }' explain='上下文在基础设施层注入，业务代码无需感知。' />
 
@@ -151,11 +151,11 @@ ALS 有额外开销，热路径里不要无意义地嵌套；在 enterWith 与 r
 
 **异步资源与上下文传播**
 
-ALS 基于 async_hooks 的异步资源树：run() 建立一段作用域，其内部创建的所有异步资源都会继承这份 store。因此 await 之后的续体、setTimeout 回调都能读到同一个上下文，不同请求之间互不干扰。
+ALS 基于 async_hooks 的异步资源树：`run()` 建立一段作用域，其内部创建的所有异步资源都会继承这份 store。因此 await 之后的续体、setTimeout 回调都能读到同一个上下文，不同请求之间互不干扰。
 
 上下文打通了，下一讲把它用在最实际的场景：并发上限、重试与退避。
 
-本讲的核心结论：ALS 基于异步资源树传播上下文，能穿过 await 与微任务；并发请求互不影响，替代全局变量与逐层传参；优先用 run() 建立明确作用域，避免 enterWith 泄漏；跨进程/线程必须显式序列化 traceId。
+本讲的核心结论：ALS 基于异步资源树传播上下文，能穿过 await 与微任务；并发请求互不影响，替代全局变量与逐层传参；优先用 `run()` 建立明确作用域，避免 enterWith 泄漏；跨进程/线程必须显式序列化 traceId。
 
 把上下文和性能连起来：async_hooks 的 init/before 有开销，热路径不要无意义嵌套 run；enterWith 作用域不清晰，优先用 run。
 

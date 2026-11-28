@@ -30,9 +30,9 @@ description: 能搭起一套可复用的本地开发与检查工具链；导学 
 
 四道门禁的分工可以按「错误类型」记：格式化防风格漂移与无意义 diff，linter 防未使用变量、悬空 Promise、危险 API 这类语义问题，类型检查防跨模块契约不匹配，测试防行为回归。它们检查的对象不同，把格式规则塞进 linter 或指望类型检查挡住运行时数据，都会失效。
 
-ESLint 9 起默认扁平配置 eslint.config.js，按 files 匹配规则，可以为 src、test、脚本分别写不同规则集；旧 .eslintrc 与之不能混用。Prettier 只处理排版，正确做法是关掉 linter 里所有格式类规则，避免两个工具对同一处反复改写。
+ESLint 9 起默认扁平配置 `eslint.config.js`，按 files 匹配规则，可以为 src、test、脚本分别写不同规则集；旧 .eslintrc 与之不能混用。Prettier 只处理排版，正确做法是关掉 linter 里所有格式类规则，避免两个工具对同一处反复改写。
 
-npm 执行 scripts 时会把 node_modules/.bin 临时加入 PATH，并注入 npm_package_* 环境变量，所以局部安装的 CLI 可以直接写名字调用。pre/post 钩子按脚本名自动成对触发，prepare 在 install 与 publish 前运行。CI 之所以要坚持 npm ci，是因为它会先清空 node_modules 并严格按锁文件安装，锁文件与 package.json 不一致时直接失败。
+npm 执行 scripts 时会把 node_modules/.bin 临时加入 PATH，并注入 npm_package_* 环境变量，所以局部安装的 CLI 可以直接写名字调用。pre/post 钩子按脚本名自动成对触发，prepare 在 install 与 publish 前运行。CI 之所以要坚持 npm ci，是因为它会先清空 node_modules 并严格按锁文件安装，锁文件与 `package.json` 不一致时直接失败。
 
 **门禁与它防住的错误**
 
@@ -56,14 +56,14 @@ npm 执行 scripts 时会把 node_modules/.bin 临时加入 PATH，并注入 npm
 ### 把门禁固化到提交前
 
 
-package.json 的 scripts 是统一入口，pre-commit 钩子或 CI 工作流负责调用。关键是让「本地能跑的那条命令」和「CI 跑的那条命令」完全一样，否则门禁只在一半场景生效。
+`package.json` 的 scripts 是统一入口，pre-commit 钩子或 CI 工作流负责调用。关键是让「本地能跑的那条命令」和「CI 跑的那条命令」完全一样，否则门禁只在一半场景生效。
 
 
 ## 让本地、钩子与 CI 跑同一条命令
 
 填空处要补的是 `check`。给这条聚合命令起一个所有工具都认识的名字。常见命名是 check / verify / ci；关键是本地、钩子、CI 都调用同一个名字。
 
-示例先读取 package.json 里已有的 scripts，再演示一条聚合检查命令的结构。它刻意不引入额外依赖，用 Node 自带能力读文件，说明门禁本身也可以是一段普通脚本。真正落地时把注释里的 execFileSync 打开即可，失败会以非零退出码中断后续钩子。
+示例先读取 `package.json` 里已有的 scripts，再演示一条聚合检查命令的结构。它刻意不引入额外依赖，用 Node 自带能力读文件，说明门禁本身也可以是一段普通脚本。真正落地时把注释里的 execFileSync 打开即可，失败会以非零退出码中断后续钩子。
 
 npm scripts 的执行环境值得展开：node_modules/.bin 被临时加入 PATH，npm_package_name/version 等变量被注入，pre&lt;name&gt;、post&lt;name&gt; 自动成对触发，prepare 在 install 与 publish 前运行。把耗时构建放进 prepare 会拖慢每次本地安装，重构建更适合 prepublishOnly。
 
@@ -108,7 +108,7 @@ console.log('check complete')
 
 「本地通过、CI 失败」的根因：两边命令或 Node 版本不同。统一 npm ci + 同一个 npm run check，固定 engines。
 
-可复现性还要延伸到编辑器：.editorconfig 统一缩进与换行符，settings.json 里的格式化插件指向同一个 Prettier 版本，CI 用 npm ci 而不是 npm install。把这些约定写进仓库，新人克隆下来就能得到一致的检查结果，不需要口头交接。
+可复现性还要延伸到编辑器：.editorconfig 统一缩进与换行符，`settings.json` 里的格式化插件指向同一个 Prettier 版本，CI 用 npm ci 而不是 npm install。把这些约定写进仓库，新人克隆下来就能得到一致的检查结果，不需要口头交接。
 
 规则升级要可回滚：把 ESLint/Prettier 版本写进 lock，升级时单独提 PR 并跑一次全量 --fix 预览 diff。规则一次性大改会产生海量无意义 diff，掩盖真实变更。
 

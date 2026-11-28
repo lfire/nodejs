@@ -20,13 +20,13 @@ description: 能用描述符控制对象行为并说明 Proxy 的开销；JavaSc
 
 ## 对象不是一张随意的哈希表
 
-JS 对象看起来是一张随意的哈希表，实际上每个属性都带描述符：configurable 决定能否删除或改描述符，enumerable 决定会不会出现在枚举里，数据描述符有 value/writable，访问器描述符有 get/set。Object.defineProperty 默认把三个布尔位都设为 false，这与对象字面量的默认行为不同，也是很多「新加的属性枚举不到」的原因。
+JS 对象看起来是一张随意的哈希表，实际上每个属性都带描述符：configurable 决定能否删除或改描述符，enumerable 决定会不会出现在枚举里，数据描述符有 value/writable，访问器描述符有 get/set。`Object.defineProperty` 默认把三个布尔位都设为 false，这与对象字面量的默认行为不同，也是很多「新加的属性枚举不到」的原因。
 
-为什么 Object.keys 看不到 class 的方法？为什么 Object.freeze 之后某些属性还是能改？为什么用 Proxy 包装后性能会掉？答案都在属性描述符与内部方法的调用路径上。
+为什么 `Object.keys` 看不到 class 的方法？为什么 `Object.freeze` 之后某些属性还是能改？为什么用 Proxy 包装后性能会掉？答案都在属性描述符与内部方法的调用路径上。
 
 属性查找不是简单的 map 查询：[[Get]] 会先找自有属性，未命中沿原型链，找到访问器就调用 getter，并传入最初的 receiver。Proxy 的 get 陷阱若不把 receiver 传给 Reflect，访问器里的 this 会指向错误对象，这是很多「响应式对象」实现的隐蔽 bug。
 
-冻结有三个层次要分清：Object.preventExtensions 只禁止加新属性，seal 再禁止删除并把 configurable 置 false，freeze 进一步把 writable 置 false。三者都是浅层且只作用于自有属性，嵌套对象仍可改。深冻结要递归且处理循环引用，用 WeakSet 记录已访问对象。
+冻结有三个层次要分清：`Object.preventExtensions` 只禁止加新属性，seal 再禁止删除并把 configurable 置 false，freeze 进一步把 writable 置 false。三者都是浅层且只作用于自有属性，嵌套对象仍可改。深冻结要递归且处理循环引用，用 WeakSet 记录已访问对象。
 
 先把「[[Get]]」的范围划清楚：读取属性时被调用的内部方法：查自有属性、沿原型链、处理访问器，并把最初的 receiver 传下去。后面凡是用到这个词的判断，都以此处定义为准。
 
@@ -60,13 +60,13 @@ console.log('proxy:', traced.name)
 
 ## 数据描述符与访问器描述符
 
-属性描述符分两类且互斥：数据描述符有 value/writable，访问器描述符有 get/set，共有的 configurable 决定能否删除或改描述符，enumerable 决定会不会出现在 for...in、Object.keys、JSON.stringify 里。Object.defineProperty 默认三个布尔位全是 false，这与对象字面量的默认行为相反。
+属性描述符分两类且互斥：数据描述符有 value/writable，访问器描述符有 get/set，共有的 configurable 决定能否删除或改描述符，enumerable 决定会不会出现在 for...in、`Object.keys`、`JSON.stringify` 里。`Object.defineProperty` 默认三个布尔位全是 false，这与对象字面量的默认行为相反。
 
 「元编程的两种粒度」不是两种可以互换的写法：defineProperty这一侧，改单个属性的描述符，开销一次性；Proxy这一侧，拦截所有属性访问，灵活但有持续调用成本。
 
-「描述符字段」按「字段」列出 4 项；「作用」一列依次是 能否删除/改描述符、是否出现在 for...in / Object.keys、能否通过赋值修改，对应的「字段」是 configurable、enumerable、writable。
+「描述符字段」按「字段」列出 4 项；「作用」一列依次是 能否删除/改描述符、是否出现在 for...in / `Object.keys`、能否通过赋值修改，对应的「字段」是 configurable、enumerable、writable。
 
-Proxy 能拦截 get、set、has、ownKeys、deleteProperty、apply、construct 等十三种内部方法，Reflect 提供对应的默认行为。最隐蔽的坑是 get 陷阱漏传 receiver：访问器里的 this 会指向错误对象。正确写法是 Reflect.get(target, key, receiver)，让最初的接收者一路传下去。
+Proxy 能拦截 get、set、has、ownKeys、deleteProperty、apply、construct 等十三种内部方法，Reflect 提供对应的默认行为。最隐蔽的坑是 get 陷阱漏传 receiver：访问器里的 this 会指向错误对象。正确写法是 `Reflect.get`(target, key, receiver)，让最初的接收者一路传下去。
 
 元编程的成本在热路径上很实在：每次属性访问都多一层函数调用，且会阻碍内联缓存的形状推断。描述符适合配置元数据与不可枚举标记，Proxy 适合边界拦截与调试代理；把高频业务对象用 Proxy 包一层，往往比一次性的数据结构重构更慢。
 
@@ -81,7 +81,7 @@ Proxy 能拦截 get、set、has、ownKeys、deleteProperty、apply、construct �
 | 字段 | 作用 | 默认值 |
 | --- | --- | --- |
 | configurable | 能否删除/改描述符 | defineProperty 时 false |
-| enumerable | 是否出现在 for...in / Object.keys | defineProperty 时 false |
+| enumerable | 是否出现在 for...in / `Object.keys` | defineProperty 时 false |
 | writable | 能否通过赋值修改 | defineProperty 时 false |
 | get / set | 读写时调用访问器 | 与 value/writable 互斥 |
 
@@ -98,20 +98,20 @@ Proxy 拦截 13 种内部方法（get/set/has/ownKeys 等），Reflect 提供对
 
 填空处要补的是 `Reflect`。转发默认行为时保持 receiver。Reflect 的静态方法与 Proxy 陷阱一一对应，用来执行对象原本的内部方法语义。
 
-「Proxy 里 this 绑错」的根因：get 陷阱漏传 receiver。用 Reflect.get(t, key, receiver) 转发。
+「Proxy 里 this 绑错」的根因：get 陷阱漏传 receiver。用 `Reflect.get`(t, key, receiver) 转发。
 
-「Proxy 的 get 陷阱里为什么推荐用 Reflect.get(t, k, receiver)？」的正确答案是「保持 receiver 正确，访问器里的 this 才不会错」：漏传 receiver 会让 getter 的 this 指向 proxy 之外的对象。
+「Proxy 的 get 陷阱里为什么推荐用 `Reflect.get`(t, k, receiver)？」的正确答案是「保持 receiver 正确，访问器里的 this 才不会错」：漏传 receiver 会让 getter 的 this 指向 proxy 之外的对象。
 
-验证手段可以很具体：Object.getOwnPropertyDescriptor 看描述符，Object.keys 对比枚举结果，Reflect.ownKeys 连不可枚举与 Symbol 键一起列出。再写一个 get 陷阱故意漏传 receiver，观察访问器里 this 的变化，比读规范条文更容易记住这条约束。
+验证手段可以很具体：`Object.getOwnPropertyDescriptor` 看描述符，`Object.keys` 对比枚举结果，`Reflect.ownKeys` 连不可枚举与 Symbol 键一起列出。再写一个 get 陷阱故意漏传 receiver，观察访问器里 this 的变化，比读规范条文更容易记住这条约束。
 
-「Object.defineProperty 省略 enumerable 时，属性会出现在 Object.keys 里吗？」的正确答案是「不会，默认 false」：defineProperty 的三个布尔位默认都是 false，与对象字面量的默认行为不同。
+「`Object.defineProperty` 省略 enumerable 时，属性会出现在 `Object.keys` 里吗？」的正确答案是「不会，默认 false」：defineProperty 的三个布尔位默认都是 false，与对象字面量的默认行为不同。
 
 
 ## Proxy 拦在哪里，Reflect 做什么
 
-示例先用 defineProperty 加一个不可枚举属性，验证 Object.keys 看不到它但直接读取有值，并打印完整描述符；再演示 Object.freeze 对嵌套对象无效；最后用 Proxy 把 name 转成大写，同时用 Reflect 转发其它属性。三步分别对应描述符、冻结与拦截。
+示例先用 defineProperty 加一个不可枚举属性，验证 `Object.keys` 看不到它但直接读取有值，并打印完整描述符；再演示 `Object.freeze` 对嵌套对象无效；最后用 Proxy 把 name 转成大写，同时用 Reflect 转发其它属性。三步分别对应描述符、冻结与拦截。
 
-读取属性走 [[Get]]，先找自有属性再沿原型链；Proxy 可以拦截 get、set、has、ownKeys 等十几种内部方法，Reflect 则提供对应的默认行为。陷阱函数里必须用 Reflect.get(t, key, receiver) 把 receiver 透传，否则 getter 里的 this 会指向错误对象，这是响应式实现里很隐蔽的一类 bug。
+读取属性走 [[Get]]，先找自有属性再沿原型链；Proxy 可以拦截 get、set、has、ownKeys 等十几种内部方法，Reflect 则提供对应的默认行为。陷阱函数里必须用 `Reflect.get`(t, key, receiver) 把 receiver 透传，否则 getter 里的 this 会指向错误对象，这是响应式实现里很隐蔽的一类 bug。
 
 「freeze 之后嵌套对象仍被修改」的根因：freeze 是浅层，只处理自有属性。递归冻结或用不可变数据结构。
 
@@ -125,22 +125,22 @@ Proxy 拦截 13 种内部方法（get/set/has/ownKeys 等），Reflect 提供对
 | --- | --- | --- |
 | freeze 之后嵌套对象仍被修改 | freeze 是浅层，只处理自有属性 | 递归冻结或用不可变数据结构 |
 | defineProperty 加的属性枚举不到 | 布尔描述符默认是 false | 显式写 enumerable: true / configurable: true |
-| Proxy 里 this 绑错 | get 陷阱漏传 receiver | 用 Reflect.get(t, key, receiver) 转发 |
+| Proxy 里 this 绑错 | get 陷阱漏传 receiver | 用 `Reflect.get`(t, key, receiver) 转发 |
 
 
 ## 写一个深冻结并验证形状
 
-关于「Object.freeze({ nested: { n: 1 } }) 后修改 nested.n 会？」，先自己给出判断再往下看：freeze 只冻结自有属性，nested 引用的对象本身没有被冻结；要深冻结需递归处理。
+关于「`Object.freeze`({ nested: { n: 1 } }) 后修改 `nested.n` 会？」，先自己给出判断再往下看：freeze 只冻结自有属性，nested 引用的对象本身没有被冻结；要深冻结需递归处理。
 
 「进阶：写一个深冻结」要验证的是：实现 deepFreeze，处理对象、数组与循环引用，并说明为什么生产里更倾向不可变数据。动手时把 「用 WeakSet 防循环」、「递归前先冻结自身」 作为观察点。深冻结成本高且只防意外写入，不解决「新版本数据」的问题；不可变结构在更新语义上更清晰。
 
 验证 Proxy 的边界：get/set/has/ownKeys 各写一个陷阱，观察哪些操作被拦截、哪些走默认行为；再故意漏传 receiver，看访问器里的 this 如何变化。两个实验分别覆盖能力与陷阱。
 
-「基础：控制枚举与只读」要验证的是：定义一个不可枚举、不可写、可配置的 id 属性，验证 Object.keys 与赋值行为。动手时把 「显式写全三个布尔位」、「用 getOwnPropertyDescriptor 复核」 作为观察点。配置类元数据常见做法：不参与枚举，也不允许业务代码覆盖。
+「基础：控制枚举与只读」要验证的是：定义一个不可枚举、不可写、可配置的 id 属性，验证 `Object.keys` 与赋值行为。动手时把 「显式写全三个布尔位」、「用 getOwnPropertyDescriptor 复核」 作为观察点。配置类元数据常见做法：不参与枚举，也不允许业务代码覆盖。
 
 把元编程和性能连起来：代理层越多，内联缓存越难命中；热路径上应让对象形状稳定、属性访问直接。配置与调试场景用 Proxy 很合适，高频业务对象则要先量一量。
 
-动手验证时，「基础：控制枚举与只读」对应的是：定义一个不可枚举、不可写、可配置的 id 属性，验证 Object.keys 与赋值行为。
+动手验证时，「基础：控制枚举与只读」对应的是：定义一个不可枚举、不可写、可配置的 id 属性，验证 `Object.keys` 与赋值行为。
 
 <Exercise title='基础：控制枚举与只读' task='定义一个不可枚举、不可写、可配置的 id 属性，验证 Object.keys 与赋值行为。' :hints='["显式写全三个布尔位","用 getOwnPropertyDescriptor 复核"]' solution='Object.defineProperty(o, &#39;id&#39;, { value: 1, enumerable: false, writable: false, configurable: true })' explain='配置类元数据常见做法：不参与枚举，也不允许业务代码覆盖。' />
 
@@ -157,7 +157,7 @@ Proxy 拦截 13 种内部方法（get/set/has/ownKeys 等），Reflect 提供对
 
 ## 元编程能力来自描述符这一层
 
-不可枚举属性适合挂元数据，freeze 只冻结自有属性且是浅层的，嵌套对象仍可修改。Proxy 每次属性访问都多一层调用，热路径上要谨慎；需要长期持有子片段时用 Buffer.from 之类显式复制，而不是保留共享视图。描述符也是后面装饰器与 ORM 元编程的底层。
+不可枚举属性适合挂元数据，freeze 只冻结自有属性且是浅层的，嵌套对象仍可修改。Proxy 每次属性访问都多一层调用，热路径上要谨慎；需要长期持有子片段时用 `Buffer.from` 之类显式复制，而不是保留共享视图。描述符也是后面装饰器与 ORM 元编程的底层。
 
 描述符与 Proxy 是后面装饰器、ORM 与校验库的底层。语言地基到这里过半，下一讲进入迭代协议与生成器。
 

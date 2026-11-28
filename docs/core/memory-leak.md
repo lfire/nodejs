@@ -73,16 +73,16 @@ V8 从根集合（全局对象、当前栈、活跃句柄、JS 句柄）出发�
 | 形态 | 引用链起点 | 修复 |
 | --- | --- | --- |
 | 无上限缓存 | 模块顶层 Map | 加 LRU/TTL/容量上限 |
-| 监听器堆积 | EventEmitter._events | removeListener 或 AbortSignal 自动解绑 |
+| 监听器堆积 | `EventEmitter._events` | removeListener 或 AbortSignal 自动解绑 |
 | 闭包捕获 | 监听器/定时器 → 环境 → 大对象 | 只捕获必要字段 |
 | 未清理句柄 | libuv 活跃句柄 | close/unref/finally |
 
 
 ## 全局缓存与监听器数组
 
-「四类泄漏」按「形态」划分：无上限缓存 对应 模块顶层 Map；监听器堆积 对应 EventEmitter._events；闭包捕获 对应 监听器/定时器 → 环境 → 大对象。后面几项同样落在这套划分里：未清理句柄 对应 libuv 活跃句柄。最后一列「修复」依次是 加 LRU/TTL/容量上限；removeListener 或 AbortSignal 自动解绑；只捕获必要字段；close/unref/finally。
+「四类泄漏」按「形态」划分：无上限缓存 对应 模块顶层 Map；监听器堆积 对应 `EventEmitter._events`；闭包捕获 对应 监听器/定时器 → 环境 → 大对象。后面几项同样落在这套划分里：未清理句柄 对应 libuv 活跃句柄。最后一列「修复」依次是 加 LRU/TTL/容量上限；removeListener 或 AbortSignal 自动解绑；只捕获必要字段；close/unref/finally。
 
-关于「示例中 attach 循环 20 次后 listenerCount('tick') 是？」，先自己给出判断再往下看：每次 attach 都注册一个新监听器且没有解绑，闭包还各自捕获一个数组。
+关于「示例中 attach 循环 20 次后 `listenerCount('tick')` 是？」，先自己给出判断再往下看：每次 attach 都注册一个新监听器且没有解绑，闭包还各自捕获一个数组。
 
 把四类根与修复动作一一对应：全局缓存 → 加上限，监听器数组 → 配 signal 解绑，闭包环境 → 缩小捕获，活跃句柄 → close。按类排除比翻快照快。
 

@@ -25,7 +25,7 @@ description: 能把规范固化成提交前自动检查；工程化、TypeScript
 
 「三层规范」按「层」划分：编辑器一致性 对应 .editorconfig；排版 对应 Prettier；语义问题 对应 ESLint flat config。后面几项同样落在这套划分里：聚合门禁 对应 npm run check。最后一列「执行时机」依次是 打开文件即生效；保存时 / 提交前；提交前 / CI；CI 与本地统一。
 
-ESLint 9 起默认扁平配置 eslint.config.js，按 files 匹配规则，可为 src、test、脚本分别写不同集合；旧 .eslintrc 不能与之混用。Prettier 只管排版，正确做法是关掉 linter 里所有格式类规则，避免两个工具对同一处反复改写。
+ESLint 9 起默认扁平配置 `eslint.config.js`，按 files 匹配规则，可为 src、test、脚本分别写不同集合；旧 .eslintrc 不能与之混用。Prettier 只管排版，正确做法是关掉 linter 里所有格式类规则，避免两个工具对同一处反复改写。
 
 填空处要补的是 `typecheck`。把静态类型检查并入聚合门禁。&& 保证前一步失败即停止，且本地与 CI 顺序完全一致。
 
@@ -71,18 +71,18 @@ Prettier 只管排版（引号、分号、换行），ESLint 管语义问题（�
 
 **配置与执行点**
 
-ESLint 9 起默认用 eslint.config.js 扁平配置，按文件匹配规则；Prettier 用 .prettierrc；editorconfig 保证编辑器行为一致。执行点至少有两个：编辑器保存时自动修、提交前或 CI 强制检查，后者才是真正的门禁。
+ESLint 9 起默认用 `eslint.config.js` 扁平配置，按文件匹配规则；Prettier 用 .prettierrc；editorconfig 保证编辑器行为一致。执行点至少有两个：编辑器保存时自动修、提交前或 CI 强制检查，后者才是真正的门禁。
 
 关掉 linter 里的格式类规则，提交前只跑秒级检查，重测试留给 CI。CI 里加 --check 才能真正成为约束，编辑器插件只是体验。
 
-本讲的核心结论：Prettier 管排版、ESLint 管语义，职责必须分离；ESLint 9 用 eslint.config.js 扁平配置，按 files 匹配；本地/钩子/CI 调用同一条 npm run check；提交前只跑秒级检查，重测试交给 CI。
+本讲的核心结论：Prettier 管排版、ESLint 管语义，职责必须分离；ESLint 9 用 `eslint.config.js` 扁平配置，按 files 匹配；本地/钩子/CI 调用同一条 npm run check；提交前只跑秒级检查，重测试交给 CI。
 
 
 ## 编辑器是体验，CI 才是约束
 
 门禁的有效性取决于「是否无法绕过」。编辑器插件是体验，pre-commit 是习惯，CI 才是约束。三者调用同一条 npm script，能保证规则升级时不会出现「本地过了线上挂」的漂移。
 
-ESLint 9 起用 eslint.config.js 扁平配置按文件匹配规则；Prettier 只管排版，两者重叠会互相改写。editorconfig 保证编辑器行为一致，npm scripts 是编辑器、钩子与 CI 共同认识的入口。
+ESLint 9 起用 `eslint.config.js` 扁平配置按文件匹配规则；Prettier 只管排版，两者重叠会互相改写。editorconfig 保证编辑器行为一致，npm scripts 是编辑器、钩子与 CI 共同认识的入口。
 
 editorconfig 统一缩进、换行符与末尾换行，是编辑器和格式化工具共同认识的最低层约定。规则写进配置文件随仓库走，才不会变成口头约定；升级时只改一处，所有人下次拉取即生效。
 
@@ -158,7 +158,7 @@ npm scripts 是唯一被 npm、编辑器插件、pre-commit 与 CI 共同认识�
 
 验证门禁有效性可以故意提交一处未使用变量与一处格式错误，确认 pre-commit 拦下前者、Prettier 修好后者、CI 的 --check 对未格式化代码失败。三项分别对应语义、排版与强制约束。
 
-门禁立住了，下一讲用 node:test 把行为回归也纳入同一条命令。
+门禁立住了，下一讲用 `node:test` 把行为回归也纳入同一条命令。
 
 收束时把这一讲与第 70 讲发布、第 117 讲流水线连起来：check 是全流程共用的唯一入口。
 

@@ -19,57 +19,57 @@ require 看起来只是一句取模块，实际包含路径解析、扩展名补
 
 ## require 的六步比语法重要
 
-两个模块互相 require 时，为什么有时拿到空对象？为什么同一个模块被 require 十次只执行一次？为什么 mock 一个已经加载过的模块不生效？答案都在 Module._cache 和包装函数里。
+两个模块互相 require 时，为什么有时拿到空对象？为什么同一个模块被 require 十次只执行一次？为什么 mock 一个已经加载过的模块不生效？答案都在 `Module._cache` 和包装函数里。
 
-require 的六步是解析、补全、读取、包装、执行、缓存。解析要区分相对路径、绝对路径与裸包名；裸包沿当前目录的 node_modules 逐级向上查找。补全依次尝试精确文件、.js/.json/.node、目录的 package.json main 与 index.js。
+require 的六步是解析、补全、读取、包装、执行、缓存。解析要区分相对路径、绝对路径与裸包名；裸包沿当前目录的 node_modules 逐级向上查找。补全依次尝试精确文件、.js/.json/.node、目录的 `package.json` main 与 `index.js`。
 
-解析时先区分相对/绝对/裸包路径，再依次尝试精确文件、.js/.json/.node 与目录入口。找到后把源码包进一个函数，注入 exports、require、module、__filename、__dirname，这就是模块作用域的来源。首次加载执行包装函数并把 module.exports 写进缓存，后续 require 直接返回缓存引用。
+解析时先区分相对/绝对/裸包路径，再依次尝试精确文件、.js/.json/.node 与目录入口。找到后把源码包进一个函数，注入 exports、require、module、__filename、__dirname，这就是模块作用域的来源。首次加载执行包装函数并把 `module.exports` 写进缓存，后续 require 直接返回缓存引用。
 
-先把「module.exports」的范围划清楚：CommonJS 模块真正对外导出的对象，被 require 缓存并返回；exports 只是它的初始引用。后面凡是用到这个词的判断，都以此处定义为准。
+先把「`module.exports`」的范围划清楚：CommonJS 模块真正对外导出的对象，被 require 缓存并返回；exports 只是它的初始引用。后面凡是用到这个词的判断，都以此处定义为准。
 
 **加载六步**
 
 | 步骤 | 做什么 | 可观察点 |
 | --- | --- | --- |
-| 解析 | 相对/绝对路径、裸包、node_modules 逐级向上 | require.resolve |
-| 补全 | .js / .json / .node / 目录入口 | require.extensions |
+| 解析 | 相对/绝对路径、裸包、node_modules 逐级向上 | `require.resolve` |
+| 补全 | .js / .json / .node / 目录入口 | `require.extensions` |
 | 读源码 | 同步读取文件内容 | 模块加载是同步的 |
-| 包装 | 套函数注入 5 个参数 | module.wrapper |
-| 执行 | 填充 module.exports | 顶层代码只跑一次 |
-| 缓存 | 按绝对路径写入 require.cache | 重复 require 命中缓存 |
+| 包装 | 套函数注入 5 个参数 | `module.wrapper` |
+| 执行 | 填充 `module.exports` | 顶层代码只跑一次 |
+| 缓存 | 按绝对路径写入 `require.cache` | 重复 require 命中缓存 |
 
 
 ## 路径解析与扩展名补全
 
 require 看起来只是取一个模块，实际包含路径解析、扩展名补全、读取、包装、执行与缓存六步。理解这六步，循环引用、单例、热更新失效和「改了文件没生效」都有确定答案，而不是靠猜。
 
-缓存按解析后的绝对路径保存 module.exports，同一模块被 require 十次只执行一次顶层代码。缓存带来单例语义，也让「改了文件没生效」成为必然：要 delete require.cache[id] 并重新 require，但已拿到旧引用的地方仍指向旧对象。
+缓存按解析后的绝对路径保存 `module.exports`，同一模块被 require 十次只执行一次顶层代码。缓存带来单例语义，也让「改了文件没生效」成为必然：要 delete `require.cache`[id] 并重新 require，但已拿到旧引用的地方仍指向旧对象。
 
-「给 exports 重新赋值导致导出丢失」的根因：exports = {...} 切断了与 module.exports 的引用。用 module.exports = {...}。
+「给 exports 重新赋值导致导出丢失」的根因：exports = {...} 切断了与 `module.exports` 的引用。用 `module.exports` = {...}。
 
-动手验证时，「基础：验证模块缓存」对应的是：写两个文件互相引用同一个计数模块，观察计数只初始化一次，并打印 require.cache 的键。
+动手验证时，「基础：验证模块缓存」对应的是：写两个文件互相引用同一个计数模块，观察计数只初始化一次，并打印 `require.cache` 的键。
 
 
 ## 裸包沿 node_modules 逐级向上
 
-「加载六步」按「步骤」划分：解析 对应 相对/绝对路径、裸包、node_modules 逐级向上；补全 对应 .js / .json / .node / 目录入口；读源码 对应 同步读取文件内容。后面几项同样落在这套划分里：包装 对应 套函数注入 5 个参数；执行 对应 填充 module.exports；缓存 对应 按绝对路径写入 require.cache。最后一列「可观察点」依次是 require.resolve；require.extensions；模块加载是同步的；module.wrapper。
+「加载六步」按「步骤」划分：解析 对应 相对/绝对路径、裸包、node_modules 逐级向上；补全 对应 .js / .json / .node / 目录入口；读源码 对应 同步读取文件内容。后面几项同样落在这套划分里：包装 对应 套函数注入 5 个参数；执行 对应 填充 `module.exports`；缓存 对应 按绝对路径写入 `require.cache`。最后一列「可观察点」依次是 `require.resolve`；`require.extensions`；模块加载是同步的；`module.wrapper`。
 
-CommonJS 的语义是「同步执行 + 值拷贝式导出」：exports 是 module.exports 的一个引用，导出值在赋值那一刻确定。因此它天然适合服务端启动时同步加载，但无法在编译期做静态分析，也不支持顶层 await；这两点正是 ESM 要改的地方。
+CommonJS 的语义是「同步执行 + 值拷贝式导出」：exports 是 `module.exports` 的一个引用，导出值在赋值那一刻确定。因此它天然适合服务端启动时同步加载，但无法在编译期做静态分析，也不支持顶层 await；这两点正是 ESM 要改的地方。
 
 「CommonJS 为什么不支持顶层 await？」的正确答案是「模块加载与执行是同步的，求值阶段不等待异步」：ESM 把求值做成可等待的阶段，才让顶层 await 成为可能。
 
 
 ## 包装函数注入五个参数
 
-示例用 createRequire 观察 require.resolve 的结果、两次 require 得到同一引用，并打印包装函数注入的五个参数名。最后提示缓存按解析后的绝对路径保存，这是理解单例行为的关键。
+示例用 createRequire 观察 `require.resolve` 的结果、两次 require 得到同一引用，并打印包装函数注入的五个参数名。最后提示缓存按解析后的绝对路径保存，这是理解单例行为的关键。
 
-包装函数注入 exports、require、module、__filename、__dirname 五个参数，这正是模块作用域的来源。exports 只是 module.exports 的初始引用，写 exports = {...} 会切断引用，导致导出丢失；正确写法是 module.exports = {...} 或 exports.x = ...。
+包装函数注入 exports、require、module、__filename、__dirname 五个参数，这正是模块作用域的来源。exports 只是 `module.exports` 的初始引用，写 exports = {...} 会切断引用，导致导出丢失；正确写法是 `module.exports` = {...} 或 `exports.x` = ...。
 
-「热更新不生效」的根因：require.cache 仍返回旧引用。删除缓存条目并重新 require（注意旧引用仍存在）。
+「热更新不生效」的根因：`require.cache` 仍返回旧引用。删除缓存条目并重新 require（注意旧引用仍存在）。
 
-验证六步可以逐项观察：require.resolve 看解析结果，module.wrapper 看包装函数，require.cache 看缓存键，两次 require 比较引用。四项把「加载过程」变成可观察对象。
+验证六步可以逐项观察：`require.resolve` 看解析结果，`module.wrapper` 看包装函数，`require.cache` 看缓存键，两次 require 比较引用。四项把「加载过程」变成可观察对象。
 
-动手验证时，「进阶：复现循环引用」对应的是：构造 a.cjs 与 b.cjs 互相 require，观察各自拿到的导出，再改成函数内读取修复。
+动手验证时，「进阶：复现循环引用」对应的是：构造 `a.cjs` 与 `b.cjs` 互相 require，观察各自拿到的导出，再改成函数内读取修复。
 
 **观察 require 缓存与包装**
 
@@ -98,13 +98,13 @@ console.log('删除缓存可强制下次重新执行: delete require.cache[id]')
 
 **执行与缓存**
 
-模块首次加载时执行包装函数，把 module.exports 写入缓存；后续 require 直接返回缓存引用。循环引用时，后加载的一方拿到的是对方「尚未填充完」的 exports 对象，因此函数声明可用、赋值表达式可能还没跑。
+模块首次加载时执行包装函数，把 `module.exports` 写入缓存；后续 require 直接返回缓存引用。循环引用时，后加载的一方拿到的是对方「尚未填充完」的 exports 对象，因此函数声明可用、赋值表达式可能还没跑。
 
-填空处要补的是 `module`。真正被缓存与返回的是这个字段。exports 只是 module.exports 的快捷引用，重新赋值会断开引用。
+填空处要补的是 `module`。真正被缓存与返回的是这个字段。exports 只是 `module.exports` 的快捷引用，重新赋值会断开引用。
 
-「同一个模块被 require 多次，顶层代码执行几次？」的正确答案是「只一次」：缓存按解析后的绝对路径保存 module.exports，重复调用直接返回引用。
+「同一个模块被 require 多次，顶层代码执行几次？」的正确答案是「只一次」：缓存按解析后的绝对路径保存 `module.exports`，重复调用直接返回引用。
 
-关于「exports = { a: 1 } 之后，调用方 require 会拿到什么？」，先自己给出判断再往下看：重新给 exports 赋值只改了局部变量指向，module.exports 仍是初始对象。
+关于「exports = { a: 1 } 之后，调用方 require 会拿到什么？」，先自己给出判断再往下看：重新给 exports 赋值只改了局部变量指向，`module.exports` 仍是初始对象。
 
 循环引用时后加载的一方拿到的是对方尚未填充完的 exports，函数声明可用、赋值表达式可能还没跑；把共享状态抽到第三个模块，或改成函数内延迟读取，都能消除顺序依赖。热更新要删缓存条目，但已有的旧引用仍然存在，不能指望全局瞬间替换。
 
@@ -121,18 +121,18 @@ console.log('删除缓存可强制下次重新执行: delete require.cache[id]')
 
 | 现象 | 真正的原因 | 怎么改 |
 | --- | --- | --- |
-| 给 exports 重新赋值导致导出丢失 | exports = {...} 切断了与 module.exports 的引用 | 用 module.exports = {...} |
+| 给 exports 重新赋值导致导出丢失 | exports = {...} 切断了与 `module.exports` 的引用 | 用 `module.exports` = {...} |
 | 循环引用拿到空对象 | 对方 exports 尚未填充完 | 把共享状态抽到第三模块，或改为函数内延迟读取 |
-| 热更新不生效 | require.cache 仍返回旧引用 | 删除缓存条目并重新 require（注意旧引用仍存在） |
+| 热更新不生效 | `require.cache` 仍返回旧引用 | 删除缓存条目并重新 require（注意旧引用仍存在） |
 
 
 ## 复现一次循环引用并修好它
 
 「循环引用拿到空对象」的根因：对方 exports 尚未填充完。把共享状态抽到第三模块，或改为函数内延迟读取。
 
-「进阶：复现循环引用」要验证的是：构造 a.cjs 与 b.cjs 互相 require，观察各自拿到的导出，再改成函数内读取修复。动手时把 「注意执行顺序」、「函数声明会提升」 作为观察点。把读取延后到函数调用时，对方模块已完成求值。
+「进阶：复现循环引用」要验证的是：构造 `a.cjs` 与 `b.cjs` 互相 require，观察各自拿到的导出，再改成函数内读取修复。动手时把 「注意执行顺序」、「函数声明会提升」 作为观察点。把读取延后到函数调用时，对方模块已完成求值。
 
-「基础：验证模块缓存」要验证的是：写两个文件互相引用同一个计数模块，观察计数只初始化一次，并打印 require.cache 的键。动手时把 「用绝对路径作键」、「观察内存地址」 作为观察点。两次 inc 返回 1、2，说明共享同一个实例。
+「基础：验证模块缓存」要验证的是：写两个文件互相引用同一个计数模块，观察计数只初始化一次，并打印 `require.cache` 的键。动手时把 「用绝对路径作键」、「观察内存地址」 作为观察点。两次 inc 返回 1、2，说明共享同一个实例。
 
 把缓存和单例连起来：模块顶层状态在一次加载后全局共享，适合配置与连接池，不适合请求级数据。把请求变量放在模块顶层，是并发串值的常见来源。
 

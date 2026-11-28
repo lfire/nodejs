@@ -71,7 +71,7 @@ description: 60 个工程场景、12 类领域与站点讲次的对照索引。
 
 | 场景 | 你会练到什么 | 难度 | 落点 |
 | --- | --- | --- | --- |
-| 核心模块单测套件 | node:test、替身隔离与参数化用例 | ★★ | [查看](/engineering/node-test) |
+| 核心模块单测套件 | `node:test`、替身隔离与参数化用例 | ★★ | [查看](/engineering/node-test) |
 | 接口契约测试 | OpenAPI 驱动、消费者契约与 CI 门禁 | ★★★ | [查看](/web/rest-openapi) |
 | 端到端关键路径 | 登录到下单、环境隔离与失败截图 | ★★★ | [查看](/engineering/mock) |
 | 性能基线与回归 | 基准、压测、阈值与火焰图联动 | ★★★★ | [查看](/engineering/benchmark) |
@@ -134,6 +134,6 @@ description: 60 个工程场景、12 类领域与站点讲次的对照索引。
 | Web 框架 | Express / Koa / Fastify / Nest / Egg / Hono | [第 074–078 讲](/web/express) · [框架对照专题](/topics/framework-compare) |
 | 模块系统 | CommonJS / ESM / 双包 | [第 017–019 讲](/runtime/commonjs) |
 | 包管理 | npm / pnpm / yarn | [第 021 讲](/runtime/dependency-tree) |
-| 测试 | node:test / Vitest / Artillery | [第 066–069 讲](/engineering/node-test) |
+| 测试 | `node:test` / Vitest / Artillery | [第 066–069 讲](/engineering/node-test) |
 | 运行时 | Node / Bun / Deno | [第 124 讲](/advanced/runtimes) |
 | 部署 | PM2 / Docker / K8s / Serverless | [第 115–118 讲](/deploy/docker) |

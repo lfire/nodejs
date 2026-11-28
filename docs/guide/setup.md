@@ -32,7 +32,7 @@ Node 的版本节奏是每年四月发一个偶数主版本，十月进入 LTS�
 
 「常用启动参数」按「参数」划分：--watch 对应 文件变化后自动重启进程；--inspect / --inspect-brk 对应 打开 Inspector，后者在首行暂停；--env-file=.env 对应 从文件注入环境变量。后面几项同样落在这套划分里：--experimental-strip-types 对应 直接运行带类型注解的 TS（新版本）。最后一列「适用场景」依次是 本地开发迭代；断点、堆快照、CPU 剖析；本地配置，避免硬编码；轻量脚本，不引入编译链。
 
-process.versions 里不只有 node，还有 v8、uv、openssl、zlib、ares 等依赖版本。排查兼容性时只看 process.version 往往不够：TLS 行为可能来自 openssl，DNS 行为来自 c-ares，事件循环行为来自 libuv。把这份指纹打进启动日志，线上对照能省掉大量猜测。
+`process.versions` 里不只有 node，还有 v8、uv、openssl、zlib、ares 等依赖版本。排查兼容性时只看 `process.version` 往往不够：TLS 行为可能来自 openssl，DNS 行为来自 c-ares，事件循环行为来自 libuv。把这份指纹打进启动日志，线上对照能省掉大量猜测。
 
 **常用启动参数**
 
@@ -48,7 +48,7 @@ process.versions 里不只有 node，还有 v8、uv、openssl、zlib、ares 等�
 
 **为什么是 LTS，以及版本怎么锁**
 
-Node 每年 4 月发偶数主版本，10 月进入 LTS，维护约 30 个月。生产环境选 LTS 而不是 Current，是因为 ABI、依赖生态与安全补丁都按 LTS 节奏走。项目里用 .nvmrc 或 .node-version 固定版本，再在 package.json 写 engines 做提示。
+Node 每年 4 月发偶数主版本，10 月进入 LTS，维护约 30 个月。生产环境选 LTS 而不是 Current，是因为 ABI、依赖生态与安全补丁都按 LTS 节奏走。项目里用 .nvmrc 或 .node-version 固定版本，再在 `package.json` 写 engines 做提示。
 
 <CodeTabs title='版本固定：两种粒度' :tabs='[{"label":"机器级","code":"# .nvmrc\n20.18.0\n\n# 使用：nvm use  # 读取当前目录的 .nvmrc","note":"切换本机默认版本，适合同时维护多个项目。"},{"label":"项目级","code":"{\n  \"engines\": { \"node\": \">=20 <23\" },\n  \"packageManager\": \"npm@10.8.2\"\n}","note":"声明约束与包管理器版本，CI 与协作者能对齐。"}]' />
 
@@ -84,13 +84,13 @@ console.log('inspect 参数：node --inspect examples/lessons/002-setup.mjs')
 
 ## 调试器不是出错才用
 
-node 启动时先解析参数与环境变量，创建 V8 Isolate 和 Context，再由引导脚本把 process、Buffer、定时器等宿主对象挂到全局，最后才加载入口模块。所以你在文件第一行就能读 process.versions，并不是语言自带，而是宿主提前注入的。--watch 是进程级重启，模块内存状态不会保留；--inspect 则打开 Inspector 协议，让调试器读取调用栈与堆。
+node 启动时先解析参数与环境变量，创建 V8 Isolate 和 Context，再由引导脚本把 process、Buffer、定时器等宿主对象挂到全局，最后才加载入口模块。所以你在文件第一行就能读 `process.versions`，并不是语言自带，而是宿主提前注入的。--watch 是进程级重启，模块内存状态不会保留；--inspect 则打开 Inspector 协议，让调试器读取调用栈与堆。
 
-示例读取 process.versions、os.availableParallelism 和内存信息，打印成一份环境指纹。它同时演示了两件事：process 上的版本信息来自 Node 宿主，而 os 模块给出的是进程所在操作系统的能力。最后一行提示用 node --inspect 启动，可以在 DevTools 里看到这些全局对象在用户代码执行之前就已经存在。
+示例读取 `process.versions`、`os.availableParallelism` 和内存信息，打印成一份环境指纹。它同时演示了两件事：process 上的版本信息来自 Node 宿主，而 os 模块给出的是进程所在操作系统的能力。最后一行提示用 node --inspect 启动，可以在 DevTools 里看到这些全局对象在用户代码执行之前就已经存在。
 
 node 启动时先创建 V8 Isolate 与 Context，再把 process、Buffer、定时器等宿主对象注入全局，最后加载入口模块。所谓「版本差异」，一部分来自 V8 的 ECMAScript 支持进度，一部分来自 Node 标准库本身的增删。因此 engines 只是约定，真正可复现要靠锁文件与容器镜像。
 
-填空处要补的是 `versions`。process 上有一个汇总各依赖版本的对象。process.versions 同时含 node、v8、uv、openssl 等，排查兼容性问题时比只看 process.version 更有用。
+填空处要补的是 `versions`。process 上有一个汇总各依赖版本的对象。`process.versions` 同时含 node、v8、uv、openssl 等，排查兼容性问题时比只看 `process.version` 更有用。
 
 「npm install 全局包装完，项目仍报找不到模块」的根因：全局包不在项目解析路径里。用本地 devDependencies 与 npx，不要依赖全局安装。
 
@@ -98,7 +98,7 @@ node 启动时先创建 V8 Isolate 与 Context，再把 process、Buffer、定�
 
 常用启动参数各有边界：--watch 是进程级重启，模块内存状态不会保留，与前端 HMR 不是一回事；--inspect-brk 在首行暂停，适合观察启动期；--env-file 从文件注入配置，但密钥仍不应进仓库；--experimental-strip-types 之类实验标志不要用在生产。
 
-一个项目里最好同时有三种约束：.nvmrc 或 .node-version 供版本管理器切换本机版本，package.json 的 engines 向协作者与 CI 声明范围，锁文件保证依赖树可复现。CI 里用 npm ci 而不是 npm install，前者严格按锁文件安装且不会改写它。调试器不要等出错才开，观察一次请求进入时的调用栈，比读十篇解释更能建立对启动过程的直觉。
+一个项目里最好同时有三种约束：.nvmrc 或 .node-version 供版本管理器切换本机版本，`package.json` 的 engines 向协作者与 CI 声明范围，锁文件保证依赖树可复现。CI 里用 npm ci 而不是 npm install，前者严格按锁文件安装且不会改写它。调试器不要等出错才开，观察一次请求进入时的调用栈，比读十篇解释更能建立对启动过程的直觉。
 
 **在本机复现这一讲**
 
@@ -131,17 +131,17 @@ node examples/lessons/002-setup.mjs
 
 这一章要真的动手装一次，而不是只看版本表。最省事的路径：① 从 nodejs.org 下载 LTS 安装包，装完在终端跑 `node -v` 确认；② 需要同时维护多个项目时再装版本管理器（macOS/Linux 用 nvm，Windows 用 nvm-windows），执行 `nvm install 20` 与 `nvm install 22` 各装一个；③ 在项目目录执行 `nvm use 20`，再跑一次 `node -v`，看到版本号变了才算真的切换成功；④ 把 `20.18.0` 写进 `.nvmrc`，以后进目录执行 `nvm use` 就会自动读它。调试器验证用 `node --inspect examples/lessons/002-setup.mjs`，在 Chrome 打开 `chrome://inspect` 能看到调用栈。不做这四步，「能装好多版本」就只是读过，不是会做。
 
-你需要同时解决三件事：能在一台机器上切换多个 Node 版本、能让项目自己声明所需版本、能在代码跑偏时看到调用栈而不是靠 console.log 猜。这三件事对应版本管理器、package.json 的 engines 与 Inspector 调试协议。
+你需要同时解决三件事：能在一台机器上切换多个 Node 版本、能让项目自己声明所需版本、能在代码跑偏时看到调用栈而不是靠 `console.log` 猜。这三件事对应版本管理器、`package.json` 的 engines 与 Inspector 调试协议。
 
 「项目里同时有 .nvmrc 和 engines，各自解决什么？」的正确答案是「.nvmrc 给版本管理器切换本机版本，engines 向协作者/CI 声明约束」：engines 默认只是警告（可用 engine-strict 变强制），不会替你安装运行时。
 
 调试器真正的能力不止打断点：Inspector 协议还能采 CPU profile、抓堆快照、看异步调用栈。建议在启动期设一个断点，观察 process、Buffer、全局定时器是在哪一层注入的；再对比直接运行时与 --inspect 下的行为差异，能建立对「宿主先于用户代码」的直观认识。
 
-关于「node --watch app.mjs 修改文件后会发生什么？」，先自己给出判断再往下看：--watch 是进程级重启，模块状态不会保留；这点和前端 HMR 不同，写长连接服务时要特别注意。
+关于「node --watch `app.mjs` 修改文件后会发生什么？」，先自己给出判断再往下看：--watch 是进程级重启，模块状态不会保留；这点和前端 HMR 不同，写长连接服务时要特别注意。
 
 「--inspect 连不上」的根因：只监听了 127.0.0.1 或容器端口未映射。容器内用 --inspect=0.0.0.0:9229 并映射端口。
 
-「基础：给项目加版本约束」要验证的是：新建 .nvmrc 与 package.json 的 engines 字段，说明两者分别在哪一步生效。动手时把 「用 node -v 验证」、「engines 可用 npm 的 engine-strict 配置」 作为观察点。.nvmrc 影响本机版本管理器；engines 影响安装时的兼容性提示与 CI 校验。
+「基础：给项目加版本约束」要验证的是：新建 .nvmrc 与 `package.json` 的 engines 字段，说明两者分别在哪一步生效。动手时把 「用 node -v 验证」、「engines 可用 npm 的 engine-strict 配置」 作为观察点。.nvmrc 影响本机版本管理器；engines 影响安装时的兼容性提示与 CI 校验。
 
 版本切换的验证不止 node -v：还要跑一次 npm ci、一次原生模块加载、一次 APM 探针初始化。三者分别对应依赖树、ABI 与监控链路，任一失败都说明版本切换没有真正完成。
 
@@ -162,7 +162,7 @@ node examples/lessons/002-setup.mjs
 
 ## 环境这一步的三条底线
 
-nvm、fnm、volta 这类版本管理器的差别在切换粒度与速度：nvm 改 shell 环境变量，fnm 用 Rust 实现更快，volta 会把 Node 与包管理器版本一起钉在项目上。项目里同时放 .nvmrc（或 .node-version）与 package.json 的 engines，前者给本机工具读，后者给协作者与 CI 判定，职责不要混。
+nvm、fnm、volta 这类版本管理器的差别在切换粒度与速度：nvm 改 shell 环境变量，fnm 用 Rust 实现更快，volta 会把 Node 与包管理器版本一起钉在项目上。项目里同时放 .nvmrc（或 .node-version）与 `package.json` 的 engines，前者给本机工具读，后者给协作者与 CI 判定，职责不要混。
 
 「为什么生产项目优先选 LTS？」的正确答案是「LTS 有更长的维护窗口与更稳定的 ABI/生态兼容」：LTS 的价值在可预期的维护周期与生态兼容，不是性能或语法限制。
 

@@ -22,9 +22,9 @@ Egg 用约定式目录与插件机制降低团队协作成本，Hono 则面向�
 
 框架差异往往来自目标运行时：Egg 假定有完整 Node 进程与文件系统，才能做约定式加载；Hono 假定只有 Web 标准 API，才能一份代码跨边缘平台。
 
-为什么 Egg 不需要你写一堆 app.use？为什么 Hono 能在 Cloudflare Workers 上跑，而 Express 不能直接用？约定与灵活之间的代价是什么？
+为什么 Egg 不需要你写一堆 `app.use`？为什么 Hono 能在 Cloudflare Workers 上跑，而 Express 不能直接用？约定与灵活之间的代价是什么？
 
-「运行时能力对照」按「能力」列出 4 项；「Node.js」一列依次是 fs / child_process / process、IncomingMessage / ServerResponse、node:stream，对应的「能力」是 文件与进程、HTTP 接口、流。
+「运行时能力对照」按「能力」列出 4 项；「Node.js」一列依次是 fs / child_process / process、IncomingMessage / ServerResponse、`node:stream`，对应的「能力」是 文件与进程、HTTP 接口、流。
 
 **对比 Node API 与 Web 标准 API**
 
@@ -60,13 +60,13 @@ console.log('Node 专有 API（fs/net/process）在边缘运行时不可用')
 | --- | --- | --- |
 | 文件与进程 | fs / child_process / process | 不可用 |
 | HTTP 接口 | IncomingMessage / ServerResponse | Request / Response |
-| 流 | node:stream | Web Streams |
+| 流 | `node:stream` | Web Streams |
 | 包生态 | npm 全量 | 受运行时限制 |
 
 
 ### 目录即结构，定制走扩展点
 
-Egg 按目录加载 router/controller/service/config，内置对象随生命周期注入，收益是团队结构一致，代价是定制要走扩展点。边缘运行时里 node:fs、process 等专有能力不可用，Request/Response 与 Web Streams 才是标准。
+Egg 按目录加载 router/controller/service/config，内置对象随生命周期注入，收益是团队结构一致，代价是定制要走扩展点。边缘运行时里 `node:fs`、process 等专有能力不可用，Request/Response 与 Web Streams 才是标准。
 
 **约定式与插件**
 
@@ -83,26 +83,26 @@ Hono 基于 Web 标准的 Request/Response 与 fetch 事件模型，不依赖 no
 
 填空处要补的是 `Response`。边缘运行时里的标准响应对象。它与 Node 的 ServerResponse 不是同一套接口，代码不能混用。
 
-「在边缘运行时里 import node:fs」的根因：打包或运行直接失败。改用 Web API 或平台提供的 KV/存储。
+「在边缘运行时里 import `node:fs`」的根因：打包或运行直接失败。改用 Web API 或平台提供的 KV/存储。
 
 「同一份代码假设所有运行时能力一致」的根因：迁移时才暴露依赖。把运行时相关能力隔离到适配层。
 
 「把 Egg 约定当成限制随意绕过」的根因：团队结构不一致，插件生态失效。沿框架扩展点定制。
 
-能力探测要动态做：用 try { await import('node:fs') } catch {} 而不是静态 import，避免在边缘运行时打包期失败。把运行时相关能力隔离到适配层，业务代码只依赖抽象。
+能力探测要动态做：用 try { await `import('node:fs')` } catch {} 而不是静态 import，避免在边缘运行时打包期失败。把运行时相关能力隔离到适配层，业务代码只依赖抽象。
 
 **常见错因与修正**
 
 | 现象 | 真正的原因 | 怎么改 |
 | --- | --- | --- |
-| 在边缘运行时里 import node:fs | 打包或运行直接失败 | 改用 Web API 或平台提供的 KV/存储 |
+| 在边缘运行时里 import `node:fs` | 打包或运行直接失败 | 改用 Web API 或平台提供的 KV/存储 |
 | 把 Egg 约定当成限制随意绕过 | 团队结构不一致，插件生态失效 | 沿框架扩展点定制 |
 | 同一份代码假设所有运行时能力一致 | 迁移时才暴露依赖 | 把运行时相关能力隔离到适配层 |
 
 
 ## 把 Node handler 改写成 Request/Response
 
-运行时能力差异可以按三条核对：HTTP 接口（IncomingMessage/ServerResponse 对 Request/Response）、流（node:stream 对 Web Streams）、包生态（npm 全量对受限）。列清楚再迁移，比跑 benchmark 更能预测成本。
+运行时能力差异可以按三条核对：HTTP 接口（IncomingMessage/ServerResponse 对 Request/Response）、流（`node:stream` 对 Web Streams）、包生态（npm 全量对受限）。列清楚再迁移，比跑 benchmark 更能预测成本。
 
 「Hono 能跨运行时的主要原因是？」的正确答案是「基于 Web 标准 Request/Response，不依赖 node: 模块」：能力边界来自标准 API，而不是 Node 专有接口。
 
@@ -110,11 +110,11 @@ Hono 基于 Web 标准的 Request/Response 与 fetch 事件模型，不依赖 no
 
 「约定式框架的主要收益是？」的正确答案是「团队结构一致，减少重复决策」：代价是必须遵守目录与命名约定。
 
-「基础：把 Node handler 改成 Web 标准」要验证的是：把第 072 讲的一个 GET 路由改写成 (Request) =&gt; Response，列出需要替换的 API。动手时把 「req.url → Request.url」、「res.end → new Response」 作为观察点。列出替换清单，是评估迁移成本的第一步。
+「基础：把 Node handler 改成 Web 标准」要验证的是：把第 072 讲的一个 GET 路由改写成 (Request) =&gt; Response，列出需要替换的 API。动手时把 「`req.url` → `Request.url`」、「`res.end` → new Response」 作为观察点。列出替换清单，是评估迁移成本的第一步。
 
-验证能力探测：静态 import('node:fs') 在边缘运行时打包失败；改成动态 import + try/catch 后可通过。
+验证能力探测：静态 `import('node:fs')` 在边缘运行时打包失败；改成动态 import + try/catch 后可通过。
 
-「进阶：做运行时能力探测」要验证的是：写一段代码判断当前环境是否支持 node:fs、process 与 Web Streams，并输出可运行的能力矩阵。动手时把 「用动态 import + try/catch」、「不要静态 import 不可用模块」 作为观察点。能力探测比假设运行时更可靠，适合多目标构建的库。
+「进阶：做运行时能力探测」要验证的是：写一段代码判断当前环境是否支持 `node:fs`、process 与 Web Streams，并输出可运行的能力矩阵。动手时把 「用动态 import + try/catch」、「不要静态 import 不可用模块」 作为观察点。能力探测比假设运行时更可靠，适合多目标构建的库。
 
 <Exercise title='基础：把 Node handler 改成 Web 标准' task='把第 072 讲的一个 GET 路由改写成 (Request) =&gt; Response，列出需要替换的 API。' :hints='["req.url → Request.url","res.end → new Response"]' solution='const res = new Response(&#39;ok&#39;, { status: 200 })' explain='列出替换清单，是评估迁移成本的第一步。' />
 

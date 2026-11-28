@@ -107,7 +107,7 @@ V8 申请到的堆不会立刻归还操作系统；rss 包含堆、堆外 Buffer
 
 关于「大量 Buffer 分配会让 rss 超过 heap_size_limit 吗？」，先自己给出判断再往下看：heap_size_limit 只约束 V8 堆，堆外内存由系统资源与引用关系决定。
 
-getHeapSpaceStatistics 能按空间看用量，配合 process.memoryUsage() 的 rss、heapUsed、external、arrayBuffers 四个字段，可以把「内存涨了」拆成堆内、堆外、代码与线程栈四类来源，避免一上来就调 GC 参数。
+getHeapSpaceStatistics 能按空间看用量，配合 `process.memoryUsage()` 的 rss、heapUsed、external、arrayBuffers 四个字段，可以把「内存涨了」拆成堆内、堆外、代码与线程栈四类来源，避免一上来就调 GC 参数。
 
 判断泄漏看多次 GC 之后 used_heap_size 是否持续上升，而不是 rss 是否下降。--max-old-space-size 只推迟 OOM，不解决引用链问题；大量 Buffer 可能让 rss 远超堆上限。
 

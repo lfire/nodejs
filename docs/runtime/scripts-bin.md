@@ -90,9 +90,9 @@ pre&lt;name&gt; / post&lt;name&gt; 会成对自动触发；prepare 在打包与�
 
 ## bin 字段与 shebang 的分工
 
-npm scripts 的价值在于「所有工具都认识同一个入口」：编辑器、CI、钩子调用的是同一条命令。bin 则把入口从项目内提升到系统 PATH，解析靠 package.json 的 bin 字段与 npm 创建的链接，和 Node 模块解析是两套机制。
+npm scripts 的价值在于「所有工具都认识同一个入口」：编辑器、CI、钩子调用的是同一条命令。bin 则把入口从项目内提升到系统 PATH，解析靠 `package.json` 的 bin 字段与 npm 创建的链接，和 Node 模块解析是两套机制。
 
-bin 注册成命令需要三件事同时成立：package.json 的 bin 字段指向入口、入口首行 shebang、文件在 files 白名单里被发布。npm link 会在全局创建指向当前目录的链接，适合开发期验证；改代码后无需重新 link，但入口路径变了要重新声明。
+bin 注册成命令需要三件事同时成立：`package.json` 的 bin 字段指向入口、入口首行 shebang、文件在 files 白名单里被发布。npm link 会在全局创建指向当前目录的链接，适合开发期验证；改代码后无需重新 link，但入口路径变了要重新声明。
 
 「入口文件缺少 shebang 会导致？」的正确答案是「bin 命令无法被系统直接执行」：系统不知道该用哪个解释器；npm 只会创建链接，不会补解释器声明。
 
@@ -128,7 +128,7 @@ bin 注册成命令需要三件事同时成立：package.json 的 bin 字段指�
 
 ## 把脚本发布成全局命令
 
-「把脚本暴露成全局指令」不是两种可以互换的写法：package.json这一侧，安装时生成指向该文件的命令链接；入口文件这一侧，shebang 决定用哪个解释器执行，缺了就无法直接运行。
+「把脚本暴露成全局指令」不是两种可以互换的写法：`package.json这一侧`，安装时生成指向该文件的命令链接；入口文件这一侧，shebang 决定用哪个解释器执行，缺了就无法直接运行。
 
 「进阶：发布一个最小 CLI」要验证的是：写带 shebang 的入口、配置 bin 与 files，用 npm link 在全局验证命令可用。动手时把 「npm link 会创建全局链接」、「改代码后无需重新 link」 作为观察点。验证重点是 PATH 与 shebang，而不是 Node 能否解析模块。
 

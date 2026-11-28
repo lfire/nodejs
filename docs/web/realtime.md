@@ -70,7 +70,7 @@ console.log('SSE 自带 Last-Event-ID 续传，WebSocket 需要自己实现心�
 
 SSE 在 Nginx 后要关闭 proxy_buffering 并设较长 read_timeout；WebSocket 要透传 Upgrade/Connection 头。协议细节配错的表现是「连接建上了但事件迟迟不来」。
 
-关于「示例中客户端 abort 后服务端会？」，先自己给出判断再往下看：req.on('close') 是 SSE 释放资源的标准位置。
+关于「示例中客户端 abort 后服务端会？」，先自己给出判断再往下看：`req.on`('close') 是 SSE 释放资源的标准位置。
 
 动手验证时，「基础：实现 Last-Event-ID 续传」对应的是：让 SSE 在重连时从上次 id 继续推送，而不是从头开始。
 

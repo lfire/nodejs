@@ -21,7 +21,7 @@ TCP 是字节流，没有「消息」概念：一次 send 可能被拆成多次 
 
 TCP 是字节流，没有消息概念：一次 send 可能被拆成多次 data，几次 send 也可能合并成一次 data。所有基于 TCP 的协议都必须自己定义帧边界，这是协议设计的起点。
 
-客户端连发两条 JSON，服务端 on('data') 却只收到一段拼在一起的内容；或者收到半条 JSON 解析失败。这不是 Node 的 bug，而是字节流的本来面目。
+客户端连发两条 JSON，服务端 `on('data')` 却只收到一段拼在一起的内容；或者收到半条 JSON 解析失败。这不是 Node 的 bug，而是字节流的本来面目。
 
 TCP 是字节流：内核按 MSS/MTU 与发送时机决定分段，一次 send 可能被拆成多次 data，几次 send 也可能合并成一次 data。因此「消息边界」必须由应用层协议定义，常见方案有固定长度、分隔符（需要转义）、长度前缀、TLV。
 
@@ -118,7 +118,7 @@ console.log('解出的帧:', JSON.stringify(frames))
 
 ## 帧长度必须设上限
 
-长度字段必须有上限（如 1MB），否则一个恶意的 4 字节就能让服务申请巨大内存；超限直接 destroy 连接。还要处理字节序（网络惯例大端 readUInt32BE/writeUInt32BE）与累积缓冲的增长策略，避免 Buffer.concat 无限复制。
+长度字段必须有上限（如 1MB），否则一个恶意的 4 字节就能让服务申请巨大内存；超限直接 destroy 连接。还要处理字节序（网络惯例大端 readUInt32BE/writeUInt32BE）与累积缓冲的增长策略，避免 `Buffer.concat` 无限复制。
 
 「长度字段不设上限」的根因：恶意长度导致巨额内存分配。设 MAX_FRAME 并断开连接。
 
@@ -129,7 +129,7 @@ console.log('解出的帧:', JSON.stringify(frames))
 
 ## Buffer.concat 无限累积的攻击面
 
-「用 Buffer.concat 无限累积」的根因：攻击下内存持续增长。超过上限直接 destroy。
+「用 `Buffer.concat` 无限累积」的根因：攻击下内存持续增长。超过上限直接 destroy。
 
 「假设一次 data 就是一条消息」的根因：TCP 没有消息边界。必须自己成帧并缓存剩余字节。
 
@@ -141,12 +141,12 @@ console.log('解出的帧:', JSON.stringify(frames))
 | --- | --- | --- |
 | 假设一次 data 就是一条消息 | TCP 没有消息边界 | 必须自己成帧并缓存剩余字节 |
 | 长度字段不设上限 | 恶意长度导致巨额内存分配 | 设 MAX_FRAME 并断开连接 |
-| 用 Buffer.concat 无限累积 | 攻击下内存持续增长 | 超过上限直接 destroy |
+| 用 `Buffer.concat` 无限累积 | 攻击下内存持续增长 | 超过上限直接 destroy |
 
 
 ## 用 net 真实连接验证分片
 
-「进阶：用 net 跑真实连接」要验证的是：写一个 net 服务端与客户端，客户端连发 100 帧并故意拆分 write，验证服务端全部解出。动手时把 「用 net.createServer」、「人为切分 Buffer」 作为观察点。真实 socket 上的分片不可预测，协议必须不依赖它。
+「进阶：用 net 跑真实连接」要验证的是：写一个 net 服务端与客户端，客户端连发 100 帧并故意拆分 write，验证服务端全部解出。动手时把 「用 `net.createServer`」、「人为切分 Buffer」 作为观察点。真实 socket 上的分片不可预测，协议必须不依赖它。
 
 长度字段必须有上限，否则一个恶意的 4 字节就能让服务申请巨大内存；超限直接销毁连接。真实 socket 上的分片不可预测，协议绝不能假设一次 data 恰好一帧。后面 HTTP/2、RPC、WebSocket 的分帧思路都与此同源。
 

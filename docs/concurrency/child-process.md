@@ -21,7 +21,7 @@ child_process 提供四种不同的启动方式，选错会直接导致命令注
 
 child_process 提供四种启动方式，选错会直接导致命令注入、输出截断或子进程僵死。exec 的便利性来自 shell，而 shell 也正是风险来源。
 
-为什么 exec('ls ' + userInput) 是危险的？为什么输出很多时 exec 会报错而 spawn 不会？为什么 fork 能直接发消息？
+为什么 `exec('ls ' + userInput)` 是危险的？为什么输出很多时 exec 会报错而 spawn 不会？为什么 fork 能直接发消息？
 
 exec 的便利性来自 shell，但 shell 也正是注入风险的来源：分号、管道、反引号都会被解释。参数化调用（execFile/spawn + 数组参数）让每个参数保持独立，不经过字符串拼接，这是子进程安全的分界线。
 
@@ -58,7 +58,7 @@ console.log('注入风险提示：永远不要把用户输入拼进 shell 命令
 
 填空处要补的是 `spawn`。以流式 stdio 启动子进程。数组参数不会被 shell 解释，是避免命令注入的关键写法。
 
-命令注入的根因是 shell 元字符：分号、管道、反引号、$() 都会被解释。把用户输入拼进 exec 的字符串，等于把命令行的控制权交出去。execFile/spawn 加数组参数让每个参数保持独立，是唯一可靠的默认做法。
+命令注入的根因是 shell 元字符：分号、管道、反引号、`$()` 都会被解释。把用户输入拼进 exec 的字符串，等于把命令行的控制权交出去。execFile/spawn 加数组参数让每个参数保持独立，是唯一可靠的默认做法。
 
 「不消费 stdout 流」的根因：缓冲区满导致子进程阻塞。按背压读取或继承 stdio。
 
@@ -127,11 +127,11 @@ exit 与 close 不同：exit 是子进程结束，close 表示 stdio 流全部�
 
 长任务要设 timeout 与 kill 兜底，并考虑子进程自己又起了孙进程的情况（SIGTERM 后可能需要 SIGKILL）。stdio 管道必须按背压消费，不读 stdout 会让缓冲区填满并阻塞子进程。
 
-「进阶：写带超时与杀进程的封装」要验证的是：实现 run(cmd, args, { timeout })，超时后 kill 并返回明确错误，避免僵尸进程。动手时把 「用 setTimeout + ps.kill」、「区分 code 与 signal」 作为观察点。超时后还要考虑 SIGKILL 兜底与子进程的子进程。
+「进阶：写带超时与杀进程的封装」要验证的是：实现 `run(cmd, args, { timeout })`，超时后 kill 并返回明确错误，避免僵尸进程。动手时把 「用 setTimeout + `ps.kill`」、「区分 code 与 signal」 作为观察点。超时后还要考虑 SIGKILL 兜底与子进程的子进程。
 
 把超时与孙进程连起来：SIGTERM 后可能需要 SIGKILL 兜底；stdio 不消费会让缓冲区填满并阻塞子进程。
 
-动手验证时，「进阶：写带超时与杀进程的封装」对应的是：实现 run(cmd, args, { timeout })，超时后 kill 并返回明确错误，避免僵尸进程。
+动手验证时，「进阶：写带超时与杀进程的封装」对应的是：实现 `run(cmd, args, { timeout })`，超时后 kill 并返回明确错误，避免僵尸进程。
 
 **在本机复现这一讲**
 

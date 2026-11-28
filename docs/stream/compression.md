@@ -21,7 +21,7 @@ description: 能正确压缩流式数据并处理字符集与 BOM；Stream、Buf
 
 压缩能减小传输体积，也能把流式链路悄悄变成内存黑洞：一次性 gzip 整个大文件就等于取消背压。字符集问题同样隐蔽，用错编码不报错，只会静默产生错误内容。
 
-「压缩与编码要点」按「项」划分：gzip 大文件 对应 pipeline + createGzip；内容协商 对应 查 Accept-Encoding + Vary；BOM 对应 解析前剥离 EF BB BF。后面几项同样落在这套划分里：二进制持久化 对应 base64/hex 可逆编码。最后一列「常见错误」依次是 gzipSync 整体载入内存；对所有请求无差别压缩；直接 JSON.parse；用 utf8 存任意字节。
+「压缩与编码要点」按「项」划分：gzip 大文件 对应 pipeline + createGzip；内容协商 对应 查 Accept-Encoding + Vary；BOM 对应 解析前剥离 EF BB BF。后面几项同样落在这套划分里：二进制持久化 对应 base64/hex 可逆编码。最后一列「常见错误」依次是 gzipSync 整体载入内存；对所有请求无差别压缩；直接 `JSON.parse`；用 utf8 存任意字节。
 
 填空处要补的是 `createGzip`。把压缩作为流的一段串进管道。它同时保留背压与错误传播，是服务端压缩的标准写法。
 
@@ -57,7 +57,7 @@ console.log('剥离 BOM 后:', JSON.parse(clean).a)
 | --- | --- | --- |
 | gzip 大文件 | pipeline + createGzip | gzipSync 整体载入内存 |
 | 内容协商 | 查 Accept-Encoding + Vary | 对所有请求无差别压缩 |
-| BOM | 解析前剥离 EF BB BF | 直接 JSON.parse |
+| BOM | 解析前剥离 EF BB BF | 直接 `JSON.parse` |
 | 二进制持久化 | base64/hex 可逆编码 | 用 utf8 存任意字节 |
 
 
@@ -65,7 +65,7 @@ console.log('剥离 BOM 后:', JSON.parse(clean).a)
 
 **流式压缩与内容协商**
 
-zlib.createGzip 是 Transform，可直接放进 pipeline；是否压缩要依据请求头 Accept-Encoding 与资源类型（文本可压、已压缩的图片不必再压），并设置 Vary: Accept-Encoding 让缓存正确区分。
+`zlib.createGzip` 是 Transform，可直接放进 pipeline；是否压缩要依据请求头 Accept-Encoding 与资源类型（文本可压、已压缩的图片不必再压），并设置 Vary: Accept-Encoding 让缓存正确区分。
 
 内容协商要看 Accept-Encoding 与资源类型：文本可压，已经压缩的 JPEG/PNG/WebP 不必再压。设置 Vary: Accept-Encoding 是缓存正确性的前提，否则 CDN 可能把 gzip 版发给不支持解压的客户端。压缩级别与窗口大小会同时影响 CPU 与压缩率。
 
@@ -74,17 +74,17 @@ zlib.createGzip 是 Transform，可直接放进 pipeline；是否压缩要依据
 
 ## BOM 让 JSON.parse 直接失败
 
-为什么对响应做 gzip 前要先判断 Accept-Encoding？为什么同一个文件用 utf8 和 latin1 读出来长度不同？为什么 BOM 会让 JSON.parse 失败？
+为什么对响应做 gzip 前要先判断 Accept-Encoding？为什么同一个文件用 utf8 和 latin1 读出来长度不同？为什么 BOM 会让 `JSON.parse` 失败？
 
-zlib.createGzip 是 Transform，能直接放进 pipeline，输入一块输出一块，内存与水位相关；gzipSync 会把输入与输出同时放在内存并阻塞主线程。带 BOM 的 UTF-8 文件开头有 EF BB BF，直接 JSON.parse 会失败。
+`zlib.createGzip` 是 Transform，能直接放进 pipeline，输入一块输出一块，内存与水位相关；gzipSync 会把输入与输出同时放在内存并阻塞主线程。带 BOM 的 UTF-8 文件开头有 EF BB BF，直接 `JSON.parse` 会失败。
 
 **字符集与 BOM**
 
-utf8、latin1、base64 是不同的字节↔字符映射；用错编码不会报错，只会静默产生错误内容。带 BOM 的 UTF-8 文件开头有 EF BB BF，直接 JSON.parse 会失败，解析前要剥离。
+utf8、latin1、base64 是不同的字节↔字符映射；用错编码不会报错，只会静默产生错误内容。带 BOM 的 UTF-8 文件开头有 EF BB BF，直接 `JSON.parse` 会失败，解析前要剥离。
 
-BOM 是 UTF-8 文件开头的 EF BB BF，直接 JSON.parse 会失败；解析前要剥离。用 TextDecoder('utf-8', { fatal: true }) 能把非法字节变成可定位的失败，而不是静默替换成 U+FFFD——把静默数据损坏改成显式错误，是编码处理的关键原则。
+BOM 是 UTF-8 文件开头的 EF BB BF，直接 `JSON.parse` 会失败；解析前要剥离。用 `TextDecoder('utf-8', { fatal: true })` 能把非法字节变成可定位的失败，而不是静默替换成 U+FFFD——把静默数据损坏改成显式错误，是编码处理的关键原则。
 
-关于「带 BOM 的 UTF-8 JSON 直接 JSON.parse 会？」，先自己给出判断再往下看：BOM 的 U+FEFF 出现在 JSON 文本开头，不是合法 JSON 空白。
+关于「带 BOM 的 UTF-8 JSON 直接 `JSON.parse` 会？」，先自己给出判断再往下看：BOM 的 U+FEFF 出现在 JSON 文本开头，不是合法 JSON 空白。
 
 「忘记 Vary: Accept-Encoding」的根因：缓存把压缩版发给不支持的客户端。响应头显式声明 Vary。
 

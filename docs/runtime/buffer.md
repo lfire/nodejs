@@ -20,7 +20,7 @@ description: 能在二进制与文本之间正确转换且不乱码；运行时�
 
 ## 服务端处理的是字节，不只是字符串
 
-为什么 buf.toString('utf8') 可能解出替换字符？为什么 slice 出来的 Buffer 改了会影响原对象？为什么把大文件全读进 Buffer 会明显抬高内存？
+为什么 `buf.toString`('utf8') 可能解出替换字符？为什么 slice 出来的 Buffer 改了会影响原对象？为什么把大文件全读进 Buffer 会明显抬高内存？
 
 「两种切片语义」不是两种可以互换的写法：共享视图这一侧，零拷贝，但修改会互相影响；独立副本这一侧，多一次分配，适合要长期持有的片段。
 
@@ -55,7 +55,7 @@ console.log('from 是副本，原 Buffer 不变:', src[0] !== 0)
 
 **Buffer 与 TypedArray**
 
-Buffer 是 Uint8Array 的子类，但内存由 Node 在堆外分配并池化，小 Buffer 从预分配池里切分。buf.slice / subarray 返回的是共享同一段内存的视图，不是拷贝；需要独立副本要用 Buffer.from(buf)。
+Buffer 是 Uint8Array 的子类，但内存由 Node 在堆外分配并池化，小 Buffer 从预分配池里切分。`buf.slice` / subarray 返回的是共享同一段内存的视图，不是拷贝；需要独立副本要用 `Buffer.from`(buf)。
 
 **常见编码**
 
@@ -77,21 +77,21 @@ utf8 是变长编码，按字节截断会把一个多字节字符切坏，解出
 
 ## utf8 变长编码被按字节截断
 
-Buffer 是 Uint8Array 子类，小对象从预分配池里切分；subarray 返回共享内存的视图，Buffer.from 才产生副本。utf8 是变长编码，按字节截断会把多字节字符切坏，解出替换字符；StringDecoder 会暂存未完成的字节序列等下一块补齐。
+Buffer 是 Uint8Array 子类，小对象从预分配池里切分；subarray 返回共享内存的视图，`Buffer.from` 才产生副本。utf8 是变长编码，按字节截断会把多字节字符切坏，解出替换字符；StringDecoder 会暂存未完成的字节序列等下一块补齐。
 
-utf8 一个汉字通常 3 字节，按字节截断到一半就解出替换字符。StringDecoder 的做法是把末尾不完整的多字节序列暂存，等下一块到来再拼；流式解码必须用它，而不是对每块直接 toString('utf8')。readline 的 crlfDelay 处理的是另一类跨 chunk 边界（CRLF）。
+utf8 一个汉字通常 3 字节，按字节截断到一半就解出替换字符。StringDecoder 的做法是把末尾不完整的多字节序列暂存，等下一块到来再拼；流式解码必须用它，而不是对每块直接 `toString('utf8')`。readline 的 crlfDelay 处理的是另一类跨 chunk 边界（CRLF）。
 
-Buffer 是 Uint8Array 的子类，但内存由 Node 在 V8 堆外分配并池化：小于约 8KB 的 Buffer 从预分配的 Slab 里切分，大块直接向系统申请。因此 Buffer.alloc 与 Buffer.from 的成本不同，且 subarray 视图会让整块 Slab 保持可达——这既是性能设计，也是内存隐患。
+Buffer 是 Uint8Array 的子类，但内存由 Node 在 V8 堆外分配并池化：小于约 8KB 的 Buffer 从预分配的 Slab 里切分，大块直接向系统申请。因此 `Buffer.alloc` 与 `Buffer.from` 的成本不同，且 subarray 视图会让整块 Slab 保持可达——这既是性能设计，也是内存隐患。
 
 「按字节切分后中文变乱码」的根因：utf8 字符被截断。用 StringDecoder 或按字符边界处理。
 
-「改了 slice 结果污染原数据」的根因：subarray 共享底层内存。需要独立副本就 Buffer.from。
+「改了 slice 结果污染原数据」的根因：subarray 共享底层内存。需要独立副本就 `Buffer.from`。
 
-「把整个上传文件 Buffer.alloc」的根因：堆外内存随文件大小线性增长。改用流 + 背压。
+「把整个上传文件 `Buffer.alloc`」的根因：堆外内存随文件大小线性增长。改用流 + 背压。
 
-关于「Buffer.from('你').length 是？」，先自己给出判断再往下看：「你」在 utf8 里占 3 个字节；字符数与字节数不是同一个概念。
+关于「`Buffer.from`('你').length 是？」，先自己给出判断再往下看：「你」在 utf8 里占 3 个字节；字符数与字节数不是同一个概念。
 
-工程上还有两点：Buffer.concat 会把所有片段复制进新缓冲，大文件场景应改流式；TypedArray 的字节序（DataView 的 getUint32BE 等）在网络协议里必须显式指定，不能依赖平台默认。字符集与字节序问题都不会报错，只会静默给出错误数据。
+工程上还有两点：`Buffer.concat` 会把所有片段复制进新缓冲，大文件场景应改流式；TypedArray 的字节序（DataView 的 getUint32BE 等）在网络协议里必须显式指定，不能依赖平台默认。字符集与字节序问题都不会报错，只会静默给出错误数据。
 
 <Callout type='warn' title='当心：按字节切分后中文变乱码' text='utf8 字符被截断。修正：用 StringDecoder 或按字符边界处理。' />
 
@@ -100,8 +100,8 @@ Buffer 是 Uint8Array 的子类，但内存由 Node 在 V8 堆外分配并池化
 | 现象 | 真正的原因 | 怎么改 |
 | --- | --- | --- |
 | 按字节切分后中文变乱码 | utf8 字符被截断 | 用 StringDecoder 或按字符边界处理 |
-| 改了 slice 结果污染原数据 | subarray 共享底层内存 | 需要独立副本就 Buffer.from |
-| 把整个上传文件 Buffer.alloc | 堆外内存随文件大小线性增长 | 改用流 + 背压 |
+| 改了 slice 结果污染原数据 | subarray 共享底层内存 | 需要独立副本就 `Buffer.from` |
+| 把整个上传文件 `Buffer.alloc` | 堆外内存随文件大小线性增长 | 改用流 + 背压 |
 
 
 ## 无损保存一段任意二进制
@@ -112,15 +112,15 @@ Node 内建编码的语义要分清：utf8 变长、latin1（binary）每字节�
 
 「处理分块 utf8 数据时应使用？」的正确答案是「StringDecoder」：StringDecoder 会暂存不完整的多字节序列，等下一块补齐再输出字符。
 
-「Buffer.from(buf.subarray(...)) 与 buf.subarray(...) 的区别是？」的正确答案是「前者复制内存，后者共享内存」：共享视图省一次拷贝，但生命周期与写入会互相牵连。
+「`Buffer.from`(buf.subarray(...)) 与 `buf.subarray`(...) 的区别是？」的正确答案是「前者复制内存，后者共享内存」：共享视图省一次拷贝，但生命周期与写入会互相牵连。
 
-subarray/slice 返回共享底层内存的视图，修改会互相影响；Buffer.from(buf) 才产生独立副本。判断是否需要副本看生命周期：要长期持有一小段、或要把数据交给异步任务，就显式复制；只在本轮解析中临时读，用视图更省一次分配。
+subarray/slice 返回共享底层内存的视图，修改会互相影响；`Buffer.from`(buf) 才产生独立副本。判断是否需要副本看生命周期：要长期持有一小段、或要把数据交给异步任务，就显式复制；只在本轮解析中临时读，用视图更省一次分配。
 
 「基础：无损保存任意字节」要验证的是：把一段含 0xff 的二进制数据转成可打印字符串再还原，比较 base64 与 utf8 的结果。动手时把 「utf8 会引入替换字符」、「base64 可逆」 作为观察点。文本协议里承载二进制必须用可逆编码。
 
-流式分块解码一律用 StringDecoder，不要对每块直接 toString('utf8')。长期持有 subarray 会让整块池内存保持可达，需要独立副本就显式复制。文本协议里承载二进制用 base64 或 hex，utf8 存任意字节会静默损坏数据。
+流式分块解码一律用 StringDecoder，不要对每块直接 `toString('utf8')`。长期持有 subarray 会让整块池内存保持可达，需要独立副本就显式复制。文本协议里承载二进制用 base64 或 hex，utf8 存任意字节会静默损坏数据。
 
-验证池化：创建两个小 Buffer，打印它们的 buffer.byteLength 与 byteOffset，观察是否共享同一块 Slab；再对其中一个做 Buffer.from 副本，确认改动不再互相影响。
+验证池化：创建两个小 Buffer，打印它们的 `buffer.byteLength` 与 byteOffset，观察是否共享同一块 Slab；再对其中一个做 `Buffer.from` 副本，确认改动不再互相影响。
 
 动手验证时，「基础：无损保存任意字节」对应的是：把一段含 0xff 的二进制数据转成可打印字符串再还原，比较 base64 与 utf8 的结果。
 
@@ -141,11 +141,11 @@ subarray/slice 返回共享底层内存的视图，修改会互相影响；Buffe
 
 Buffer 的池化分配让大量小对象不必频繁向系统申请内存，但也意味着 subarray 出来的视图会让整块池内存保持可达——这和闭包捕获大对象是同一类问题。处理大文件时应该流式分块，而不是把它变成一个巨大的 Buffer。
 
-「进阶：验证池化与共享」要验证的是：创建两个小 Buffer，观察它们的 buffer/byteOffset，并说明为什么长期持有 subarray 有内存风险。动手时把 「打印 buf.buffer.byteLength」、「对比 Buffer.from 副本」 作为观察点。视图让整块底层 ArrayBuffer 保持可达，大池 + 小视图会放大驻留内存。
+「进阶：验证池化与共享」要验证的是：创建两个小 Buffer，观察它们的 buffer/byteOffset，并说明为什么长期持有 subarray 有内存风险。动手时把 「打印 `buf.buffer.byteLength`」、「对比 `Buffer.from` 副本」 作为观察点。视图让整块底层 ArrayBuffer 保持可达，大池 + 小视图会放大驻留内存。
 
 字节层清楚了，下一讲把它们落到文件系统：句柄、原子写与监听。
 
-本讲的核心结论：Buffer 是 Uint8Array 子类，内存在 V8 堆外并池化；subarray 是共享视图，Buffer.from 才是副本；utf8 变长，分块解码要用 StringDecoder；大文件不要整体 Buffer 化，交给流与背压。
+本讲的核心结论：Buffer 是 Uint8Array 子类，内存在 V8 堆外并池化；subarray 是共享视图，`Buffer.from` 才是副本；utf8 变长，分块解码要用 StringDecoder；大文件不要整体 Buffer 化，交给流与背压。
 
 收束时把字节层和第 40 讲的 TCP 帧、第 43 讲的压缩、第 109 讲的堆外内存串起来：它们都在处理同一件事——字节如何在不进入 JS 堆的情况下被可靠搬运。
 

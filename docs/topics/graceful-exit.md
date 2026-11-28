@@ -93,8 +93,8 @@ running = false
 | --- | --- | --- |
 | 无限重启不设限 | 崩溃循环打满 CPU 与磁盘日志 | 加时间窗口与次数上限 |
 | 用进程存在判断可用 | 无法反映下游与连接池状态 | 加业务级就绪探针 |
-| SIGTERM 里直接 process.exit() | 在途请求、日志与连接全部被截断 | 走排空流程，最后才退出 |
-| 以为 server.close() 会断开 keep-alive | 空闲连接可能让 close 回调迟迟不来 | 用 closeIdleConnections 或限时兜底 |
+| SIGTERM 里直接 `process.exit()` | 在途请求、日志与连接全部被截断 | 走排空流程，最后才退出 |
+| 以为 `server.close()` 会断开 keep-alive | 空闲连接可能让 close 回调迟迟不来 | 用 closeIdleConnections 或限时兜底 |
 | liveness 里查数据库 | 下游抖动触发全量重启 | liveness 只看进程，依赖检查放 readiness |
 | readiness 每次同步打多个依赖 | 探针本身成为负载 | 加短 TTL 缓存与超时 |
 | 回滚条件临时讨论 | 犹豫期间影响面持续扩大 | 发布前量化阈值并自动触发 |

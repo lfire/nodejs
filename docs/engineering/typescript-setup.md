@@ -24,7 +24,7 @@ TypeScript 接入 Node 的难点不是语法，而是配置矩阵：模块系统
 
 为什么 tsconfig 里 module 写 ESNext 但运行时报 require 未定义？为什么 node: 前缀的类型提示找不到？为什么改了 .ts 但运行还是旧代码？
 
-TypeScript 只做静态检查与转译，不改变 Node 的模块解析规则。module: NodeNext 的意义正是让编译器的解析行为与 Node 运行时保持一致：它读取最近的 package.json 的 type 字段来决定输出 ESM 还是 CJS，并对 import 路径的扩展名提出要求。
+TypeScript 只做静态检查与转译，不改变 Node 的模块解析规则。module: NodeNext 的意义正是让编译器的解析行为与 Node 运行时保持一致：它读取最近的 `package.json` 的 type 字段来决定输出 ESM 还是 CJS，并对 import 路径的扩展名提出要求。
 
 **读取并核对一份 tsconfig**
 
@@ -63,7 +63,7 @@ console.log('运行方式：tsc && node dist/index.js，或 tsx / node --experim
 
 填空处要补的是 `moduleResolution`。与 module 成对出现的解析策略。两者不一致是「类型检查过了但运行时找不到模块」的常见根因。
 
-「ESM 项目里 module/moduleResolution 推荐？」的正确答案是「NodeNext / NodeNext」：NodeNext 让编译器遵循 Node 自己的解析规则与 package.json type。
+「ESM 项目里 module/moduleResolution 推荐？」的正确答案是「NodeNext / NodeNext」：NodeNext 让编译器遵循 Node 自己的解析规则与 `package.json` type。
 
 动手验证时，「基础：跑通三步」对应的是：建一个最小 TS 项目，分别执行 tsc --noEmit、tsc、node dist/index.js 并说明各步作用。
 
@@ -90,7 +90,7 @@ console.log('运行方式：tsc && node dist/index.js，或 tsx / node --experim
 
 ## target、lib、types 各管一段
 
-target 决定生成的 JS 级别，module/moduleResolution 决定模块制式与解析算法，NodeNext 会跟随 package.json 的 type 决定输出 ESM 还是 CJS。@types/node 提供内置 API 声明，lib 决定可用标准库。
+target 决定生成的 JS 级别，module/moduleResolution 决定模块制式与解析算法，NodeNext 会跟随 `package.json` 的 type 决定输出 ESM 还是 CJS。@types/node 提供内置 API 声明，lib 决定可用标准库。
 
 「服务端项目里引入 DOM lib」的根因：全局类型误导，误用浏览器 API。lib 只声明 ES 标准库，types 限定 node。
 
@@ -98,7 +98,7 @@ target 决定生成的 JS 级别，module/moduleResolution 决定模块制式与
 
 把 types 与 lib 连起来：纯服务端项目不该引入 DOM，types 限定全局声明避免第三方污染。
 
-关于「四组关键配置」：target 决定生成的 JS 语法级别；module/moduleResolution 决定模块制式与解析算法（NodeNext 会跟随 package.json 的 type）；outDir/rootDir 管产物结构；strict 与 noEmit 决定检查强度与是否产出文件。
+关于「四组关键配置」：target 决定生成的 JS 语法级别；module/moduleResolution 决定模块制式与解析算法（NodeNext 会跟随 `package.json` 的 type）；outDir/rootDir 管产物结构；strict 与 noEmit 决定检查强度与是否产出文件。
 
 检查、编译、运行是三条独立命令，都要进 CI。ESM 项目里 module 与 moduleResolution 成对用 NodeNext；双包发布时类型声明也要按条件导出对齐。
 
@@ -174,9 +174,9 @@ node examples/lessons/063-typescript-setup.mjs
 
 ## NodeNext 让编译器跟随运行时的解析行为
 
-NodeNext 会读取最近的 package.json 的 type 来决定 .ts 输出 ESM 还是 CJS，并对相对 import 的扩展名提出要求。混用 ESM/CJS 时，编译器解析行为与 Node 运行时一致才不会「类型检查过了但运行找不到模块」。
+NodeNext 会读取最近的 `package.json` 的 type 来决定 .ts 输出 ESM 还是 CJS，并对相对 import 的扩展名提出要求。混用 ESM/CJS 时，编译器解析行为与 Node 运行时一致才不会「类型检查过了但运行找不到模块」。
 
-把 moduleResolution 与运行时连起来：NodeNext 读取 package.json 的 type，编译器解析与 Node 一致才不会「类型过了运行找不到」。
+把 moduleResolution 与运行时连起来：NodeNext 读取 `package.json` 的 type，编译器解析与 Node 一致才不会「类型过了运行找不到」。
 
 <KnowledgeCard title='第 063 讲 · 一页纸速记' :points='["TypeScript 配置要与 Node 的模块规则对齐，ESM 用 NodeNext 成对设置","target 按 LTS 选，types 显式限定 node，别引入 DOM","检查、编译、运行是三条独立命令，都要进 CI","双包发布时类型声明也要按条件导出"]' :pitfalls='["module 与 moduleResolution 不成对","服务端项目里引入 DOM lib","只靠 tsc --noEmit 不产出 dist"]' summary='配置对了，下一讲把类型本身设计好：泛型、收窄与声明文件。' />
 

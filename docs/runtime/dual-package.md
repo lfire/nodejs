@@ -85,7 +85,7 @@ console.log('require 在 ESM 里的桥:', typeof require('node:path').join)
 
 **exports 是公开的边界**
 
-package.json 的 exports 一旦声明，就取代 main 成为唯一入口映射，未列出的子路径对外不可见。用 "."、"./feature" 等键显式导出，既能防止内部文件被误用，也能为不同条件提供不同实现。
+`package.json` 的 exports 一旦声明，就取代 main 成为唯一入口映射，未列出的子路径对外不可见。用 "."、"./feature" 等键显式导出，既能防止内部文件被误用，也能为不同条件提供不同实现。
 
 
 ### 条件按书写顺序匹配
@@ -101,7 +101,7 @@ import / require / node / browser / default 按书写顺序匹配，最具体的
 
 ## 双包为什么会产生两份状态
 
-为什么加了 exports 之后 require('pkg/internal/file') 突然报 ERR_PACKAGE_PATH_NOT_EXPORTED？为什么浏览器和 Node 需要不同的实现文件？为什么双包会产生「两份状态」？
+为什么加了 exports 之后 `require('pkg/internal/file')` 突然报 ERR_PACKAGE_PATH_NOT_EXPORTED？为什么浏览器和 Node 需要不同的实现文件？为什么双包会产生「两份状态」？
 
 「双包发布里「两份状态」的根因是？」的正确答案是「CJS 与 ESM 入口各自执行了一遍初始化」：两个入口文件是两份模块记录，各自的顶层状态互不相通。
 
@@ -137,9 +137,9 @@ import、require、node、browser、default 按对象键的书写顺序匹配，
 
 「加 exports 后子路径报错」的根因：未列出的路径被封死。显式导出允许的子路径，或调整内部引用。
 
-「基础：给包写 exports」要验证的是：为一个有主入口与 util 子路径的包写 exports，同时允许读取自身 package.json。动手时把 「显式列出 ./util」、「加 ./package.json」 作为观察点。显式白名单让内部重构不破坏外部消费者。
+「基础：给包写 exports」要验证的是：为一个有主入口与 util 子路径的包写 exports，同时允许读取自身 `package.json`。动手时把 「显式列出 ./util」、「加 ./package.json」 作为观察点。显式白名单让内部重构不破坏外部消费者。
 
-动手验证时，「基础：给包写 exports」对应的是：为一个有主入口与 util 子路径的包写 exports，同时允许读取自身 package.json。
+动手验证时，「基础：给包写 exports」对应的是：为一个有主入口与 util 子路径的包写 exports，同时允许读取自身 `package.json`。
 
 **在本机复现这一讲**
 
@@ -176,7 +176,7 @@ node examples/lessons/019-dual-package.mjs
 
 把双包状态分裂和缓存连起来：共享实现只有一份，两个入口都 re-export 它；若各自初始化一次，进程里会出现两个计数器。这类问题在单测里看不出来，要在同一进程里交替调用两种入口才能复现。
 
-入口契约定了，下一讲把 package.json 里其它影响解析与发布的字段一次补齐。
+入口契约定了，下一讲把 `package.json` 里其它影响解析与发布的字段一次补齐。
 
 <KnowledgeCard title='第 019 讲 · 一页纸速记' :points='["exports 是包的公开边界，存在时未列出子路径不可访问","条件按书写顺序匹配，最具体在前、default 最后","双包状态分裂来自两份入口各自初始化","共享状态收敛到唯一核心实现，入口只做薄包装"]' :pitfalls='["加 exports 后子路径报错","双包出现两份单例状态","条件顺序写反"]' summary='入口契约定了，下一讲把 package.json 里其它影响解析与发布的字段一次补齐。' />
 

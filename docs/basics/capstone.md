@@ -24,7 +24,7 @@ description: 能实现并通过一组 Promise 语义自检用例；JavaScript �
 
 这一讲不引入新知识，而是把语言地基压进一个可验证的交付物：手写符合 Promise A+ 核心语义的 MyPromise。评判标准不是「resolve 能跑通」，而是一组边界——多次 resolve 是否只生效一次、resolve 另一个 Promise 会不会跟随、then 回调抛错会不会传给下一环、回调是否异步。
 
-「自检用例」按「用例」划分：多次 resolve 对应 只第一次生效；resolve(MyPromise) 对应 跟随内层状态与值；then 回调抛错 对应 下一环 rejected。后面几项同样落在这套划分里：同步 resolve 后 then 对应 回调仍异步；all 空数组 对应 立即 fulfilled []。最后一列「考的是什么」依次是 状态锁定；thenable 展开；错误传播；微任务调度。
+「自检用例」按「用例」划分：多次 resolve 对应 只第一次生效；`resolve(MyPromise)` 对应 跟随内层状态与值；then 回调抛错 对应 下一环 rejected。后面几项同样落在这套划分里：同步 resolve 后 then 对应 回调仍异步；all 空数组 对应 立即 fulfilled []。最后一列「考的是什么」依次是 状态锁定；thenable 展开；错误传播；微任务调度。
 
 then 必须返回新 Promise，并用 resolvePromise 处理回调返回值：普通值直接 resolve，thenable 递归展开，自引用要抛 TypeError。忘记 return 内层 Promise 是链断裂的根因，也是「catch 接不住错误」的常见来源。
 
@@ -33,7 +33,7 @@ then 必须返回新 Promise，并用 resolvePromise 处理回调返回值：普
 | 用例 | 期望 | 考的是什么 |
 | --- | --- | --- |
 | 多次 resolve | 只第一次生效 | 状态锁定 |
-| resolve(MyPromise) | 跟随内层状态与值 | thenable 展开 |
+| `resolve(MyPromise)` | 跟随内层状态与值 | thenable 展开 |
 | then 回调抛错 | 下一环 rejected | 错误传播 |
 | 同步 resolve 后 then | 回调仍异步 | 微任务调度 |
 | all 空数组 | 立即 fulfilled [] | 边界条件 |

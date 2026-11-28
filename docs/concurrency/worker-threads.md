@@ -59,7 +59,7 @@ if (isMainThread) {
 
 「用 postMessage 传大 Buffer 不 transfer」的根因：结构化克隆产生大拷贝。用 transferList 或 SharedArrayBuffer。
 
-「进阶：对比 transfer 与克隆」要验证的是：传 50MB Buffer，分别用 postMessage 与 transferList，测耗时与原线程是否还能读取。动手时把 「用 performance.now()」、「注意转移后原 buffer.byteLength 为 0」 作为观察点。转移是所有权移动，不是复制；这一点决定后续能否继续使用。
+「进阶：对比 transfer 与克隆」要验证的是：传 50MB Buffer，分别用 postMessage 与 transferList，测耗时与原线程是否还能读取。动手时把 「用 `performance.now()`」、「注意转移后原 `buffer.byteLength` 为 0」 作为观察点。转移是所有权移动，不是复制；这一点决定后续能否继续使用。
 
 **通信方式**
 
@@ -165,7 +165,7 @@ node examples/lessons/056-worker-threads.mjs
 
 ## 计算耗时必须远大于通信成本
 
-通信成本容易被低估：把 50MB Buffer 结构化克隆一次可能比计算本身还贵。用 transferList 转移后原线程的 buffer.byteLength 变为 0，这一点决定后续能否继续使用；共享内存则要用 Atomics 同步。
+通信成本容易被低估：把 50MB Buffer 结构化克隆一次可能比计算本身还贵。用 transferList 转移后原线程的 `buffer.byteLength` 变为 0，这一点决定后续能否继续使用；共享内存则要用 Atomics 同步。
 
 线程能用之后，下一讲处理共享内存带来的新难题：数据竞争与 Atomics。
 

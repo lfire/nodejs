@@ -20,7 +20,7 @@ Nest 把模块化、依赖注入与装饰器带进 Node 服务端：控制器只
 
 ## Nest 里很少看到 new Service()
 
-为什么 Nest 里很少看到 new Service()？为什么一个模块要显式 imports/exports？为什么装饰器能在运行时决定路由元数据？
+为什么 Nest 里很少看到 new `Service()`？为什么一个模块要显式 imports/exports？为什么装饰器能在运行时决定路由元数据？
 
 填空处要补的是 `service`。声明该类需要的依赖。容器读到构造参数类型后，会解析对应 Provider 并注入实例。
 

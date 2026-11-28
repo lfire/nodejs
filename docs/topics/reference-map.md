@@ -35,7 +35,7 @@ node 启动时先创建 V8 Isolate 与 Context，再把 process、Buffer、定�
 
 ### 3. 一次 node 命令的完整链路
 
-进程退出不是「代码写完就结束」，而是 libuv 循环发现没有引用中的句柄与请求。监听套接字、未清理的定时器、未关闭的文件句柄都会让它继续活着；unref() 则显式告诉循环「别因为我而不退出」。这也是优雅退出要逐一 close 连接、清定时器的原因。
+进程退出不是「代码写完就结束」，而是 libuv 循环发现没有引用中的句柄与请求。监听套接字、未清理的定时器、未关闭的文件句柄都会让它继续活着；`unref()` 则显式告诉循环「别因为我而不退出」。这也是优雅退出要逐一 close 连接、清定时器的原因。
 
 这一点的完整推导、可运行示例与边界条件见[第 003 讲](/guide/execution-model)。
 
@@ -83,10 +83,10 @@ server.listen(0, '127.0.0.1', async () => {
 | 现象 | 原因 | 修正 |
 | --- | --- | --- |
 | 以为 Node 是多线程处理每个请求 | 把内核的 IO 并行误当成 JS 并行 | 记住 JS 回调串行进入主线程，只有 IO 等待被外包 |
-| 在浏览器里 require('node:fs') 报错 | 把宿主 API 当成语言内置 | 区分 ECMAScript 内置对象与 Node 模块 |
+| 在浏览器里 `require('node:fs')` 报错 | 把宿主 API 当成语言内置 | 区分 ECMAScript 内置对象与 Node 模块 |
 | npm install 全局包装完，项目仍报找不到模块 | 全局包不在项目解析路径里 | 用本地 devDependencies 与 npx，不要依赖全局安装 |
 | 本地能跑、CI 报错 | Node 版本或锁文件不一致 | 固定 .nvmrc / engines，CI 用 npm ci 而不是 npm install |
-| 顶层 await 报语法错误 | 文件被当成 CommonJS（无 type: module 且扩展名是 .js） | 用 .mjs 或 package.json 里 type: module |
+| 顶层 await 报语法错误 | 文件被当成 CommonJS（无 type: module 且扩展名是 .js） | 用 .mjs 或 `package.json` 里 type: module |
 | 循环引用时拿到 undefined | ESM 绑定尚未求值完成 | 把共享状态抽到第三个模块，或改成函数内延迟读取 |
 | 本地通过、CI 失败 | 两边命令或 Node 版本不同 | 统一 npm ci + 同一个 npm run check，固定 engines |
 | 格式化与 lint 互相打架 | 两套规则都管同一处排版 | 让 linter 关闭格式类规则，格式化只由 Prettier 负责 |

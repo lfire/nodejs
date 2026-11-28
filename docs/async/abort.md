@@ -23,7 +23,7 @@ description: 能让 fetch、定时器与自定义任务响应取消信号；事�
 
 客户端断开后，你的聚合查询还在跑吗？SIGTERM 到了，队列里的任务会怎样？「取消」不是让它不可见，而是让资源真的被释放。
 
-AbortSignal.timeout(ms) 生成到时自动 abort 的信号；AbortSignal.any([...]) 把「用户取消」「服务关闭」「单次超时」合并成一个，reason 还能区分取消来源，便于日志分类。fetch、timers/promises、部分流与数据库驱动都接受 signal。
+`AbortSignal.timeout`(ms) 生成到时自动 abort 的信号；`AbortSignal.any`([...]) 把「用户取消」「服务关闭」「单次超时」合并成一个，reason 还能区分取消来源，便于日志分类。fetch、timers/promises、部分流与数据库驱动都接受 signal。
 
 **把取消贯穿到多个 API**
 
@@ -62,13 +62,13 @@ catch (e) { console.log('超时信号:', e.name) }
 
 **信号如何传播**
 
-controller.abort() 把 signal.aborted 置真并派发 abort 事件；消费方监听事件或检查 aborted，主动停止工作、关闭句柄、抛出 AbortError。AbortSignal.any() 可把多个信号合并，timeout() 生成定时信号。
+`controller.abort()` 把 `signal.aborted` 置真并派发 abort 事件；消费方监听事件或检查 aborted，主动停止工作、关闭句柄、抛出 AbortError。`AbortSignal.any()` 可把多个信号合并，`timeout()` 生成定时信号。
 
-「取消相关 API」按「API」划分：AbortController 对应 创建可取消的信号源；AbortSignal.timeout 对应 定时自动 abort；AbortSignal.any 对应 合并多个信号。后面几项同样落在这套划分里：signal.throwIfAborted 对应 同步检查并抛错。最后一列「备注」依次是 abort(reason) 可带原因；适合超时兜底；任一触发即取消；适合循环体里检查。
+「取消相关 API」按「API」划分：AbortController 对应 创建可取消的信号源；`AbortSignal.timeout` 对应 定时自动 abort；`AbortSignal.any` 对应 合并多个信号。后面几项同样落在这套划分里：`signal.throwIfAborted` 对应 同步检查并抛错。最后一列「备注」依次是 `abort(reason)` 可带原因；适合超时兜底；任一触发即取消；适合循环体里检查。
 
-关于「示例中 job('A') 会正常完成吗？」，先自己给出判断再往下看：timers/promises 监听 signal，abort 时以 AbortError 拒绝该次等待。
+关于「示例中 `job('A')` 会正常完成吗？」，先自己给出判断再往下看：timers/promises 监听 signal，abort 时以 AbortError 拒绝该次等待。
 
-「AbortSignal.any([a, b]) 表示？」的正确答案是「任一触发即取消」：常用于把「用户取消」与「服务关闭」两个来源合并。
+「`AbortSignal.any`([a, b]) 表示？」的正确答案是「任一触发即取消」：常用于把「用户取消」与「服务关闭」两个来源合并。
 
 动手验证时，「基础：给长循环加检查点」对应的是：写一个处理十万条数据的循环，让它在 abort 后尽快停下并打印已处理数量。
 
@@ -76,10 +76,10 @@ controller.abort() 把 signal.aborted 置真并派发 abort 事件；消费方�
 
 | API | 作用 | 备注 |
 | --- | --- | --- |
-| AbortController | 创建可取消的信号源 | abort(reason) 可带原因 |
-| AbortSignal.timeout | 定时自动 abort | 适合超时兜底 |
-| AbortSignal.any | 合并多个信号 | 任一触发即取消 |
-| signal.throwIfAborted | 同步检查并抛错 | 适合循环体里检查 |
+| AbortController | 创建可取消的信号源 | `abort(reason)` 可带原因 |
+| `AbortSignal.timeout` | 定时自动 abort | 适合超时兜底 |
+| `AbortSignal.any` | 合并多个信号 | 任一触发即取消 |
+| `signal.throwIfAborted` | 同步检查并抛错 | 适合循环体里检查 |
 
 
 ### 协作式而非强制式
@@ -96,18 +96,18 @@ JS 无法从外部强行终止一段同步 CPU 循环，取消只能由任务自
 
 填空处要补的是 `throwIfAborted`。在同步循环里设置取消检查点。没有检查点的 CPU 循环无法响应 abort，这是协作式取消的固有约束。
 
-AbortController/AbortSignal 提供的是协作式取消：abort() 只把 signal.aborted 置真并派发 abort 事件，任务必须自己检查并停止。JS 没有从外部强制终止一段同步 CPU 循环的机制，所以长循环要周期性调用 throwIfAborted() 设置检查点。
+AbortController/AbortSignal 提供的是协作式取消：`abort()` 只把 `signal.aborted` 置真并派发 abort 事件，任务必须自己检查并停止。JS 没有从外部强制终止一段同步 CPU 循环的机制，所以长循环要周期性调用 `throwIfAborted()` 设置检查点。
 
 「AbortController 的取消属于？」的正确答案是「协作式：任务自己检查信号并停止」：JS 没有从外部终止同步代码的机制，任务必须配合。
 
 「abort 后没清理句柄」的根因：临时文件、流、连接残留。finally 里统一释放。
 
-动手验证时，「进阶：把关闭信号与请求信号合并」对应的是：用 AbortSignal.any 组合 SIGTERM 关闭信号与单次请求超时，验证任一方触发都能取消任务。
+动手验证时，「进阶：把关闭信号与请求信号合并」对应的是：用 `AbortSignal.any` 组合 SIGTERM 关闭信号与单次请求超时，验证任一方触发都能取消任务。
 
 
 ## 同步长循环没有检查点就停不下来
 
-「同步长循环无法响应取消」的根因：没有检查点。循环里周期性 signal.throwIfAborted()。
+「同步长循环无法响应取消」的根因：没有检查点。循环里周期性 `signal.throwIfAborted()`。
 
 验证取消是否落地，可以在超时后观察原任务的副作用计数是否还增长；再给一个同步长循环加/不加 throwIfAborted 对比响应时间。前者验证「停止」，后者验证「检查点密度决定取消延迟」。
 
@@ -122,23 +122,23 @@ AbortController/AbortSignal 提供的是协作式取消：abort() 只把 signal.
 | 现象 | 真正的原因 | 怎么改 |
 | --- | --- | --- |
 | 用 race 实现超时就以为取消了 | 被放弃的任务仍在跑 | 把 signal 透传到下游 |
-| 同步长循环无法响应取消 | 没有检查点 | 循环里周期性 signal.throwIfAborted() |
+| 同步长循环无法响应取消 | 没有检查点 | 循环里周期性 `signal.throwIfAborted()` |
 | abort 后没清理句柄 | 临时文件、流、连接残留 | finally 里统一释放 |
 
 
 ## 把信号透传到 fetch 与定时器
 
-abort() 把 signal.aborted 置真并派发事件；消费方监听事件或周期性调用 throwIfAborted 主动停止。AbortSignal.any 合并多个信号，timeout 生成定时信号。fetch、timers/promises 和流式读取都接受 signal。
+`abort()` 把 `signal.aborted` 置真并派发事件；消费方监听事件或周期性调用 throwIfAborted 主动停止。`AbortSignal.any` 合并多个信号，timeout 生成定时信号。fetch、timers/promises 和流式读取都接受 signal。
 
 finally 里统一释放资源：临时文件、打开的连接、订阅与定时器。abort 之后要清理在途 Map 里的记录，否则会形成另一类内存泄漏。取消与错误要分开统计，指标才能反映真实状态。
 
-「进阶：把关闭信号与请求信号合并」要验证的是：用 AbortSignal.any 组合 SIGTERM 关闭信号与单次请求超时，验证任一方触发都能取消任务。动手时把 「SIGTERM 里 abort controller」、「注意 reason 区分来源」 作为观察点。reason 能告诉你取消来自哪里，便于日志分类与指标统计。
+「进阶：把关闭信号与请求信号合并」要验证的是：用 `AbortSignal.any` 组合 SIGTERM 关闭信号与单次请求超时，验证任一方触发都能取消任务。动手时把 「SIGTERM 里 abort controller」、「注意 reason 区分来源」 作为观察点。reason 能告诉你取消来自哪里，便于日志分类与指标统计。
 
 「基础：给长循环加检查点」要验证的是：写一个处理十万条数据的循环，让它在 abort 后尽快停下并打印已处理数量。动手时把 「每 1000 条检查一次」、「捕获 AbortError」 作为观察点。检查点密度决定取消响应延迟，要在开销与灵敏度之间取平衡。
 
 把取消和流连起来：AbortSignal 触发时要 destroy 流、关闭连接、删除临时文件，只置一个标志位等于什么都没停。
 
-关于「信号如何传播」：controller.abort() 把 signal.aborted 置真并派发 abort 事件；消费方监听事件或检查 aborted，主动停止工作、关闭句柄、抛出 AbortError。
+关于「信号如何传播」：`controller.abort()` 把 `signal.aborted` 置真并派发 abort 事件；消费方监听事件或检查 aborted，主动停止工作、关闭句柄、抛出 AbortError。
 
 **在本机复现这一讲**
 
@@ -169,7 +169,7 @@ node examples/lessons/034-abort.mjs
 
 ## 把同一个 signal 交给所有下游
 
-本讲的核心结论：取消是协作式协议，signal 只广播状态；AbortSignal.timeout / any / throwIfAborted 覆盖常见场景；长循环要有检查点，流要在 abort 时 destroy；把同一个 signal 透传到所有下游，finally 里统一清理。
+本讲的核心结论：取消是协作式协议，signal 只广播状态；`AbortSignal.timeout` / any / throwIfAborted 覆盖常见场景；长循环要有检查点，流要在 abort 时 destroy；把同一个 signal 透传到所有下游，finally 里统一清理。
 
 取消做对之后，L3 用一个带并发上限和取消能力的任务队列收束。
 

@@ -55,7 +55,7 @@ bin 只管 argv 与退出码，核心拆成 args、prompt、fetchTemplate、rend
 
 「里程碑验收」按「项」列出 4 项；「判据」一列依次是 npm link 后命令可执行、--help 完整、缺参数有提示、下载失败清理临时目录，对应的「项」是 全局可用、参数与帮助、失败无残留。
 
-关于「parseArgs(['demo','--template','ts']) 的 template 是？」，先自己给出判断再往下看：--template 的下一个参数被读入 template 字段。
+关于「`parseArgs(['demo','--template','ts'])` 的 template 是？」，先自己给出判断再往下看：--template 的下一个参数被读入 template 字段。
 
 验证模板校验：下载后校 hash 再渲染，模板变量注入要防路径穿越（文件名来自模板而非用户输入）。
 
@@ -125,7 +125,7 @@ console.log('流程: 参数 -> 问答补缺 -> 临时目录下载 -> 校验 -> r
 
 ## 远程模板要超时、校验与清理
 
-远程模板要处理超时、校验和与重试：用 AbortSignal.timeout 控制下载窗口，校验 hash 后再渲染，模板里的变量注入要防路径穿越（文件名来自模板而非用户输入）。
+远程模板要处理超时、校验和与重试：用 `AbortSignal.timeout` 控制下载窗口，校验 hash 后再渲染，模板里的变量注入要防路径穿越（文件名来自模板而非用户输入）。
 
 「下载失败只打印错误不清理」的根因：临时文件累积。catch 里递归清理。
 

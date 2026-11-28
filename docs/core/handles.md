@@ -19,7 +19,7 @@ description: 能解释为什么某个句柄会阻止进程自然退出；V8、�
 
 ## destroy 迟迟不来说明资源还在
 
-为什么 fs.watch 关掉服务后进程还活着？为什么 async_hooks 的 destroy 回调有时迟迟不触发？为什么 setTimeout 的 Timeout 对象同时具备 ref/unref？
+为什么 `fs.watch` 关掉服务后进程还活着？为什么 async_hooks 的 destroy 回调有时迟迟不触发？为什么 setTimeout 的 Timeout 对象同时具备 ref/unref？
 
 每个异步资源有 asyncId、type、triggerAsyncId。createHook 的 init 在创建时触发、before/after 围绕回调执行、destroy 在资源真正回收时触发、promiseResolve 专用于 Promise。句柄若没 close，destroy 可能一直不来。
 
@@ -97,20 +97,20 @@ init 在创建时触发，before/after 围绕回调执行，destroy 在资源真
 
 清理顺序是停止接收新工作、结束在途请求、close 句柄、在 close 回调里收尾。跳步会让「已关闭」的假象掩盖仍在途的写操作，也可能让 watcher、signal、socket 继续引用住进程。
 
-关于「一个未 close 的 fs.watcher 会让进程？」，先自己给出判断再往下看：关闭句柄（或 unref）才会让它退出活跃计数。
+关于「一个未 close 的 `fs.watcher` 会让进程？」，先自己给出判断再往下看：关闭句柄（或 unref）才会让它退出活跃计数。
 
-排障时 getActiveResourcesInfo() 能列出活跃资源类型（Timeout、TCPSERVERWRAP、FSREQCALLBACK 等），配合 lsof 看 fd，能快速区分「定时器没清」与「连接没关」。两类问题的修复位置完全不同。
+排障时 `getActiveResourcesInfo()` 能列出活跃资源类型（Timeout、TCPSERVERWRAP、FSREQCALLBACK 等），配合 lsof 看 fd，能快速区分「定时器没清」与「连接没关」。两类问题的修复位置完全不同。
 
 把 asyncId 与 traceId 连起来：async_hooks 提供资源标识，ALS 在其上绑定业务上下文。两者层级不同但常一起出现。
 
 
 ## 清理顺序：停接、排空、close、收尾
 
-「以为 close() 之后资源立刻消失」的根因：close 回调才表示回收。收尾放进 close 回调。
+「以为 `close()` 之后资源立刻消失」的根因：close 回调才表示回收。收尾放进 close 回调。
 
 「async_hooks 里打同步日志」的根因：日志本身又创建异步资源导致递归。用 writeSync 或关闭钩子再输出。
 
-在 async_hooks 钩子里打同步日志会递归创建新的异步资源，导致栈溢出或日志爆炸；用 process._rawDebug 或直接写文件描述符更安全。长期开启的钩子应采样，而不是在生产全量追踪。
+在 async_hooks 钩子里打同步日志会递归创建新的异步资源，导致栈溢出或日志爆炸；用 `process._rawDebug` 或直接写文件描述符更安全。长期开启的钩子应采样，而不是在生产全量追踪。
 
 清理顺序是停止接新工作、结束在途请求、close 句柄、在 close 回调里收尾。不要把同步日志写进 async_hooks 钩子，那会递归创建新的异步资源；长期开启的钩子要采样。
 
@@ -121,7 +121,7 @@ init 在创建时触发，before/after 围绕回调执行，destroy 在资源真
 | 现象 | 真正的原因 | 怎么改 |
 | --- | --- | --- |
 | async_hooks 里打同步日志 | 日志本身又创建异步资源导致递归 | 用 writeSync 或关闭钩子再输出 |
-| 以为 close() 之后资源立刻消失 | close 回调才表示回收 | 收尾放进 close 回调 |
+| 以为 `close()` 之后资源立刻消失 | close 回调才表示回收 | 收尾放进 close 回调 |
 | 长期开着 hook 做监控 | 每个异步资源都有额外开销 | 采样开启，或改用内置指标 |
 
 
@@ -170,7 +170,7 @@ node examples/lessons/051-handles.mjs
 
 收束时把这一讲与第 32 讲 ALS、第 106 讲追踪连起来：进程内异步资源树是可观测体系的底座。
 
-把 hook 与安全连起来：钩子里打同步日志会递归创建异步资源；用 process._rawDebug 或直接写 fd 更安全，长期追踪要采样。
+把 hook 与安全连起来：钩子里打同步日志会递归创建异步资源；用 `process._rawDebug` 或直接写 fd 更安全，长期追踪要采样。
 
 关于「异步资源的生命周期」：每个异步资源有 asyncId、triggerAsyncId 与 type。
 

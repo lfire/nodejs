@@ -25,13 +25,13 @@ if (req.query.count) 在 count='0' 时是什么结果？'5' + 1 和 '5' - 1 又�
 
 「边界校验的两种写法」不是两种可以互换的写法：依赖隐式转换这一侧，字符串 '0' 是真值，'  ' 也是真值，分支会误入；先校验再转换这一侧，明确类型与取值范围，行为可预判。
 
-七种原始类型是 Undefined、Null、Boolean、Number、String、Symbol、BigInt，其余皆对象。访问原始值属性时引擎临时装箱成包装对象，调用结束丢弃，因此给字符串挂属性不会保留。typeof null === 'object' 是历史遗留，判断数组用 Array.isArray，判断 null 直接 === null。
+七种原始类型是 Undefined、Null、Boolean、Number、String、Symbol、BigInt，其余皆对象。访问原始值属性时引擎临时装箱成包装对象，调用结束丢弃，因此给字符串挂属性不会保留。typeof null === 'object' 是历史遗留，判断数组用 `Array.isArray`，判断 null 直接 === null。
 
-+ 遇到字符串就走拼接，-、*、/ 一律走数值转换；== 会做类型转换而 === 不会；if、&&、||、! 走 ToBoolean。对象转换由 valueOf、Symbol.toPrimitive、toString 决定优先级。访问原始值的属性时引擎临时装箱，调用结束即丢弃，所以给原始值挂属性不会保留。
++ 遇到字符串就走拼接，-、*、/ 一律走数值转换；== 会做类型转换而 === 不会；if、&&、||、! 走 ToBoolean。对象转换由 valueOf、`Symbol.toPrimitive`、toString 决定优先级。访问原始值的属性时引擎临时装箱，调用结束即丢弃，所以给原始值挂属性不会保留。
 
 先把「装箱」的范围划清楚：访问原始值的属性时，引擎临时创建对应的包装对象；调用结束后丢弃，因此给原始值挂属性不会保留。后面凡是用到这个词的判断，都以此处定义为准。
 
-填空处要补的是 `Number`。把边界上的字符串显式转成数值。Number 会返回 NaN 表示失败，配合 Number.isFinite 可同时挡住空串、Infinity 与非法输入。
+填空处要补的是 `Number`。把边界上的字符串显式转成数值。Number 会返回 NaN 表示失败，配合 `Number.isFinite` 可同时挡住空串、Infinity 与非法输入。
 
 **把高频转换一次打印清楚**
 
@@ -58,11 +58,11 @@ console.log('显式转换:', Number(req.query.count) === 0 ? '进入分支' : '�
 
 **七种原始类型与装箱**
 
-Undefined、Null、Boolean、Number、String、Symbol、BigInt 是原始值；访问属性时引擎临时装箱成包装对象，调用结束即丢弃。typeof null === 'object' 是历史遗留，判断数组用 Array.isArray 而不是 typeof。
+Undefined、Null、Boolean、Number、String、Symbol、BigInt 是原始值；访问属性时引擎临时装箱成包装对象，调用结束即丢弃。typeof null === 'object' 是历史遗留，判断数组用 `Array.isArray` 而不是 typeof。
 
 **真值表速查**
 
-| 值 | Boolean() | 常见误判 |
+| 值 | `Boolean()` | 常见误判 |
 | --- | --- | --- |
 | 0 / -0 / 0n / NaN | false | 以为所有数字都是真值 |
 | '' / "" | false | 忘记空字符串 |
@@ -75,28 +75,28 @@ Undefined、Null、Boolean、Number、String、Symbol、BigInt 是原始值；�
 
 **转换发生在哪几处**
 
-ToPrimitive 由运算符或上下文触发：+ 有字符串参与就走拼接，- * / 走 ToNumber；== 会做类型转换而 === 不会；if、&&、||、! 走 ToBoolean。对象转换由 valueOf / Symbol.toPrimitive / toString 决定优先级。
+ToPrimitive 由运算符或上下文触发：+ 有字符串参与就走拼接，- * / 走 ToNumber；== 会做类型转换而 === 不会；if、&&、||、! 走 ToBoolean。对象转换由 valueOf / `Symbol.toPrimitive` / toString 决定优先级。
 
 <Compare title='边界校验的两种写法' :panels='[{"label":"依赖隐式转换","code":"if (req.query.count) doSomething(req.query.count)","note":"字符串 &#39;0&#39; 是真值，&#39;  &#39; 也是真值，分支会误入。"},{"label":"先校验再转换","code":"const n = Number(req.query.count)\nif (Number.isFinite(n) &amp;&amp; n >= 0) doSomething(n)","note":"明确类型与取值范围，行为可预判。"}]' note='两种写法在成功路径上可能等价，差别通常出现在边界与失败时。' />
 
 
 ## 真值表：'0' 为什么是真的
 
-「真值表速查」按「值」列出 5 项；「Boolean()」一列依次是 false、false、true，对应的「值」是 0 / -0 / 0n / NaN、'' / ""、'0' / 'false' / ' '。
+「真值表速查」按「值」列出 5 项；「`Boolean()`」一列依次是 false、false、true，对应的「值」是 0 / -0 / 0n / NaN、'' / ""、'0' / 'false' / ' '。
 
-ToPrimitive 的触发点分布在三类上下文：运算符（+ 有字符串参与就拼接，- * / 走 ToNumber）、比较（== 会做转换，=== 不会）、真值判断（if、&&、||、! 走 ToBoolean）。对象转换的优先级是 Symbol.toPrimitive → valueOf → toString，日期类型还把字符串提示优先于数字提示。
+ToPrimitive 的触发点分布在三类上下文：运算符（+ 有字符串参与就拼接，- * / 走 ToNumber）、比较（== 会做转换，=== 不会）、真值判断（if、&&、||、! 走 ToBoolean）。对象转换的优先级是 `Symbol.toPrimitive` → valueOf → toString，日期类型还把字符串提示优先于数字提示。
 
-示例把九组高频表达式一次性打印出来，覆盖字符串拼接与减法、== 的几种反直觉结果、Boolean('0')、Number('')、typeof null 与 BigInt，最后用请求参数 count='0' 对比隐式判断与显式转换。建议先自己写出预期输出，再运行核对。
+示例把九组高频表达式一次性打印出来，覆盖字符串拼接与减法、== 的几种反直觉结果、`Boolean('0')`、`Number('')`、typeof null 与 BigInt，最后用请求参数 count='0' 对比隐式判断与显式转换。建议先自己写出预期输出，再运行核对。
 
 真值表要按类别记：0/-0/0n/NaN、''、null/undefined 为假；'0'、'false'、' '、[]、{}、函数都为真。[] == false 为真是因为两边都转成数字 0，而不是数组「空」。这类结果反直觉，所以工程上统一用 ===，把是否允许转换的决策显式写在代码里。
 
 「用 if (query.flag) 判断字符串开关」的根因：'false' 与 '0' 都是真值。先解析成布尔，再判断。
 
-「用 typeof 判断数组或 null」的根因：二者都返回 object。Array.isArray / 直接 === null。
+「用 typeof 判断数组或 null」的根因：二者都返回 object。`Array.isArray` / 直接 === null。
 
 「把 BigInt 与 Number 混算」的根因：混算会抛 TypeError，且 == 可能绕过。统一类型后再运算，序列化时单独处理。
 
-「基础：写出真值表」要验证的是：用代码验证 0、'0'、[]、null、NaN 五种值的 Boolean 结果，并各举一个生产里的误判场景。动手时把 「用 Boolean() 或 !!」、「结合查询参数思考」 作为观察点。重点记住非空字符串与空对象都是真值。
+「基础：写出真值表」要验证的是：用代码验证 0、'0'、[]、null、NaN 五种值的 Boolean 结果，并各举一个生产里的误判场景。动手时把 「用 `Boolean()` 或 !!」、「结合查询参数思考」 作为观察点。重点记住非空字符串与空对象都是真值。
 
 <Callout type='warn' title='当心：用 if (query.flag) 判断字符串开…' text='&#39;false&#39; 与 &#39;0&#39; 都是真值。修正：先解析成布尔，再判断。' />
 
@@ -105,23 +105,23 @@ ToPrimitive 的触发点分布在三类上下文：运算符（+ 有字符串参
 | 现象 | 真正的原因 | 怎么改 |
 | --- | --- | --- |
 | 用 if (query.flag) 判断字符串开关 | 'false' 与 '0' 都是真值 | 先解析成布尔，再判断 |
-| 用 typeof 判断数组或 null | 二者都返回 object | Array.isArray / 直接 === null |
+| 用 typeof 判断数组或 null | 二者都返回 object | `Array.isArray` / 直接 === null |
 | 把 BigInt 与 Number 混算 | 混算会抛 TypeError，且 == 可能绕过 | 统一类型后再运算，序列化时单独处理 |
 
 
 ## 给查询参数补上完整校验
 
-关于「Boolean('0') 的结果是？」，先自己给出判断再往下看：只有空字符串是假值；非空字符串哪怕内容是 '0' 也是真值，这是查询参数最常见的坑。
+关于「`Boolean('0')` 的结果是？」，先自己给出判断再往下看：只有空字符串是假值；非空字符串哪怕内容是 '0' 也是真值，这是查询参数最常见的坑。
 
 「为什么工程里统一用 ===？」的正确答案是「避免引擎替你决定类型转换」：核心是把转换决策显式化，而不是依赖抽象相等算法。
 
 「'5' + 1 与 '5' - 1 的结果分别是？」的正确答案是「'51' 和 4」：+ 遇到字符串走拼接，- 只做数值转换。
 
-边界校验的顺序有讲究：先检查原始字符串是否为空或非法格式，再 Number 转换，再用 Number.isFinite / Number.isInteger 取值。若直接 Number('') 会得到 0，业务不允许空值时就会被误放行。BigInt 与 Number 混算抛 TypeError，序列化时还要单独处理（JSON.stringify 不接受 BigInt）。
+边界校验的顺序有讲究：先检查原始字符串是否为空或非法格式，再 Number 转换，再用 `Number.isFinite` / `Number.isInteger` 取值。若直接 `Number('')` 会得到 0，业务不允许空值时就会被误放行。BigInt 与 Number 混算抛 TypeError，序列化时还要单独处理（`JSON.stringify` 不接受 BigInt）。
 
-「进阶：堵住查询参数分支」要验证的是：给 /api/items?count=0 写一段校验，要求 count 必须是非负整数，并说明为什么 if (count) 不行。动手时把 「先 Number 再 Number.isInteger」、「注意空串会被转成 0」 作为观察点。空串 Number('') 得 0，若业务不允许空值，要在转换前先检查原始字符串。
+「进阶：堵住查询参数分支」要验证的是：给 /api/items?count=0 写一段校验，要求 count 必须是非负整数，并说明为什么 if (count) 不行。动手时把 「先 Number 再 `Number.isInteger`」、「注意空串会被转成 0」 作为观察点。空串 `Number('')` 得 0，若业务不允许空值，要在转换前先检查原始字符串。
 
-服务端最典型的坑是 if (req.query.count)：当 count 是字符串 '0' 时分支会误入。统一策略是先用 Number 或校验库把边界数据显式转换，再用 Number.isFinite、Number.isInteger 判合法性，业务层只接收可信类型。空字符串转数字得 0，若业务不允许空值，要在转换前先检查原始字符串。
+服务端最典型的坑是 if (req.query.count)：当 count 是字符串 '0' 时分支会误入。统一策略是先用 Number 或校验库把边界数据显式转换，再用 `Number.isFinite`、`Number.isInteger` 判合法性，业务层只接收可信类型。空字符串转数字得 0，若业务不允许空值，要在转换前先检查原始字符串。
 
 把转换规则和边界校验写成表：哪些字段允许字符串、哪些必须数字、空串如何处置、超出范围返回什么状态码。规则集中在入口，业务层就不必到处做防御性判断。
 
@@ -144,13 +144,13 @@ ToPrimitive 的触发点分布在三类上下文：运算符（+ 有字符串参
 
 抽象相等比较的算法规定了类型不同时如何双向转换，结果常常反直觉（[] == false 为真）。工程上统一用 === 并不是教条，而是把「是否允许转换」这个决策从引擎手里拿回来，显式写在代码里；边界数据再用 zod 之类的校验层集中处理。
 
-把转换规则做成回归用例很划算：覆盖 '5'+1 与 '5'-1、== 的几组反直觉结果、Boolean('0')、Number('')、typeof null、BigInt 混算。每次升级 Node 版本或改校验层时跑一遍，能防止「顺手简化一下判断」悄悄把 '0' 变成 false。
+把转换规则做成回归用例很划算：覆盖 '5'+1 与 '5'-1、== 的几组反直觉结果、`Boolean('0')`、`Number('')`、typeof null、BigInt 混算。每次升级 Node 版本或改校验层时跑一遍，能防止「顺手简化一下判断」悄悄把 '0' 变成 false。
 
 验证隐式转换可以覆盖数组与对象：[] == false、[] == ![]、{} + [] 这类结果都来自 ToPrimitive 与 ToNumber 的组合，能解释它们说明规则理解了，而不是背了几个特例。
 
 类型是边界防护的第一层，后面 zod 与 DTO 会把它系统化。下一讲看对象本身：描述符、Proxy 与 Reflect。
 
-本讲的核心结论：+ 有字符串参与就拼接，- * / 走数值转换；非空字符串（含 '0'、'false'）都是真值，空数组/对象也是真值；统一用 ===，把类型转换决策显式写在代码里；边界数据先校验再转换，Number.isFinite 能挡住 NaN 与 Infinity。
+本讲的核心结论：+ 有字符串参与就拼接，- * / 走数值转换；非空字符串（含 '0'、'false'）都是真值，空数组/对象也是真值；统一用 ===，把类型转换决策显式写在代码里；边界数据先校验再转换，`Number.isFinite` 能挡住 NaN 与 Infinity。
 
 收束时把类型和第 64 讲连起来：静态类型管内部调用，运行时校验管外部数据，任何一层都不能替代另一层。把两条边界画清，是后续工程化阶段的基础。
 

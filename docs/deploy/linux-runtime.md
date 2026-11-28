@@ -21,9 +21,9 @@ description: 能看懂线上进程的资源限制与文件描述符；部署、�
 
 很多线上怪现象其实来自资源限制：文件描述符耗尽、端口范围、时区、ulimit、OOM Killer，而不是应用代码。
 
-为什么并发一上来就报 EMFILE？为什么容器里 process.cpuUsage 与宿主机看到的不一致？为什么时区不对会导致日志检索错位？
+为什么并发一上来就报 EMFILE？为什么容器里 `process.cpuUsage` 与宿主机看到的不一致？为什么时区不对会导致日志检索错位？
 
-「资源与症状」按「限制」划分：ulimit -n 对应 EMFILE、连接失败；cgroup 内存 对应 进程突然消失；cgroup CPU 配额 对应 CPU 不高但吞吐上不去。后面几项同样落在这套划分里：时区/NTP 对应 日志时间错位。最后一列「排查」依次是 lsof -p、连接池上限；平台 OOM 事件、堆外内存；cpu.max / 节流统计；统一 UTC 并校时。
+「资源与症状」按「限制」划分：ulimit -n 对应 EMFILE、连接失败；cgroup 内存 对应 进程突然消失；cgroup CPU 配额 对应 CPU 不高但吞吐上不去。后面几项同样落在这套划分里：时区/NTP 对应 日志时间错位。最后一列「排查」依次是 lsof -p、连接池上限；平台 OOM 事件、堆外内存；`cpu.max` / 节流统计；统一 UTC 并校时。
 
 资源边界分三层：V8 堆上限、进程级 ulimit、容器/内核 cgroup 配额。每个 TCP 连接、打开的文件与监听套接字都占一个 fd，ulimit -n 决定上限；fd 耗尽的错误码是 EMFILE。
 
@@ -57,7 +57,7 @@ console.log('排查 EMFILE 时看: ulimit -n、lsof -p <pid>、连接池大小')
 | --- | --- | --- |
 | ulimit -n | EMFILE、连接失败 | lsof -p、连接池上限 |
 | cgroup 内存 | 进程突然消失 | 平台 OOM 事件、堆外内存 |
-| cgroup CPU 配额 | CPU 不高但吞吐上不去 | cpu.max / 节流统计 |
+| cgroup CPU 配额 | CPU 不高但吞吐上不去 | `cpu.max` / 节流统计 |
 | 时区/NTP | 日志时间错位 | 统一 UTC 并校时 |
 
 
@@ -79,7 +79,7 @@ V8 堆没满却进程突然消失，先查平台 OOM 事件（堆外 Buffer 也�
 
 ## CPU 配额被节流时指标反而不高
 
-容器里要看 cgroup 的 CPU/内存值，而不是宿主机总核数与总内存。availableParallelism() 会考虑亲和性与配额，比 os.cpus().length 更贴近实际可用并行度。CPU 配额被节流时指标反而不高，但延迟上升。
+容器里要看 cgroup 的 CPU/内存值，而不是宿主机总核数与总内存。`availableParallelism()` 会考虑亲和性与配额，比 `os.cpus()`.length 更贴近实际可用并行度。CPU 配额被节流时指标反而不高，但延迟上升。
 
 每个 TCP 连接、打开的文件与监听套接字都占一个 fd，ulimit -n 决定上限。容器里要看 cgroup 的 CPU/内存限额，而不是宿主机总核数与总内存；CPU 配额被节流时指标反而不高。
 
@@ -112,7 +112,7 @@ Node 进程的可用资源由三层共同决定：V8 堆上限、进程级 ulimi
 
 「进程突然消失且无异常日志，优先查？」的正确答案是「平台 OOM Killer / cgroup 事件」：被内核杀掉时应用没有机会写日志。
 
-关于「示例中 availableParallelism() 相比 os.cpus().length 更能反映？」，先自己给出判断再往下看：它会考虑 cgroup 与 CPU 亲和性限制。
+关于「示例中 `availableParallelism()` 相比 `os.cpus()`.length 更能反映？」，先自己给出判断再往下看：它会考虑 cgroup 与 CPU 亲和性限制。
 
 「基础：做资源清单」要验证的是：列出你的服务需要的 fd 数、V8 堆、堆外 Buffer 与 CPU 配额，并给出配置建议。动手时把 「按峰值连接估算」、「留余量」 作为观察点。估算比出事后调参更省事。
 

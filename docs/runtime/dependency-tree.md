@@ -5,7 +5,7 @@ description: 能解释扁平化、幽灵依赖与锁文件的可复现性；运�
 
 # 第 021 讲 · 依赖树、锁文件与 npm / pnpm / yarn
 
-「我这边能跑」最常见的根因不是代码，而是依赖树不一致。锁文件、扁平化安装、幽灵依赖、peer 冲突，决定了同一份 package.json 在不同机器上能装出不同结果。这一讲把 npm / pnpm / yarn 的安装模型放到同一张图里比较。
+「我这边能跑」最常见的根因不是代码，而是依赖树不一致。锁文件、扁平化安装、幽灵依赖、peer 冲突，决定了同一份 `package.json` 在不同机器上能装出不同结果。这一讲把 npm / pnpm / yarn 的安装模型放到同一张图里比较。
 
 <StageHeader stage='运行时、模块与包' level='进阶' time='50 分钟' goal='能解释扁平化、幽灵依赖与锁文件的可复现性' prereq='第 020 讲' />
 
@@ -20,13 +20,13 @@ description: 能解释扁平化、幽灵依赖与锁文件的可复现性；运�
 
 ## 「我这边能跑」多数不是代码问题
 
-「我这边能跑」多半不是代码问题，而是依赖树不一致。package.json 里的 ^1.2.3 描述的是范围，锁文件才记录这一次的确定结果。先分清「范围」与「结果」，才能理解为什么换台机器或换个包管理器就出错。
+「我这边能跑」多半不是代码问题，而是依赖树不一致。`package.json` 里的 ^1.2.3 描述的是范围，锁文件才记录这一次的确定结果。先分清「范围」与「结果」，才能理解为什么换台机器或换个包管理器就出错。
 
 为什么明明没在 dependencies 里声明，代码却能 require 到某个包？为什么换了包管理器就报错？为什么 npm ci 比 npm install 更适合 CI？
 
 「CI 里的一条命令之差」不是两种可以互换的写法：npm install这一侧，适合本地新增依赖，不适合可复现构建；npm ci这一侧，锁文件不一致直接失败，保证每次构建同一棵树。
 
-先把「幽灵依赖」的范围划清楚：代码使用了未在 package.json 声明、但因依赖提升而恰好可解析的包，换环境即失效。后面凡是用到这个词的判断，都以此处定义为准。
+先把「幽灵依赖」的范围划清楚：代码使用了未在 `package.json` 声明、但因依赖提升而恰好可解析的包，换环境即失效。后面凡是用到这个词的判断，都以此处定义为准。
 
 **读出本机依赖树的形状**
 
@@ -74,7 +74,7 @@ npm 会把兼容版本的依赖尽量提升到顶层 node_modules，减少重复
 ### 锁文件与可复现
 
 
-package-lock.json / pnpm-lock.yaml / yarn.lock 记录精确版本、解析地址与完整性哈希。npm ci 按锁文件严格安装并先清空 node_modules，失败即报错；npm install 可能更新锁文件。CI 与生产构建应该只用 ci。
+package-lock.json / pnpm-lock.yaml / `yarn.lock` 记录精确版本、解析地址与完整性哈希。npm ci 按锁文件严格安装并先清空 node_modules，失败即报错；npm install 可能更新锁文件。CI 与生产构建应该只用 ci。
 
 <Compare title='CI 里的一条命令之差' :panels='[{"label":"npm install","code":"# 可能按 semver 更新依赖并改写锁文件\nnpm install","note":"适合本地新增依赖，不适合可复现构建。"},{"label":"npm ci","code":"# 严格按锁文件安装，先清空 node_modules\nnpm ci","note":"锁文件不一致直接失败，保证每次构建同一棵树。"}]' note='两种写法在成功路径上可能等价，差别通常出现在边界与失败时。' />
 
@@ -89,13 +89,13 @@ package-lock.json / pnpm-lock.yaml / yarn.lock 记录精确版本、解析地址
 
 ## package.json 是范围，锁文件才是结果
 
-semver 的范围写法决定了依赖树能不能漂移：^1.2.3 允许升到 &lt;2.0.0，~1.2.3 只允许 &lt;1.3.0，精确版本与锁文件才是确定结果。package.json 描述「可以接受什么」，package-lock.json 或 pnpm-lock.yaml 描述「这次实际装了什么」，两者不能互相替代。
+semver 的范围写法决定了依赖树能不能漂移：^1.2.3 允许升到 &lt;2.0.0，~1.2.3 只允许 &lt;1.3.0，精确版本与锁文件才是确定结果。`package.json` 描述「可以接受什么」，package-lock.json 或 pnpm-lock.yaml 描述「这次实际装了什么」，两者不能互相替代。
 
-语义化版本 ^1.2.3 允许安装到 &lt;2.0.0 的任意新版，所以 package.json 描述的是「范围」，锁文件描述的才是「这一次的确定结果」。完整性哈希还保证下载内容未被替换，是供应链安全的第一道校验。
+语义化版本 ^1.2.3 允许安装到 &lt;2.0.0 的任意新版，所以 `package.json` 描述的是「范围」，锁文件描述的才是「这一次的确定结果」。完整性哈希还保证下载内容未被替换，是供应链安全的第一道校验。
 
-填空处要补的是 `ci`。CI 与生产构建应使用的严格安装命令。ci 要求锁文件存在且与 package.json 匹配，安装结果与锁文件逐项一致。
+填空处要补的是 `ci`。CI 与生产构建应使用的严格安装命令。ci 要求锁文件存在且与 `package.json` 匹配，安装结果与锁文件逐项一致。
 
-关于「在 CI 里执行 npm ci，若锁文件与 package.json 不一致会？」，先自己给出判断再往下看：这是刻意设计：把不一致暴露在构建阶段，而不是留到运行时。
+关于「在 CI 里执行 npm ci，若锁文件与 `package.json` 不一致会？」，先自己给出判断再往下看：这是刻意设计：把不一致暴露在构建阶段，而不是留到运行时。
 
 CI 与生产构建只用 npm ci，它会清空 node_modules 并严格按锁文件安装，不一致直接失败。不要靠 --force 绕过 peer 冲突，那只是把运行时风险往后推。把锁文件纳入版本控制并在 PR 里评审它的变化，是供应链安全的第一道闸。
 
@@ -104,9 +104,9 @@ CI 与生产构建只用 npm ci，它会清空 node_modules 并严格按锁文�
 
 ## npm ci 为什么不改写锁文件
 
-npm ci 与 npm install 的差别是流程性的：ci 先清空 node_modules、严格按锁文件安装、锁文件与 package.json 不一致直接失败且不改写锁文件；install 会按 semver 求解并可能更新锁文件。CI 与生产构建只用 ci，本地新增依赖时才用 install。
+npm ci 与 npm install 的差别是流程性的：ci 先清空 node_modules、严格按锁文件安装、锁文件与 `package.json` 不一致直接失败且不改写锁文件；install 会按 semver 求解并可能更新锁文件。CI 与生产构建只用 ci，本地新增依赖时才用 install。
 
-「npm ci 与 npm install 的关键区别是？」的正确答案是「ci 严格按锁文件且不改写它」：ci 会先清空 node_modules，锁文件与 package.json 不一致时直接失败。
+「npm ci 与 npm install 的关键区别是？」的正确答案是「ci 严格按锁文件且不改写它」：ci 会先清空 node_modules，锁文件与 `package.json` 不一致时直接失败。
 
 「CI 用 npm install 导致行为漂移」的根因：锁文件被更新。统一 npm ci，并把锁文件纳入版本控制。
 
@@ -135,7 +135,7 @@ npm ci 与 npm install 的差别是流程性的：ci 先清空 node_modules、�
 
 「基础：读懂锁文件」要验证的是：打开 package-lock.json，找出某个间接依赖的版本、resolved 与 integrity 字段，说明各自作用。动手时把 「packages 键是安装路径」、「integrity 是内容哈希」 作为观察点。resolved 决定下载源，integrity 决定下载内容是否可信。
 
-把 peer 冲突和 overrides 连起来：显式声明版本比 --force 更可维护。把决策写进 package.json 并附一句理由，后来者才知道为什么钉在这个版本。
+把 peer 冲突和 overrides 连起来：显式声明版本比 --force 更可维护。把决策写进 `package.json` 并附一句理由，后来者才知道为什么钉在这个版本。
 
 关于「依赖树与扁平化」：npm 会把兼容版本的依赖尽量提升到顶层 node_modules，减少重复；不兼容的留在嵌套目录。
 

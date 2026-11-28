@@ -22,7 +22,7 @@ Promise 不是「更好看的回调」，它是一台有明确状态与调度规
 
 Promise 不是「更好看的回调」，而是一台有明确状态与调度规则的机器。executor 在构造时同步执行，但 then 回调永远走微任务队列；状态只能从 pending 迁移一次，之后锁定。把这两条记住，所有输出顺序题都能推出来，而不是靠背结论。
 
-为什么 then 里的 console.log 比 setTimeout 先打印？为什么 Promise.resolve().then(() =&gt; { throw ... }) 不会被外层 try/catch 接住？答案在状态机与微任务调度里。
+为什么 then 里的 `console.log` 比 setTimeout 先打印？为什么 `Promise.resolve()`.then(() =&gt; { throw ... }) 不会被外层 try/catch 接住？答案在状态机与微任务调度里。
 
 Promise Resolution Procedure 是最容易被跳过的一条：resolve 收到 thenable 时必须异步展开并防重入，还要处理 thenable 自我保护与循环引用。手写实现若直接把 thenable 当值塞进去，链式组合就会失效。真实引擎还会对原生 Promise 走快速路径。
 
@@ -54,10 +54,10 @@ console.log('[3] 同步栈结束')
 
 | 组合器 | 成功条件 | 失败/注意 |
 | --- | --- | --- |
-| Promise.all | 全部 fulfilled，结果按输入顺序 | 任一 rejected 立即失败，其余仍在跑 |
-| Promise.allSettled | 永远 fulfilled | 返回每项 status/value/reason |
-| Promise.race | 第一个 settled | 第一个 rejected 即失败 |
-| Promise.any | 第一个 fulfilled | 全部失败才 AggregateError |
+| `Promise.all` | 全部 fulfilled，结果按输入顺序 | 任一 rejected 立即失败，其余仍在跑 |
+| `Promise.allSettled` | 永远 fulfilled | 返回每项 status/value/reason |
+| `Promise.race` | 第一个 settled | 第一个 rejected 即失败 |
+| `Promise.any` | 第一个 fulfilled | 全部失败才 AggregateError |
 
 
 ## pending 只能单向迁移一次
@@ -103,7 +103,7 @@ then 的回调返回值决定新 Promise 的状态；抛错则 rejected。回调
 
 动手验证时，「进阶：对比 all 与 allSettled」对应的是：构造三个任务（其中一个失败），分别用 all / allSettled 处理并说明适用场景。
 
-Promise.all 里一个任务失败并不意味着其它任务被取消，它们仍会继续跑完——需要取消必须自己透传 AbortSignal。链里忘记 return 内层 Promise 会让链断掉，错误也可能漏出 catch。生产代码里把 await 链上的每条分支都显式 return 或 await，比事后加兜底可靠。
+`Promise.all` 里一个任务失败并不意味着其它任务被取消，它们仍会继续跑完——需要取消必须自己透传 AbortSignal。链里忘记 return 内层 Promise 会让链断掉，错误也可能漏出 catch。生产代码里把 await 链上的每条分支都显式 return 或 await，比事后加兜底可靠。
 
 
 ## 微任务队列在什么时候被排空
@@ -119,9 +119,9 @@ Promise.all 里一个任务失败并不意味着其它任务被取消，它们�
 
 四种组合器的失败语义差异很大：all 任一 rejected 即快速失败但其余任务继续跑；allSettled 永远等全部结束并返回 status/value/reason；race 取第一个 settled，超时后原请求仍在运行；any 忽略失败直到全部失败才抛 AggregateError。取消必须另配 AbortSignal。
 
-「组合器的失败语义」按「组合器」划分：Promise.all 对应 全部 fulfilled，结果按输入顺序；Promise.allSettled 对应 永远 fulfilled；Promise.race 对应 第一个 settled。后面几项同样落在这套划分里：Promise.any 对应 第一个 fulfilled。最后一列「失败/注意」依次是 任一 rejected 立即失败，其余仍在跑；返回每项 status/value/reason；第一个 rejected 即失败；全部失败才 AggregateError。
+「组合器的失败语义」按「组合器」划分：`Promise.all` 对应 全部 fulfilled，结果按输入顺序；`Promise.allSettled` 对应 永远 fulfilled；`Promise.race` 对应 第一个 settled。后面几项同样落在这套划分里：`Promise.any` 对应 第一个 fulfilled。最后一列「失败/注意」依次是 任一 rejected 立即失败，其余仍在跑；返回每项 status/value/reason；第一个 rejected 即失败；全部失败才 AggregateError。
 
-「Promise.all 里一个失败就以为其它任务取消」的根因：其它 Promise 仍会继续执行。需要取消就配 AbortSignal。
+「`Promise.all` 里一个失败就以为其它任务取消」的根因：其它 Promise 仍会继续执行。需要取消就配 AbortSignal。
 
 把组合器和取消连起来：all/any/race 都不取消被放弃的任务，需要时给每个任务传同一个 AbortSignal，并在 finally 里清理。语义与生命周期要一起设计。
 
@@ -132,7 +132,7 @@ Promise.all 里一个任务失败并不意味着其它任务被取消，它们�
 | 现象 | 真正的原因 | 怎么改 |
 | --- | --- | --- |
 | 用 try/catch 接 then 里的异常 | 异常发生在微任务，栈已不同 | 用 .catch 或 async 内 await + try/catch |
-| Promise.all 里一个失败就以为其它任务取消 | 其它 Promise 仍会继续执行 | 需要取消就配 AbortSignal |
+| `Promise.all` 里一个失败就以为其它任务取消 | 其它 Promise 仍会继续执行 | 需要取消就配 AbortSignal |
 | 忘记 return 导致链断掉 | then 回调没返回内层 Promise | 显式 return，让链等待内层完成 |
 
 
@@ -140,7 +140,7 @@ Promise.all 里一个任务失败并不意味着其它任务被取消，它们�
 
 示例按编号打印 executor 同步执行、resolve 之后的同步代码、then 链、catch 恢复与定时器，最后才是同步栈结束之后的微任务。建议先手写期望顺序再运行，这是建立微任务直觉最快的方式。
 
-「Promise.all 中一个 Promise rejected 后，其余任务会？」的正确答案是「继续执行，只是结果不再被采用」：Promise 没有内建取消语义，这正是 AbortController 存在的原因。
+「`Promise.all` 中一个 Promise rejected 后，其余任务会？」的正确答案是「继续执行，只是结果不再被采用」：Promise 没有内建取消语义，这正是 AbortController 存在的原因。
 
 「基础：实现一个最小 then」要验证的是：写一个 MyPromise 类，支持构造、resolve、then 链式与微任务调度（用 queueMicrotask）。动手时把 「状态只能迁移一次」、「用 queueMicrotask 保证异步」 作为观察点。重点是状态锁定 + 回调异步化，这两点决定所有上层行为。
 
@@ -161,7 +161,7 @@ Promise.all 里一个任务失败并不意味着其它任务被取消，它们�
 
 ## 状态锁定与异步调度决定全部上层行为
 
-把状态锁定与异步调度两层叠起来，上层语法的行为就都能推出来：async 函数返回的永远是 Promise，所以 await 只是在订阅那个已锁定的结果；then 回调进微任务队列，所以即便 Promise 已经 fulfilled，回调也要等当前同步栈清空才执行；Promise.all 里某个任务 rejected 之后其余任务仍会跑完，因为每个子 Promise 的状态都独立锁定，聚合器只能选择整条链的结果，不能回头撤销它们。async/await、组合器、错误边界看似三块知识，其实都是「一次迁移 + 微任务调度」这两条规则的组合。
+把状态锁定与异步调度两层叠起来，上层语法的行为就都能推出来：async 函数返回的永远是 Promise，所以 await 只是在订阅那个已锁定的结果；then 回调进微任务队列，所以即便 Promise 已经 fulfilled，回调也要等当前同步栈清空才执行；`Promise.all` 里某个任务 rejected 之后其余任务仍会跑完，因为每个子 Promise 的状态都独立锁定，聚合器只能选择整条链的结果，不能回头撤销它们。async/await、组合器、错误边界看似三块知识，其实都是「一次迁移 + 微任务调度」这两条规则的组合。
 
 状态机清楚了，async/await 就只是它的语法层。下一讲把错误传播与并发组合一起补齐。
 

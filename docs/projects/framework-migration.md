@@ -58,7 +58,7 @@ description: 能在保持接口不变的前提下完成框架迁移；工程实�
 
 填空处要补的是 `providers`。Nest 模块里注册可注入的实现。容器据此解析依赖，测试时可直接替换成内存实现。
 
-关于「示例中 metrics.serviceFilesChanged 是？」，先自己给出判断再往下看：业务层完全复用，只替换了三个 HTTP 适配层。
+关于「示例中 `metrics.serviceFilesChanged` 是？」，先自己给出判断再往下看：业务层完全复用，只替换了三个 HTTP 适配层。
 
 动手验证时，「进阶：压测对照」对应的是：用同一压测脚本跑三种实现，对比吞吐与 P99，并解释差异是否足以影响选型。
 
@@ -67,7 +67,7 @@ description: 能在保持接口不变的前提下完成框架迁移；工程实�
 
 **横向对照**
 
-Koa 用 await next() 把计时与错误收口到一层；Egg 按约定目录加载 controller/service，团队结构一致但定制要走扩展点；Nest 用 Module + Provider 让替换 repository 变简单。性能差异通常小于 IO 与数据结构带来的差异，不应作为首要选型依据。
+Koa 用 await `next()` 把计时与错误收口到一层；Egg 按约定目录加载 controller/service，团队结构一致但定制要走扩展点；Nest 用 Module + Provider 让替换 repository 变简单。性能差异通常小于 IO 与数据结构带来的差异，不应作为首要选型依据。
 
 性能差异通常小于 IO 与数据结构带来的差异，不应作为首要选型依据。按改动面、可测试性与团队约定决策，别用单次跑分。
 
@@ -143,7 +143,7 @@ console.log('结论依据: 改动面 / 可测试性 / 团队约定，而不是�
 
 收束时把这一讲与第 128 讲分层、第 132 讲收束连起来：三次重构都建立在第一次分层之上。
 
-关于「横向对照」：Koa 用 await next() 把计时与错误收口到一层；Egg 按约定目录加载 controller/service，团队结构一致但定制要走扩展点；Nest 用 Module + Provider 让替换 repository 变简单。
+关于「横向对照」：Koa 用 await `next()` 把计时与错误收口到一层；Egg 按约定目录加载 controller/service，团队结构一致但定制要走扩展点；Nest 用 Module + Provider 让替换 repository 变简单。
 
 <StepBox title='Koa / Egg / Nest 三框架… · 排查顺序' :steps='[{"title":"排查：迁移时顺手改业务规则","body":"根因：无法区分是框架问题还是逻辑问题。修正：service 层零改动。"},{"title":"排查：用单次 benchmark 决定框架","body":"根因：忽略真实瓶颈与团队成本。修正：按改动面与可维护性评估。"},{"title":"排查：不跑契约测试就宣布迁移成功","body":"根因：隐藏行为差异。修正：同一组测试三次全绿。"}]' startLabel='从第一步开始' />
 

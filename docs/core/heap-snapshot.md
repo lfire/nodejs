@@ -25,7 +25,7 @@ description: 能用两次快照的对比找出 retaining path；V8、内存与 l
 
 填空处要补的是 `takeHeapSnapshot`。通过 Inspector 请求一次堆快照。返回的是分块 JSON，需要把 chunk 顺序写入 .heapsnapshot 文件。
 
-堆快照由 Inspector 协议以流式 chunk 返回，Node 里的 v8.getHeapSnapshot() 返回一个可读流，写入 .heapsnapshot 后可在 DevTools 的 Memory 面板加载。快照会暂停 JS 执行且文件很大，只应在复现环境或短时窗口开启。
+堆快照由 Inspector 协议以流式 chunk 返回，Node 里的 `v8.getHeapSnapshot()` 返回一个可读流，写入 .heapsnapshot 后可在 DevTools 的 Memory 面板加载。快照会暂停 JS 执行且文件很大，只应在复现环境或短时窗口开启。
 
 **用内置 API 生成堆快照**
 
@@ -59,7 +59,7 @@ Shallow Size 是对象自身占用，Retained Size 是回收它后能连带释�
 
 **Retaining path 的读法**
 
-从可疑对象一路往回看谁引用了它：通常是 Array → 闭包环境 → EventEmitter._events → 模块顶层。定位到第一个「业务可控」的节点就可以改代码，不必一路追到 GC root。
+从可疑对象一路往回看谁引用了它：通常是 Array → 闭包环境 → `EventEmitter._events` → 模块顶层。定位到第一个「业务可控」的节点就可以改代码，不必一路追到 GC root。
 
 **排查流程**
 

@@ -70,7 +70,7 @@ server.close()
 
 ## JSON、表单、multipart 各走哪条路
 
-「请求体策略」按「类型」划分：application/json 对应 JSON.parse + schema；x-www-form-urlencoded 对应 URLSearchParams；multipart/form-data 对应 流式解析器。后面几项同样落在这套划分里：未知类型 对应 415 拒绝。最后一列「风险」依次是 深层嵌套、超大数字；重复键、编码；整体读入会 OOM；误当文本处理。
+「请求体策略」按「类型」划分：application/json 对应 `JSON.parse` + schema；x-www-form-urlencoded 对应 URLSearchParams；multipart/form-data 对应 流式解析器。后面几项同样落在这套划分里：未知类型 对应 415 拒绝。最后一列「风险」依次是 深层嵌套、超大数字；重复键、编码；整体读入会 OOM；误当文本处理。
 
 解析错误的状态码要落在正确语义上：JSON 解析失败是 400，字段校验失败可用 400/422， Content-Type 不支持是 415，体积超限是 413。把它们都归成 500 会让监控把客户端问题算成服务故障。
 
@@ -82,7 +82,7 @@ server.close()
 
 | 类型 | 解析方式 | 风险 |
 | --- | --- | --- |
-| application/json | JSON.parse + schema | 深层嵌套、超大数字 |
+| application/json | `JSON.parse` + schema | 深层嵌套、超大数字 |
 | x-www-form-urlencoded | URLSearchParams | 重复键、编码 |
 | multipart/form-data | 流式解析器 | 整体读入会 OOM |
 | 未知类型 | 415 拒绝 | 误当文本处理 |
@@ -94,7 +94,7 @@ server.close()
 
 application/json 按 UTF-8 解析并校验结构；application/x-www-form-urlencoded 用 URLSearchParams；multipart/form-data 带二进制边界，必须流式解析（生产里用 busboy 之类库）。解析前先按 Content-Type 选择策略，未知类型直接 415。
 
-「JSON.parse 失败返回 500」的根因：客户端错误被记成服务端故障。解析失败返回 400。
+「`JSON.parse` 失败返回 500」的根因：客户端错误被记成服务端故障。解析失败返回 400。
 
 「基础：补 schema 校验」要验证的是：在 parse 之后加一层字段校验，拒绝缺字段、类型错误与超长字符串。动手时把 「用 zod 或手写断言」、「区分 400 与 422」 作为观察点。把校验集中在边界，业务层就能只处理可信数据。
 
@@ -142,7 +142,7 @@ application/json 按 UTF-8 解析并校验结构；application/x-www-form-urlenc
 | --- | --- | --- |
 | 只信 Content-Length | 声明可被伪造或省略（chunked） | 按累计字节实时判断并 destroy |
 | multipart 整体转字符串 | 二进制被破坏且内存暴涨 | 用流式解析器落盘 |
-| JSON.parse 失败返回 500 | 客户端错误被记成服务端故障 | 解析失败返回 400 |
+| `JSON.parse` 失败返回 500 | 客户端错误被记成服务端故障 | 解析失败返回 400 |
 
 
 ## 用 chunked 请求验证体积上限

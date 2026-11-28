@@ -97,11 +97,11 @@ Error 自带 name/message/stack；ES2022 起支持 { cause } 保留原始异常�
 
 示例定义带 code 的 ServiceError，用 cause 保留原始 ECONNRESET，再分别验证 instanceof 与 cause 链；随后演示 emitter 的 error 事件、回调包装里的 return，以及 unhandledRejection 兜底。
 
-「包装异常时丢掉原始错误」的根因：只 new Error('失败') 不传 cause。用 { cause } 保留，日志里打完整链。
+「包装异常时丢掉原始错误」的根因：只 new `Error('失败')` 不传 cause。用 { cause } 保留，日志里打完整链。
 
-「自定义错误 instanceof 失效」的根因：没设置 name/原型，或编译目标过低。显式 super、设置 name，必要时 Object.setPrototypeOf。
+「自定义错误 instanceof 失效」的根因：没设置 name/原型，或编译目标过低。显式 super、设置 name，必要时 `Object.setPrototypeOf`。
 
-关于「setTimeout(() =&gt; { throw new Error('x') }, 0) 能被外层 try/catch 接住吗？」，先自己给出判断再往下看：抛错发生在另一个调用栈；只有 await 能把 rejection 带回当前 async 函数的 try/catch。
+关于「setTimeout(() =&gt; { throw new `Error('x')` }, 0) 能被外层 try/catch 接住吗？」，先自己给出判断再往下看：抛错发生在另一个调用栈；只有 await 能把 rejection 带回当前 async 函数的 try/catch。
 
 动手验证时，「基础：写可分类的错误类」对应的是：实现 ValidationError 与 UpstreamError，都继承 Error 且 instanceof 正常，并各带一个 code。
 
@@ -109,8 +109,8 @@ Error 自带 name/message/stack；ES2022 起支持 { cause } 保留原始异常�
 
 | 现象 | 真正的原因 | 怎么改 |
 | --- | --- | --- |
-| 包装异常时丢掉原始错误 | 只 new Error('失败') 不传 cause | 用 { cause } 保留，日志里打完整链 |
-| 自定义错误 instanceof 失效 | 没设置 name/原型，或编译目标过低 | 显式 super、设置 name，必要时 Object.setPrototypeOf |
+| 包装异常时丢掉原始错误 | 只 new `Error('失败')` 不传 cause | 用 { cause } 保留，日志里打完整链 |
+| 自定义错误 instanceof 失效 | 没设置 name/原型，或编译目标过低 | 显式 super、设置 name，必要时 `Object.setPrototypeOf` |
 | 靠 unhandledRejection 继续提供服务 | 进程状态已不确定 | 记录后优雅退出，由守护进程重启 |
 
 <StepBox title='异常类型、错误因果与异步栈 · 排查顺序' :steps='[{"title":"排查：包装异常时丢掉原始错误","body":"根因：只 new Error(&#39;失败&#39;) 不传 cause。修正：用 { cause } 保留，日志里打完整链。"},{"title":"排查：自定义错误 instanceof 失效","body":"根因：没设置 name/原型，或编译目标过低。修正：显式 super、设置 name，必要时 Object.setPrototypeOf。"},{"title":"排查：靠 unhandledRejection 继续提供服务","body":"根因：进程状态已不确定。修正：记录后优雅退出，由守护进程重启。"}]' startLabel='从第一步开始' />
@@ -118,7 +118,7 @@ Error 自带 name/message/stack；ES2022 起支持 { cause } 保留原始异常�
 
 ## 按可重试性给错误分类
 
-自定义错误类要显式 super(message, options)、设置 name 与 code，并在低编译目标下修复原型链，否则 instanceof 会失效。分类建议按可重试性：4xx/校验失败不可重试，5xx/ETIMEDOUT/ECONNRESET 可重试，TypeError 是编程错误要修代码，EMFILE/OOM 要告警扩容。
+自定义错误类要显式 `super(message, options)`、设置 name 与 code，并在低编译目标下修复原型链，否则 instanceof 会失效。分类建议按可重试性：4xx/校验失败不可重试，5xx/ETIMEDOUT/ECONNRESET 可重试，TypeError 是编程错误要修代码，EMFILE/OOM 要告警扩容。
 
 「捕获到 uncaughtException 后更合理的做法是？」的正确答案是「记录、清理、优雅退出并让守护进程重启」：未捕获异常意味着进程状态可能已被破坏，继续服务风险更高。
 
@@ -126,9 +126,9 @@ Error 自带 name/message/stack；ES2022 起支持 { cause } 保留原始异常�
 
 进程级兜底的动作顺序是记录结构化日志、把就绪探针置失败停止接流、排空在途连接、以非零码退出，由守护进程重启。不要在 uncaughtException 里尝试恢复业务状态——进程状态已不可信，继续服务只会把不确定放大。
 
-「进阶：给重试加错误分类」要验证的是：写一个只重试可重试错误的 retry(fn, times)，并保留最后一次的 cause。动手时把 「按 err.code 判断」、「退避加抖动」 作为观察点。错误分类是重试策略的前提；对不可重试错误重试只会放大故障。
+「进阶：给重试加错误分类」要验证的是：写一个只重试可重试错误的 `retry(fn, times)`，并保留最后一次的 cause。动手时把 「按 `err.code` 判断」、「退避加抖动」 作为观察点。错误分类是重试策略的前提；对不可重试错误重试只会放大故障。
 
-「基础：写可分类的错误类」要验证的是：实现 ValidationError 与 UpstreamError，都继承 Error 且 instanceof 正常，并各带一个 code。动手时把 「设置 name」、「super(message, { cause })」 作为观察点。name/code 让日志聚合与告警规则能按类型区分，而不是按 message 文本匹配。
+「基础：写可分类的错误类」要验证的是：实现 ValidationError 与 UpstreamError，都继承 Error 且 instanceof 正常，并各带一个 code。动手时把 「设置 name」、「`super(message, { cause })`」 作为观察点。name/code 让日志聚合与告警规则能按类型区分，而不是按 message 文本匹配。
 
 验证 cause 链：抛一个带 cause 的错误并打印 name/code/cause.message，再检查 instanceof 是否正确。自定义错误类若没设 name 或修复原型链，日志聚合会立刻失准。
 
@@ -151,7 +151,7 @@ Error 自带 name/message/stack；ES2022 起支持 { cause } 保留原始异常�
 
 先把「错误链」的范围划清楚：通过 cause 把多层包装的异常串起来，排障时能从表层现象一路追到根因。后面凡是用到这个词的判断，都以此处定义为准。
 
-「new Error('外层', { cause }) 里的 cause 用来解决什么？」的正确答案是「保留被包装的原始异常，便于定位根因」：错误链是排障时最关键的信息，包装时丢弃会造成「只有现象没有原因」。
+「new `Error('外层', { cause })` 里的 cause 用来解决什么？」的正确答案是「保留被包装的原始异常，便于定位根因」：错误链是排障时最关键的信息，包装时丢弃会造成「只有现象没有原因」。
 
 「靠 unhandledRejection 继续提供服务」的根因：进程状态已不确定。记录后优雅退出，由守护进程重启。
 
@@ -161,11 +161,11 @@ Error 自带 name/message/stack；ES2022 起支持 { cause } 保留原始异常�
 
 本讲的核心结论：用 { cause } 保留原始异常，包装时不丢根因；自定义错误类要设 name / code 并修复原型链；async 栈由引擎拼接，定时器回调里的抛错属于另一个栈；unhandledRejection / uncaughtException 只做记录与优雅退出。
 
-把错误与可观测连起来：结构化日志带 err.code 与 traceId，Sentry 按 fingerprint 聚合，指标按错误类型分标签。三者共享同一套分类，故障复盘时才能对上。
+把错误与可观测连起来：结构化日志带 `err.code` 与 traceId，Sentry 按 fingerprint 聚合，指标按错误类型分标签。三者共享同一套分类，故障复盘时才能对上。
 
 收束时把异步边界与进程兜底连起来：await 链用 catch，回调链用 error 事件，未处理分支交给 unhandledRejection；兜底只记录与退出，不恢复状态。四类通道各有位置。
 
-动手验证时，「进阶：给重试加错误分类」对应的是：写一个只重试可重试错误的 retry(fn, times)，并保留最后一次的 cause。
+动手验证时，「进阶：给重试加错误分类」对应的是：写一个只重试可重试错误的 `retry(fn, times)`，并保留最后一次的 cause。
 
 <KnowledgeCard title='第 014 讲 · 一页纸速记' :points='["用 { cause } 保留原始异常，包装时不丢根因","自定义错误类要设 name / code 并修复原型链","async 栈由引擎拼接，定时器回调里的抛错属于另一个栈","unhandledRejection / uncaughtException 只做记录与优雅退出"]' :pitfalls='["包装异常时丢掉原始错误","自定义错误 instanceof 失效","靠 unhandledRejection 继续提供服务"]' summary='错误设计就绪，语言地基可以用一个真正的实现收束：手写 Promise。' />
 

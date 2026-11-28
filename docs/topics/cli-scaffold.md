@@ -22,7 +22,7 @@ description: commander、inquirer、模板下载、进度样式与发布到 npm
 
 ### 1. npm scripts、生命周期与 bin 全局指令
 
-npm scripts 的价值在于「所有工具都认识同一个入口」：编辑器、CI、钩子调用的是同一条命令。bin 则把入口从项目内提升到系统 PATH，解析靠 package.json 的 bin 字段与 npm 创建的链接，和 Node 模块解析是两套机制。
+npm scripts 的价值在于「所有工具都认识同一个入口」：编辑器、CI、钩子调用的是同一条命令。bin 则把入口从项目内提升到系统 PATH，解析靠 `package.json` 的 bin 字段与 npm 创建的链接，和 Node 模块解析是两套机制。
 
 这一点的完整推导、可运行示例与边界条件见[第 022 讲](/runtime/scripts-bin)。
 
@@ -68,10 +68,10 @@ console.log('生命周期示意: prebuild -> build -> postbuild')
 | --- | --- | --- |
 | scripts 里写 shell 专属语法，Windows 上失败 | 跨平台 shell 差异 | 改用 Node 脚本或 cross-env 之类工具 |
 | bin 命令安装了却执行不了 | 缺 shebang 或文件未被发布 | 首行加 #!/usr/bin/env node，检查 files 白名单 |
-| 把全部逻辑写进 cli.mjs | 核心逻辑无法被 import 与测试 | 拆出 src/core.mjs，CLI 只做 I/O 与退出码 |
+| 把全部逻辑写进 `cli.mjs` | 核心逻辑无法被 import 与测试 | 拆出 src/core.mjs，CLI 只做 I/O 与退出码 |
 | 用 readFile 读整个日志 | 内存随文件大小线性增长 | 改用 createReadStream + for await |
 | 用 setInterval 做耗时不确定的任务 | 回调堆积、漂移甚至重入 | 改递归 setTimeout 或任务队列 |
-| 守护定时器阻止进程退出 | Timeout 仍是引用中的活跃句柄 | unref() 或退出流程里 clearTimeout |
+| 守护定时器阻止进程退出 | Timeout 仍是引用中的活跃句柄 | `unref()` 或退出流程里 clearTimeout |
 | 直接在目标目录写文件 | 中途失败留下半个项目 | 临时目录 + rename |
 | 把逻辑全写进 bin | 无法测试与复用 | 拆核心模块 |
 

@@ -20,7 +20,7 @@ Fastify 把 JSON Schema 放在核心位置：同一份 schema 既做入参校验
 
 ## schema 先写，handler 后写
 
-为什么 Fastify 要你先写 schema 再写 handler？为什么响应序列化能比 JSON.stringify 更快？钩子和 Express 中间件有什么不同？
+为什么 Fastify 要你先写 schema 再写 handler？为什么响应序列化能比 `JSON.stringify` 更快？钩子和 Express 中间件有什么不同？
 
 Fastify 把 JSON Schema 放在核心位置：同一份契约既做入参校验，又用于预编译响应序列化器。契约先行，本质是把不确定性挡在热路径之外。
 
@@ -28,7 +28,7 @@ Fastify 把 JSON Schema 放在核心位置：同一份契约既做入参校验�
 
 填空处要补的是 `schema`。把请求与响应契约挂到路由上。它同时驱动入参校验、文档生成与响应序列化。
 
-不写 response schema 就退回通用 JSON.stringify，性能优势打折；写得太宽（additionalProperties: true）也拿不到收益。为核心接口补精确 schema，是这一层最实际的优化动作。
+不写 response schema 就退回通用 `JSON.stringify`，性能优势打折；写得太宽（additionalProperties: true）也拿不到收益。为核心接口补精确 schema，是这一层最实际的优化动作。
 
 **用 schema 表达一次校验与序列化**
 
@@ -97,7 +97,7 @@ Fastify 的钩子按明确阶段划分（onRequest、preValidation、preHandler�
 
 校验失败在 handler 之前返回 400，非法数据不会进业务层；已知输出形状时序列化器可以提前生成只处理固定字段的代码，省去通用对象遍历。生命周期钩子阶段由框架固定，顺序可预测。
 
-通用 JSON.stringify 需要遍历对象、逐个判断类型；已知输出形状时，序列化器可以提前生成一段只处理固定字段的代码。这类优化的前提是「契约先行」——用 schema 把不确定性挡在边界外，才换来热路径上的确定性。
+通用 `JSON.stringify` 需要遍历对象、逐个判断类型；已知输出形状时，序列化器可以提前生成一段只处理固定字段的代码。这类优化的前提是「契约先行」——用 schema 把不确定性挡在边界外，才换来热路径上的确定性。
 
 「把钩子当中间件随意排序」的根因：阶段由框架固定，顺序不如预期。按生命周期选对应钩子。
 
@@ -129,7 +129,7 @@ schema 还能生成 OpenAPI 文档与客户端类型，把「文档与实现漂�
 
 ## 为分页接口写 querystring schema
 
-关于「示例中 validate({ name: 'Ada', age: 36 }) 返回？」，先自己给出判断再往下看：两个字段都满足 schema 约束，没有校验错误。
+关于「示例中 `validate({ name: 'Ada', age: 36 })` 返回？」，先自己给出判断再往下看：两个字段都满足 schema 约束，没有校验错误。
 
 「Fastify 的 response schema 主要带来？」的正确答案是「预编译序列化器，减少通用遍历」：形状已知才能跳过通用对象遍历。
 
@@ -137,7 +137,7 @@ schema 还能生成 OpenAPI 文档与客户端类型，把「文档与实现漂�
 
 验证 response schema：写与不写两种配置对比序列化耗时；写得太宽也拿不到收益。
 
-「进阶：对比序列化开销」要验证的是：对固定形状对象分别用 JSON.stringify 与预编译思路做基准，说明差异来源。动手时把 「预热 JIT」、「多轮取中位数」 作为观察点。预编译把通用遍历换成固定字段拼接，代价是失去灵活性。
+「进阶：对比序列化开销」要验证的是：对固定形状对象分别用 `JSON.stringify` 与预编译思路做基准，说明差异来源。动手时把 「预热 JIT」、「多轮取中位数」 作为观察点。预编译把通用遍历换成固定字段拼接，代价是失去灵活性。
 
 **在本机复现这一讲**
 

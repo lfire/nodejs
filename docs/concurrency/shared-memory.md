@@ -21,7 +21,7 @@ SharedArrayBuffer 让多条线程看到同一块内存，性能很好，但也�
 
 SharedArrayBuffer 让线程看到同一块内存，也把数据竞争带进 JS。普通 ++ 是读改写三步，交错执行会丢失更新。
 
-四个 worker 各对同一个计数器加一百万次，结果会等于四百万吗？为什么需要 Atomics.add 而不是 ++？Atomics.wait 又适合什么场景？
+四个 worker 各对同一个计数器加一百万次，结果会等于四百万吗？为什么需要 `Atomics.add` 而不是 ++？`Atomics.wait` 又适合什么场景？
 
 **共享内存与竞争**
 
@@ -63,13 +63,13 @@ if (isMainThread) {
 
 ## 读-改-写三步被线程交错
 
-普通 ++ 是读-改-写三步，多线程交错会丢失更新：两个线程都读到同一个旧值再各自写回，结果只加了一次。Atomics.add 把这三步合成不可分割的操作，Atomics.load/store 保证可见性，Atomics.compareExchange 提供 CAS。
+普通 ++ 是读-改-写三步，多线程交错会丢失更新：两个线程都读到同一个旧值再各自写回，结果只加了一次。`Atomics.add` 把这三步合成不可分割的操作，Atomics.load/store 保证可见性，`Atomics.compareExchange` 提供 CAS。
 
-Atomics.add 等提供不可分割的读改写与顺序一致的内存序；load/store 管可见性，compareExchange 做 CAS，wait/notify 做阻塞等待（主线程不允许 wait）。原子操作有额外成本且阻止部分优化。
+`Atomics.add` 等提供不可分割的读改写与顺序一致的内存序；load/store 管可见性，compareExchange 做 CAS，wait/notify 做阻塞等待（主线程不允许 wait）。原子操作有额外成本且阻止部分优化。
 
 「为什么跨线程 v[0]++ 不安全？」的正确答案是「读-改-写三步可能被其它线程交错」：交错执行会让两次更新基于同一个旧值。
 
-「用普通 ++ 做跨线程计数」的根因：读改写交错导致丢失更新。用 Atomics.add。
+「用普通 ++ 做跨线程计数」的根因：读改写交错导致丢失更新。用 `Atomics.add`。
 
 动手验证时，「基础：验证丢失更新」对应的是：用普通 ++ 让 4 个 worker 各加 20000 次，重复跑几次记录结果分布。
 
@@ -87,11 +87,11 @@ Atomics.add 等提供不可分割的读改写与顺序一致的内存序；load/
 
 原子性与可见性不是一回事：原子性保证操作不被打断，内存序保证其它线程何时看到改动。JS 的 Atomics 提供顺序一致的语义，代价是阻止部分编译器优化；因此只适合计数器、标志位、无锁结构这类小数据同步。
 
-验证原子性可以跑一个对照实验：四个 worker 各对共享计数器加 20000 次，分别用 v[0]++ 与 Atomics.add，重复几次看结果分布。前者通常小于期望值，后者恒定等于期望值，差异就是数据竞争的直接证据。
+验证原子性可以跑一个对照实验：四个 worker 各对共享计数器加 20000 次，分别用 v[0]++ 与 `Atomics.add`，重复几次看结果分布。前者通常小于期望值，后者恒定等于期望值，差异就是数据竞争的直接证据。
 
 SharedArrayBuffer 的安全边界也值得记：浏览器里需要跨源隔离（COOP/COEP）才可用，Node 里没有这个限制。Spectre 之后共享内存的能力被收紧，说明「能共享」本身就是一个需要显式授权的能力。
 
-把原子性与可见性分开记：Atomics.add 保证操作不可分割，load/store 保证其它线程何时看到改动。
+把原子性与可见性分开记：`Atomics.add` 保证操作不可分割，load/store 保证其它线程何时看到改动。
 
 共享内存适合计数器、标志位这类高频小数据同步，复杂对象仍用消息传递。主线程不能 wait，忙等会吃满 CPU，长临界区应改用 wait/notify。
 
@@ -100,11 +100,11 @@ SharedArrayBuffer 的安全边界也值得记：浏览器里需要跨源隔离�
 
 「Atomics 常用操作」按「操作」划分：add / sub 对应 原子增减；load / store 对应 保证可见性的读写；compareExchange 对应 CAS 无锁更新。后面几项同样落在这套划分里：wait / notify 对应 阻塞等待与唤醒。最后一列「备注」依次是 计数器、序号分配；配合内存序；实现自旋锁/状态机；主线程不能 wait。
 
-「Atomics.compareExchange 的典型用途是？」的正确答案是「CAS 实现无锁状态更新」：比较并交换是构建自旋锁与状态机的原子原语。
+「`Atomics.compareExchange` 的典型用途是？」的正确答案是「CAS 实现无锁状态更新」：比较并交换是构建自旋锁与状态机的原子原语。
 
-关于「四个 worker 各用 Atomics.add 加 20000 次，结果是？」，先自己给出判断再往下看：原子操作保证每次加一都不可丢失，结果与线程调度无关。
+关于「四个 worker 各用 `Atomics.add` 加 20000 次，结果是？」，先自己给出判断再往下看：原子操作保证每次加一都不可丢失，结果与线程调度无关。
 
-验证对照：四个 worker 各加 20000 次，分别用普通 ++ 与 Atomics.add，重复几轮观察结果分布。
+验证对照：四个 worker 各加 20000 次，分别用普通 ++ 与 `Atomics.add`，重复几轮观察结果分布。
 
 动手验证时，「进阶：用 CAS 实现自旋锁」对应的是：用 compareExchange 保护一段临界区，统计等待次数并说明忙等的代价。
 
@@ -117,7 +117,7 @@ Atomics.add/sub/compareExchange 做原子运算，Atomics.load/store 保证可�
 
 Atomics.wait/notify 可做阻塞等待，但主线程不允许 wait（会卡住事件循环）。忙等自旋会吃满 CPU，临界区较长的场景应改用 wait/notify 或退回消息传递。
 
-「在主线程 Atomics.wait」的根因：主线程不允许阻塞等待。只在 worker 里 wait。
+「在主线程 `Atomics.wait`」的根因：主线程不允许阻塞等待。只在 worker 里 wait。
 
 关于「共享内存与竞争」：SAB 是可在 worker 间共享的线性内存视图，TypedArray 在上面读写。
 
@@ -125,8 +125,8 @@ Atomics.wait/notify 可做阻塞等待，但主线程不允许 wait（会卡住�
 
 | 现象 | 真正的原因 | 怎么改 |
 | --- | --- | --- |
-| 用普通 ++ 做跨线程计数 | 读改写交错导致丢失更新 | 用 Atomics.add |
-| 在主线程 Atomics.wait | 主线程不允许阻塞等待 | 只在 worker 里 wait |
+| 用普通 ++ 做跨线程计数 | 读改写交错导致丢失更新 | 用 `Atomics.add` |
+| 在主线程 `Atomics.wait` | 主线程不允许阻塞等待 | 只在 worker 里 wait |
 | 把复杂对象序列化进 SAB | 需要自己管布局与生命周期 | 复杂数据仍用 postMessage |
 
 
@@ -134,7 +134,7 @@ Atomics.wait/notify 可做阻塞等待，但主线程不允许 wait（会卡住�
 
 「把复杂对象序列化进 SAB」的根因：需要自己管布局与生命周期。复杂数据仍用 postMessage。
 
-「进阶：用 CAS 实现自旋锁」要验证的是：用 compareExchange 保护一段临界区，统计等待次数并说明忙等的代价。动手时把 「状态 0 空闲 1 占用」、「用 Atomics.wait 避免忙等」 作为观察点。自旋锁适合临界区极短的场景，长临界区应改用 wait/notify。
+「进阶：用 CAS 实现自旋锁」要验证的是：用 compareExchange 保护一段临界区，统计等待次数并说明忙等的代价。动手时把 「状态 0 空闲 1 占用」、「用 `Atomics.wait` 避免忙等」 作为观察点。自旋锁适合临界区极短的场景，长临界区应改用 wait/notify。
 
 「基础：验证丢失更新」要验证的是：用普通 ++ 让 4 个 worker 各加 20000 次，重复跑几次记录结果分布。动手时把 「结果通常小于期望」、「多跑几轮观察波动」 作为观察点。与原子版对比，能直观看到竞争带来的正确性损失。
 
@@ -157,7 +157,7 @@ Atomics.wait/notify 可做阻塞等待，但主线程不允许 wait（会卡住�
 
 原子性解决「操作不可分割」，可见性解决「改动何时被别的线程看到」，两者不是一回事。Atomics 在 JS 里提供顺序一致的内存序，代价是阻止部分优化；因此共享内存适合高频小数据同步，而不是替代消息队列传递复杂对象。
 
-本讲的核心结论：SAB 让线程共享同一块内存，也引入数据竞争；普通 ++ 会丢失更新，Atomics.add 保证原子性；load/store 管可见性，compareExchange 管 CAS，wait/notify 管阻塞；共享内存适合小数据同步，复杂对象仍用消息传递。
+本讲的核心结论：SAB 让线程共享同一块内存，也引入数据竞争；普通 ++ 会丢失更新，`Atomics.add` 保证原子性；load/store 管可见性，compareExchange 管 CAS，wait/notify 管阻塞；共享内存适合小数据同步，复杂对象仍用消息传递。
 
 收束时把共享内存与第 56 讲 worker 通信、第 89 讲分布式锁连起来：进程内用 Atomics，跨进程用 Redis 锁。
 

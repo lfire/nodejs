@@ -5,7 +5,7 @@ description: 能实现自定义可迭代对象与惰性数据管道；JavaScript
 
 # 第 011 讲 · 迭代协议、生成器与惰性求值
 
-地基页见过的 for...of、数组展开与解构，再加上生成器，背后是同一个协议：对象只要提供 Symbol.iterator 并返回一个迭代器，就能被所有消费端统一处理。这一讲把迭代协议与生成器的惰性语义讲透，因为流、异步迭代与分页处理都建立在这层抽象上。
+地基页见过的 for...of、数组展开与解构，再加上生成器，背后是同一个协议：对象只要提供 `Symbol.iterator` 并返回一个迭代器，就能被所有消费端统一处理。这一讲把迭代协议与生成器的惰性语义讲透，因为流、异步迭代与分页处理都建立在这层抽象上。
 
 <StageHeader stage='JavaScript 语言地基' level='基础' time='45 分钟' goal='能实现自定义可迭代对象与惰性数据管道' prereq='第 007 讲' />
 
@@ -20,17 +20,17 @@ description: 能实现自定义可迭代对象与惰性数据管道；JavaScript
 
 ## for...of 背后只认识一个 next()
 
-地基页见过的 for...of、数组展开与解构看起来各不相关，背后却共用一份协议：对象只要提供 Symbol.iterator 并返回一个带 next() 的迭代器，就能被所有消费端统一处理。生成器同时实现两者，还在 yield 处保留整个执行上下文。先建立「按需拉取」的直觉，后面读流与异步迭代会顺很多。
+地基页见过的 for...of、数组展开与解构看起来各不相关，背后却共用一份协议：对象只要提供 `Symbol.iterator` 并返回一个带 `next()` 的迭代器，就能被所有消费端统一处理。生成器同时实现两者，还在 yield 处保留整个执行上下文。先建立「按需拉取」的直觉，后面读流与异步迭代会顺很多。
 
 一个百万行的日志文件不可能先读进数组再遍历。你需要的不是更快的循环，而是「要一行给一行」的拉取模型——这正是迭代器与生成器提供的东西。
 
-「三种抽象」按「概念」划分：可迭代对象 对应 Symbol.iterator()；迭代器 对应 next() -&gt; { value, done }；生成器 对应 上面两者 + return/throw。最后一列「谁在消费」依次是 for...of、展开、解构、Array.from；循环内部、流的读取端；惰性管道、状态机、协程式写法。
+「三种抽象」按「概念」划分：可迭代对象 对应 `Symbol.iterator()`；迭代器 对应 `next()` -&gt; { value, done }；生成器 对应 上面两者 + return/throw。最后一列「谁在消费」依次是 for...of、展开、解构、`Array.from`；循环内部、流的读取端；惰性管道、状态机、协程式写法。
 
-迭代协议只要求两件事：对象有 Symbol.iterator 并返回一个迭代器，迭代器有 next() 返回 { value, done }。生成器同时实现两者，还额外支持 return() 与 throw()。for...of 在 break、throw 或 return 提前退出时会调用 return()，这给了 finally 释放资源的机会。
+迭代协议只要求两件事：对象有 `Symbol.iterator` 并返回一个迭代器，迭代器有 `next()` 返回 { value, done }。生成器同时实现两者，还额外支持 `return()` 与 `throw()`。for...of 在 break、throw 或 return 提前退出时会调用 `return()`，这给了 finally 释放资源的机会。
 
-迭代协议把「数据从哪来」与「怎么处理」解耦：消费端只认识 next()，生产端可以是数组、文件行、网络帧或无限序列。Node 的 Readable 在异步版本里沿用了同样的拉取思路，区别只是 next() 返回 Promise，即 async iterator。
+迭代协议把「数据从哪来」与「怎么处理」解耦：消费端只认识 `next()`，生产端可以是数组、文件行、网络帧或无限序列。Node 的 Readable 在异步版本里沿用了同样的拉取思路，区别只是 `next()` 返回 Promise，即 async iterator。
 
-填空处要补的是 `yield`。在函数体内产出一个值并暂停执行。yield 会保留局部变量与执行位置，下一次 next() 从原处继续，这正是惰性语义的来源。
+填空处要补的是 `yield`。在函数体内产出一个值并暂停执行。yield 会保留局部变量与执行位置，下一次 `next()` 从原处继续，这正是惰性语义的来源。
 
 **手写可迭代对象与惰性管道**
 
@@ -69,8 +69,8 @@ for (const v of withCleanup()) { if (v === 1) break }
 
 | 概念 | 必须提供 | 谁在消费 |
 | --- | --- | --- |
-| 可迭代对象 | Symbol.iterator() | for...of、展开、解构、Array.from |
-| 迭代器 | next() -&gt; { value, done } | 循环内部、流的读取端 |
+| 可迭代对象 | `Symbol.iterator()` | for...of、展开、解构、`Array.from` |
+| 迭代器 | `next()` -&gt; { value, done } | 循环内部、流的读取端 |
 | 生成器 | 上面两者 + return/throw | 惰性管道、状态机、协程式写法 |
 
 
@@ -78,7 +78,7 @@ for (const v of withCleanup()) { if (v === 1) break }
 
 **可迭代、迭代器、可关闭**
 
-可迭代对象有 Symbol.iterator；迭代器有 next() 返回 { value, done }；生成器同时实现两者，并支持 return/throw 提前收尾。for...of 会在 break 时调用 return()，让资源有机会释放。
+可迭代对象有 `Symbol.iterator`；迭代器有 `next()` 返回 { value, done }；生成器同时实现两者，并支持 return/throw 提前收尾。for...of 会在 break 时调用 `return()`，让资源有机会释放。
 
 
 ### 惰性与组合
@@ -89,7 +89,7 @@ for (const v of withCleanup()) { if (v === 1) break }
 
 ## 惰性求值为什么与数据总量无关
 
-生成器只在被拉取时执行，yield 暂停、next() 恢复，因此一次只持有一个值；yield* 可以把多个生成器串成管道，内存与数据总量无关。for...of 在提前 break 时会调用迭代器的 return()，让 finally 里的清理有机会执行。数组、Readable 流、异步迭代器都是同一模型的不同实例。
+生成器只在被拉取时执行，yield 暂停、`next()` 恢复，因此一次只持有一个值；yield* 可以把多个生成器串成管道，内存与数据总量无关。for...of 在提前 break 时会调用迭代器的 `return()`，让 finally 里的清理有机会执行。数组、Readable 流、异步迭代器都是同一模型的不同实例。
 
 「一次性数组 vs 惰性管道」不是两种可以互换的写法：数组这一侧，峰值内存与数据总量成正比；生成器这一侧，一次只持有一行，且取够三个就停止生产。
 
@@ -101,38 +101,38 @@ for (const v of withCleanup()) { if (v === 1) break }
 
 「生成器相比数组管道最大的优势是？」的正确答案是「惰性求值，峰值内存与数据总量无关」：它一次只处理一个值，且下游可以提前停止上游生产。
 
-「管道里意外全量缓冲」的根因：某一步用了 [...iterable] 或 Array.from。保持每一步都是 yield 转发。
+「管道里意外全量缓冲」的根因：某一步用了 [...iterable] 或 `Array.from`。保持每一步都是 yield 转发。
 
-把协议推广到工程：自定义分页拉取器可以实现 Symbol.asyncIterator，让调用方用统一的 for await 消费；测试里可以用一个生成固定序列的可迭代对象替代真实文件流。协议的价值在于消费端只认识 next()，生产端可以是内存、文件、网络或无限序列。
+把协议推广到工程：自定义分页拉取器可以实现 `Symbol.asyncIterator`，让调用方用统一的 for await 消费；测试里可以用一个生成固定序列的可迭代对象替代真实文件流。协议的价值在于消费端只认识 `next()`，生产端可以是内存、文件、网络或无限序列。
 
 **常见错因与修正**
 
 | 现象 | 真正的原因 | 怎么改 |
 | --- | --- | --- |
-| 把生成器当数组重复遍历 | 迭代器是单次消费，用完 done 恒为 true | 每次遍历重新调用 Symbol.iterator() |
-| break 后资源没释放 | 忘记在 finally 里清理 | 把清理放进生成器的 finally，for...of 会调用 return() |
-| 管道里意外全量缓冲 | 某一步用了 [...iterable] 或 Array.from | 保持每一步都是 yield 转发 |
+| 把生成器当数组重复遍历 | 迭代器是单次消费，用完 done 恒为 true | 每次遍历重新调用 `Symbol.iterator()` |
+| break 后资源没释放 | 忘记在 finally 里清理 | 把清理放进生成器的 finally，for...of 会调用 `return()` |
+| 管道里意外全量缓冲 | 某一步用了 [...iterable] 或 `Array.from` | 保持每一步都是 yield 转发 |
 
 
 ## 用生成器写一条逐行读取管道
 
-示例先给 range 对象加 Symbol.iterator 让它能被展开，再用 take(map(range, ...)) 组一条惰性管道，最后用 for...of 提前 break 触发 finally 释放资源。三处输出分别验证可迭代、惰性与关闭语义。
+示例先给 range 对象加 `Symbol.iterator` 让它能被展开，再用 take(map(range, ...)) 组一条惰性管道，最后用 for...of 提前 break 触发 finally 释放资源。三处输出分别验证可迭代、惰性与关闭语义。
 
-「for...of 在 break 时会对生成器做什么？」的正确答案是「调用迭代器的 return()，触发 finally」：这是生成器能做资源清理的关键机制。
+「for...of 在 break 时会对生成器做什么？」的正确答案是「调用迭代器的 `return()`，触发 finally」：这是生成器能做资源清理的关键机制。
 
-「break 后资源没释放」的根因：忘记在 finally 里清理。把清理放进生成器的 finally，for...of 会调用 return()。
+「break 后资源没释放」的根因：忘记在 finally 里清理。把清理放进生成器的 finally，for...of 会调用 `return()`。
 
-「把生成器当数组重复遍历」的根因：迭代器是单次消费，用完 done 恒为 true。每次遍历重新调用 Symbol.iterator()。
+「把生成器当数组重复遍历」的根因：迭代器是单次消费，用完 done 恒为 true。每次遍历重新调用 `Symbol.iterator()`。
 
 关于「[...take(map(range, x =&gt; x * x), 3)] 的结果是？」，先自己给出判断再往下看：take 取满三个后 return，map/range 都随之停止，平方值只计算了前三个。
 
-「进阶：给管道加资源清理」要验证的是：写一个逐行读取的生成器，在 finally 里关闭文件句柄，验证 break 时会触发。动手时把 「用 fs.openSync / readline 模拟」、「重点验证 finally」 作为观察点。提前退出时 for...of 调用 return()，finally 保证句柄不泄漏。
+「进阶：给管道加资源清理」要验证的是：写一个逐行读取的生成器，在 finally 里关闭文件句柄，验证 break 时会触发。动手时把 「用 `fs.openSync` / readline 模拟」、「重点验证 finally」 作为观察点。提前退出时 for...of 调用 `return()`，finally 保证句柄不泄漏。
 
-「基础：实现自定义可迭代」要验证的是：给一个对象加 Symbol.iterator，让它能被展开与 for...of 消费。动手时把 「方法名要写成计算属性」、「别忘了 return { value, done }」 作为观察点。生成器方法同时返回迭代器，是最简洁的实现方式。
+「基础：实现自定义可迭代」要验证的是：给一个对象加 `Symbol.iterator`，让它能被展开与 for...of 消费。动手时把 「方法名要写成计算属性」、「别忘了 return { value, done }」 作为观察点。生成器方法同时返回迭代器，是最简洁的实现方式。
 
 把生成器用到测试：用生成固定序列的可迭代对象替代真实文件流，单测不需要造临时文件；用 yield* 组合多个数据源，验证管道在提前 break 时能正确关闭。
 
-动手验证时，「基础：实现自定义可迭代」对应的是：给一个对象加 Symbol.iterator，让它能被展开与 for...of 消费。
+动手验证时，「基础：实现自定义可迭代」对应的是：给一个对象加 `Symbol.iterator`，让它能被展开与 for...of 消费。
 
 <Exercise title='基础：实现自定义可迭代' task='给一个对象加 Symbol.iterator，让它能被展开与 for...of 消费。' :hints='["方法名要写成计算属性","别忘了 return { value, done }"]' solution='const o = { *[Symbol.iterator]() { yield &#39;a&#39;; yield &#39;b&#39; } }\nconsole.log([...o])' explain='生成器方法同时返回迭代器，是最简洁的实现方式。' />
 
@@ -149,19 +149,19 @@ for (const v of withCleanup()) { if (v === 1) break }
 
 ## async iterator 是同一模型的异步版
 
-常见陷阱值得单列：迭代器是单次消费的，展开过一次再遍历就得到空；在管道里误用 [...iterable] 或 Array.from 会瞬间把所有数据拉进内存；generator 的 return() 若没在 finally 里清理，提前 break 会留下句柄。异步迭代还要处理 for await 里的错误传播。
+常见陷阱值得单列：迭代器是单次消费的，展开过一次再遍历就得到空；在管道里误用 [...iterable] 或 `Array.from` 会瞬间把所有数据拉进内存；generator 的 `return()` 若没在 finally 里清理，提前 break 会留下句柄。异步迭代还要处理 for await 里的错误传播。
 
-验证单次消费：把同一个生成器展开两次，观察第二次为空；再重新调用 Symbol.iterator 得到新迭代器，恢复遍历。这个实验能避免「迭代器怎么突然没数据了」这类困惑。
+验证单次消费：把同一个生成器展开两次，观察第二次为空；再重新调用 `Symbol.iterator` 得到新迭代器，恢复遍历。这个实验能避免「迭代器怎么突然没数据了」这类困惑。
 
-处理百万行日志时不要先读成数组再 map，那会让峰值内存与文件总量成正比。保持每一段都是 yield 转发，下游取够就停，上游自然停止生产。要注意迭代器是单次消费的，重复遍历必须重新调用 Symbol.iterator；在管道里误用展开或 Array.from 会悄悄把惰性全毁掉。
+处理百万行日志时不要先读成数组再 map，那会让峰值内存与文件总量成正比。保持每一段都是 yield 转发，下游取够就停，上游自然停止生产。要注意迭代器是单次消费的，重复遍历必须重新调用 `Symbol.iterator`；在管道里误用展开或 `Array.from` 会悄悄把惰性全毁掉。
 
-本讲的核心结论：可迭代提供 Symbol.iterator，迭代器提供 next()，生成器两者兼备；生成器惰性求值，一次只持有一个值；for...of 提前退出会调用 return()，finally 可用于释放资源；async iterator 是同一模型在异步 IO 上的版本。
+本讲的核心结论：可迭代提供 `Symbol.iterator`，迭代器提供 `next()`，生成器两者兼备；生成器惰性求值，一次只持有一个值；for...of 提前退出会调用 `return()`，finally 可用于释放资源；async iterator 是同一模型在异步 IO 上的版本。
 
 迭代协议是后面 Stream、异步迭代与背压的语言基础。下一讲把它推到异步：Promise 状态机。
 
-把惰性模型和流连起来：Readable 的异步迭代器就是「按需 next()」在 IO 上的版本，背压是「下游没拉取就别生产」。两者是同一协议在不同抽象层上的体现。
+把惰性模型和流连起来：Readable 的异步迭代器就是「按需 `next()`」在 IO 上的版本，背压是「下游没拉取就别生产」。两者是同一协议在不同抽象层上的体现。
 
-收束时把迭代协议和后面的 async iterator、Readable、分页游标串起来：消费端只认识 next()，生产端可以是内存、文件、网络或无限序列。协议的价值正是这层解耦。
+收束时把迭代协议和后面的 async iterator、Readable、分页游标串起来：消费端只认识 `next()`，生产端可以是内存、文件、网络或无限序列。协议的价值正是这层解耦。
 
 <KnowledgeCard title='第 011 讲 · 一页纸速记' :points='["可迭代提供 Symbol.iterator，迭代器提供 next()，生成器两者兼备","生成器惰性求值，一次只持有一个值","for...of 提前退出会调用 return()，finally 可用于释放资源","async iterator 是同一模型在异步 IO 上的版本"]' :pitfalls='["把生成器当数组重复遍历","break 后资源没释放","管道里意外全量缓冲"]' summary='迭代协议是后面 Stream、异步迭代与背压的语言基础。下一讲把它推到异步：Promise 状态机。' />
 

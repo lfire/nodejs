@@ -23,13 +23,13 @@ TypeScript 接入 Node 工程的难点在配置矩阵与边界：模块系统、
 
 ### 1. 配置、编译与运行
 
-TypeScript 只做静态检查与转译，不改变 Node 的模块解析规则。module: NodeNext 的意义正是让编译器的解析行为与 Node 运行时保持一致：它读取最近的 package.json 的 type 字段来决定输出 ESM 还是 CJS，并对 import 路径的扩展名提出要求。
+TypeScript 只做静态检查与转译，不改变 Node 的模块解析规则。module: NodeNext 的意义正是让编译器的解析行为与 Node 运行时保持一致：它读取最近的 `package.json` 的 type 字段来决定输出 ESM 还是 CJS，并对 import 路径的扩展名提出要求。
 
 这一点的完整推导、可运行示例与边界条件见[第 063 讲](/engineering/typescript-setup)。
 
 ### 2. 泛型、narrowing 与声明文件
 
-静态类型约束的是「代码之间怎么调用」，运行时校验约束的是「外部数据长什么样」，两者覆盖的是不同边界。把它们混为一谈，常见后果是给 req.body 断言一个类型就以为数据合法——编译通过，线上崩在字段缺失。
+静态类型约束的是「代码之间怎么调用」，运行时校验约束的是「外部数据长什么样」，两者覆盖的是不同边界。把它们混为一谈，常见后果是给 `req.body` 断言一个类型就以为数据合法——编译通过，线上崩在字段缺失。
 
 这一点的完整推导、可运行示例与边界条件见[第 064 讲](/engineering/type-design)。
 
@@ -89,7 +89,7 @@ console.log('运行方式：tsc && node dist/index.js，或 tsx / node --experim
 | --- | --- | --- |
 | module 与 moduleResolution 不成对 | 编译器解析与运行时不一致 | 统一用 NodeNext |
 | 服务端项目里引入 DOM lib | 全局类型误导，误用浏览器 API | lib 只声明 ES 标准库，types 限定 node |
-| 给 req.body 直接 as User | 只是告诉编译器别检查，运行时仍可能缺字段 | 边界用 zod 校验再进业务层 |
+| 给 `req.body` 直接 as User | 只是告诉编译器别检查，运行时仍可能缺字段 | 边界用 zod 校验再进业务层 |
 | 公共函数依赖返回类型推断 | 重构实现时签名被悄悄改变 | 显式声明公共 API 的返回类型 |
 | ESLint 与 Prettier 都管引号 | 规则冲突、反复改写 | linter 关闭格式类规则 |
 | 只在编辑器里配格式化 | 没装插件的同事提交未格式化代码 | CI 里加 --check |

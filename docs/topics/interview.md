@@ -98,15 +98,15 @@ console.log(hold('req').call(null))
 | 把方法当回调传出去后报错 | 隐式绑定丢失，严格模式下 this 为 undefined | 用箭头函数包裹或提前 bind |
 | 实例之间共享了数组状态 | 可变对象放在原型上，被所有实例共享 | 在构造函数/字段初始化里为每实例创建 |
 | 用 try/catch 接 then 里的异常 | 异常发生在微任务，栈已不同 | 用 .catch 或 async 内 await + try/catch |
-| Promise.all 里一个失败就以为其它任务取消 | 其它 Promise 仍会继续执行 | 需要取消就配 AbortSignal |
-| 循环里逐个 await 导致超时 | 并发度被降到 1 | 分批 Promise.all 或并发池 |
+| `Promise.all` 里一个失败就以为其它任务取消 | 其它 Promise 仍会继续执行 | 需要取消就配 AbortSignal |
+| 循环里逐个 await 导致超时 | 并发度被降到 1 | 分批 `Promise.all` 或并发池 |
 | 忘记 await 导致异常丢失 | 旁路 Promise 的 rejection 无人处理 | return / await 每一条分支 |
-| 以为 setTimeout(0) 精确为 0ms | 它只是最快在下一次 timers 阶段被检查 | 需要精确时序用 hrtime 测量，不要依赖 0 |
+| 以为 `setTimeout(0)` 精确为 0ms | 它只是最快在下一次 timers 阶段被检查 | 需要精确时序用 hrtime 测量，不要依赖 0 |
 | 把 setImmediate 当成「同步之后马上」 | 它固定在 check 阶段 | 在 IO 回调里它先于 timer，在顶层不一定 |
 | 递归 nextTick 导致服务无响应 | nextTickQueue 在本轮被反复填满 | 改成 setImmediate 分批，让每轮循环都能推进 |
 | 以为 nextTick 是「下一个 tick」 | 它其实在当前操作尾部执行 | 命名误导，按「当前操作结束前」理解 |
 | 用 setInterval 做耗时不确定的任务 | 回调堆积、漂移甚至重入 | 改递归 setTimeout 或任务队列 |
-| 守护定时器阻止进程退出 | Timeout 仍是引用中的活跃句柄 | unref() 或退出流程里 clearTimeout |
+| 守护定时器阻止进程退出 | Timeout 仍是引用中的活跃句柄 | `unref()` 或退出流程里 clearTimeout |
 | 用 race 做超时就以为请求被取消 | 原任务继续执行，可能产生副作用 | 透传 AbortSignal 到 IO 层 |
 | 依赖「晚挂 catch」消除告警 | unhandledRejection 判定时机微妙 | 创建时就挂 catch，或立即 await |
 

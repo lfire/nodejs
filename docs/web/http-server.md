@@ -23,7 +23,7 @@ description: 能不用框架实现路由分发与多种响应类型；Web 服务
 
 同一个 URL 用 GET 和 POST 访问要怎么分开处理？404 与 405 有什么区别？为什么响应头要在 writeHead 之前决定？
 
-路由表用 Map&lt;`${method} ${path}`, handler&gt; 比一串 if 容易扩展；路径解析用 new URL(req.url, base).pathname 而不是字符串 split，能正确处理查询串与编码。404 与 405 语义不同，后者要带 Allow 头。
+路由表用 Map&lt;`${method} ${path}`, handler&gt; 比一串 if 容易扩展；路径解析用 new `URL(req.url, base)`.pathname 而不是字符串 split，能正确处理查询串与编码。404 与 405 语义不同，后者要带 Allow 头。
 
 **原生路由、方法与错误边界**
 
@@ -72,13 +72,13 @@ server.close()
 
 ## method + path 的路由表
 
-按 method + path 查路由表，路径存在但方法不支持返回 405 并带 Allow 头；res.writeHead 一旦发出就不能再改头。异步 handler 必须 await，否则错误逃出统一 try/catch。
+按 method + path 查路由表，路径存在但方法不支持返回 405 并带 Allow 头；`res.writeHead` 一旦发出就不能再改头。异步 handler 必须 await，否则错误逃出统一 try/catch。
 
-「原生服务器要点」按「环节」划分：路径解析 对应 new URL(req.url, base).pathname；方法分发 对应 Map&lt;`${method} ${path}`, handler&gt;；响应头 对应 writeHead 前决定。后面几项同样落在这套划分里：错误 对应 统一 try/catch + 500。最后一列「易错」依次是 直接字符串 split 忽略查询串；405 与 404 混淆；已发出后再 setHeader；异步分支漏 await。
+「原生服务器要点」按「环节」划分：路径解析 对应 new `URL(req.url, base)`.pathname；方法分发 对应 Map&lt;`${method} ${path}`, handler&gt;；响应头 对应 writeHead 前决定。后面几项同样落在这套划分里：错误 对应 统一 try/catch + 500。最后一列「易错」依次是 直接字符串 split 忽略查询串；405 与 404 混淆；已发出后再 setHeader；异步分支漏 await。
 
 填空处要补的是 `URL`。用标准 URL 解析请求路径。它同时处理查询串、编码与相对路径，比手写 split 可靠。
 
-「res.writeHead 之后还能改响应头吗？」的正确答案是「不能，头已进入发送流程」：一旦写出响应行与头，就不能再回退。
+「`res.writeHead` 之后还能改响应头吗？」的正确答案是「不能，头已进入发送流程」：一旦写出响应行与头，就不能再回退。
 
 把原生实现做成基线后，为 GET /、/health、POST /echo、超大 body 四类写黑盒契约测试。后面三次框架重构跑同一组测试，行为不变才能叫重构，否则是改写。
 
@@ -86,7 +86,7 @@ server.close()
 
 | 环节 | 做法 | 易错 |
 | --- | --- | --- |
-| 路径解析 | new URL(req.url, base).pathname | 直接字符串 split 忽略查询串 |
+| 路径解析 | new `URL(req.url, base)`.pathname | 直接字符串 split 忽略查询串 |
 | 方法分发 | Map&lt;`${method} ${path}`, handler&gt; | 405 与 404 混淆 |
 | 响应头 | writeHead 前决定 | 已发出后再 setHeader |
 | 错误 | 统一 try/catch + 500 | 异步分支漏 await |
@@ -95,14 +95,14 @@ server.close()
 ### 最小路由分发
 
 
-从 req.url 解析 pathname 与查询串，按 method + path 组合查路由表；命中则执行处理函数，未命中路径返回 404，路径存在但方法不支持返回 405 并带 Allow 头。路由表用 Map 比一串 if 更容易扩展。
+从 `req.url` 解析 pathname 与查询串，按 method + path 组合查路由表；命中则执行处理函数，未命中路径返回 404，路径存在但方法不支持返回 405 并带 Allow 头。路由表用 Map 比一串 if 更容易扩展。
 
 
 ### 响应头要在 writeHead 前定
 
 **响应与错误边界**
 
-res.writeHead 一旦发出就不能再改头；处理函数要包 try/catch，异步错误必须 await 后才能被捕获。统一错误响应函数负责状态码、日志与 body 格式，避免每个分支各写一套。
+`res.writeHead` 一旦发出就不能再改头；处理函数要包 try/catch，异步错误必须 await 后才能被捕获。统一错误响应函数负责状态码、日志与 body 格式，避免每个分支各写一套。
 
 给所有接口写一组黑盒契约测试（状态码、响应体、错误分支），记录当前耗时与代码结构。后续三次框架重构都跑同一组测试，用「行为不变」证明重构成功。
 
@@ -126,11 +126,11 @@ res.writeHead 一旦发出就不能再改头；处理函数要包 try/catch，�
 
 统一错误映射要区分「可暴露给客户端的错误」与内部错误：AppError 带 status 与 code，500 只回友好信息与 traceId，不回堆栈、SQL 或环境变量。日志里才记完整 cause 链。
 
-「进阶：统一错误映射」要验证的是：定义 AppError(code, status)，让 handler 抛错后由统一函数映射状态码与日志。动手时把 「区分可暴露与内部错误」、「500 不回传堆栈」 作为观察点。错误映射集中在一处，才能避免每个分支各写一套格式。
+「进阶：统一错误映射」要验证的是：定义 `AppError(code, status)`，让 handler 抛错后由统一函数映射状态码与日志。动手时把 「区分可暴露与内部错误」、「500 不回传堆栈」 作为观察点。错误映射集中在一处，才能避免每个分支各写一套格式。
 
 验证错误映射：分别触发 AppError 与内部异常，确认 500 不回堆栈、日志里记完整 cause 与 traceId。
 
-动手验证时，「进阶：统一错误映射」对应的是：定义 AppError(code, status)，让 handler 抛错后由统一函数映射状态码与日志。
+动手验证时，「进阶：统一错误映射」对应的是：定义 `AppError(code, status)`，让 handler 抛错后由统一函数映射状态码与日志。
 
 **常见错因与修正**
 
@@ -151,7 +151,7 @@ res.writeHead 一旦发出就不能再改头；处理函数要包 try/catch，�
 
 把 405 与 Allow 头连起来：路径存在但方法不支持要带 Allow，客户端才能知道可用方法。
 
-关于「最小路由分发」：从 req.url 解析 pathname 与查询串，按 method + path 组合查路由表；命中则执行处理函数，未命中路径返回 404，路径存在但方法不支持返回 405 并带 Allow 头。
+关于「最小路由分发」：从 `req.url` 解析 pathname 与查询串，按 method + path 组合查路由表；命中则执行处理函数，未命中路径返回 404，路径存在但方法不支持返回 405 并带 Allow 头。
 
 **在本机复现这一讲**
 
@@ -190,7 +190,7 @@ HTTP 服务器的核心就是「把报文映射成一次函数调用，再把返
 
 把契约测试与重构连起来：四个接口的断言在三次框架迁移里不变，是行为不变的唯一证据。
 
-关于「响应与错误边界」：res.writeHead 一旦发出就不能再改头；处理函数要包 try/catch，异步错误必须 await 后才能被捕获。
+关于「响应与错误边界」：`res.writeHead` 一旦发出就不能再改头；处理函数要包 try/catch，异步错误必须 await 后才能被捕获。
 
 <KnowledgeCard title='第 072 讲 · 一页纸速记' :points='["原生服务器 = 路由表 + 方法分发 + 统一错误边界","405 与 404 语义不同，前者要带 Allow","响应头必须在 writeHead 前决定","异步 handler 必须 await，否则错误逃出 try/catch"]' :pitfalls='["异步 handler 忘记 await","405 返回 404","在 writeHead 之后设头"]' summary='路由能自己写了，下一讲处理最容易出安全问题的请求体。' />
 

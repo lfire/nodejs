@@ -61,6 +61,66 @@ def md_cell(s):
     return s.strip()
 
 
+# ---------------------------------------------------------------- 正文内联代码标记
+# 正文里出现 ``http.IncomingMessage`` / ``fs.createReadStream`` / ``node:fs``
+# 这类限定名时，若不包反引号就会渲染成普通文字，读者分不清哪些是 API。
+# 这里只认「带点号的标识符链」「node: 模块名」「ASCII 函数调用」三种确定形态，
+# 单个类名（Readable / Buffer）不标，避免满屏 code 反而难读。
+_INLINE_SKIP = {
+    "Node.js", "node.js", "e.g", "i.e", "vs", "etc", "a.b", "x.y",
+    "github.com", "example.com", "nodejs.org", "localhost", "npmjs.com",
+    "docs.qq.com", "work.weixin.qq.com", "git.woa.com", "vuejs.org",
+    "chrome://inspect", "127.0.0.1",
+}
+_INLINE_API = re.compile(
+    # 前后都排除圆括号：嵌套调用 resolve(fn(...)) 不应被拆成
+    # resolve(`fn(...)`) —— 宁可整体不标，也不能把一段调用截断。
+    r"(?<![\w`./@()\-])"
+    r"(?:node:[a-z_][\w/.-]*"
+    r"|[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+(?:\(\))?"
+    r"|[A-Za-z_$][\w$]*\([^()\n]{0,48}\))"
+    r"(?![\w`/)])"
+)
+# 这些片段原样保留，不能被反引号包裹（组件属性、链接、已有 code、URL）
+_INLINE_HOLD = re.compile(r"`[^`\n]*`|\[[^\]\n]*\]\([^)\n]*\)|https?://[^\s)]+|<[^>\n]+>")
+
+
+def mark_inline_code(md):
+    """给正文里的限定名/模块名/函数调用补 inline code；不动代码块与组件属性。"""
+    out, saved = [], []
+    in_fence = in_front = False
+    for i, line in enumerate(md.split("\n")):
+        if i == 0 and line.strip() == "---":
+            in_front = True
+            out.append(line)
+            continue
+        if in_front:
+            out.append(line)
+            if line.strip() == "---":
+                in_front = False
+            continue
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+            out.append(line)
+            continue
+        if in_fence or not line.strip() or line.lstrip().startswith(("<", "#", "<!--")):
+            out.append(line)
+            continue
+
+        def hold(m):
+            saved.append(m.group(0))
+            return f"\x01{len(saved) - 1}\x02"
+
+        def repl(m):
+            t = m.group(0)
+            return t if t in _INLINE_SKIP else f"`{t}`"
+
+        work = _INLINE_HOLD.sub(hold, line)
+        work = _INLINE_API.sub(repl, work)
+        out.append(re.sub(r"\x01(\d+)\x02", lambda m: saved[int(m.group(1))], work))
+    return "\n".join(out)
+
+
 def tag(name, props):
     buf = []
     for key, value, kind in props:

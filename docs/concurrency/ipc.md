@@ -152,9 +152,9 @@ IPC 默认用结构化克隆（Node 内部用 JSON 序列化进阶版），能�
 
 ## 拆出子进程分支并验证并发关联
 
-子进程分支要按 method 分派并在 catch 里把错误结构化回传；fork 同一个文件时必须用 process.send 是否存在来区分父子分支，否则会无限递归 fork。这是写最小 RPC 示例最容易踩的坑。
+子进程分支要按 method 分派并在 catch 里把错误结构化回传；fork 同一个文件时必须用 `process.send` 是否存在来区分父子分支，否则会无限递归 fork。这是写最小 RPC 示例最容易踩的坑。
 
-「基础：补全子进程分支」要验证的是：把示例拆成两个文件，子进程根据 method 分派并回传 result/error。动手时把 「用 process.on('message')」、「catch 里 send error」 作为观察点。协议两端都实现后，才能真正验证并发 id 关联。
+「基础：补全子进程分支」要验证的是：把示例拆成两个文件，子进程根据 method 分派并回传 result/error。动手时把 「用 `process.on`('message')」、「catch 里 send error」 作为观察点。协议两端都实现后，才能真正验证并发 id 关联。
 
 验证超时清理：故意让子进程不回包，检查 pending Map 是否被定时器清空，避免条目无限累积。
 

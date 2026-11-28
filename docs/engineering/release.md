@@ -108,7 +108,7 @@ MAJOR 表示不兼容、MINOR 表示兼容新增、PATCH 表示修复，预发�
 
 「新增一个向后兼容的 API 应该升？」的正确答案是「MINOR」：MINOR 表示兼容的新能力，下游 ^ 范围内可以安全升级。
 
-关于「package.json 里 private: true 时执行 npm publish 会？」，先自己给出判断再往下看：private 是防止误发布应用仓库的保护开关。
+关于「`package.json` 里 private: true 时执行 npm publish 会？」，先自己给出判断再往下看：private 是防止误发布应用仓库的保护开关。
 
 private: true 是防误发的保护开关；publishConfig 可指定 registry 与 access。包体积与文件清单用 npm publish --dry-run 核对，别等到用户报 MODULE_NOT_FOUND 才发现 dist 没进 files。
 
