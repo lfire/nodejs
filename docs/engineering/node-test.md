@@ -188,7 +188,7 @@ node examples/lessons/066-node-test.mjs
 
 **本讲达标判据**（四条都能做到，再点顶部「标记学完」）
 
-- [ ] 能用自己的话复述本讲要拿下的能力：能用内置测试框架写出可重复的用例。
+- [ ] 合上讲义，能用自己的话解释「node:test 自带 test/describe/hooks，Node 20+ 无需额外依赖」，并举出本讲示例里的一处输出说明它为什么成立。
 - [ ] 能在终端跑通 `node examples/lessons/066-node-test.mjs`，并说出输出里每一行对应代码的哪一句。
 - [ ] 能独立完成「基础：补边界用例」：给 parsePort 增加 NaN、Infinity、空格字符串与前后端端口边界的用例。
 - [ ] 遇到「异步用例忘记 await」时，能说出原因并给出修正：async 函数里 await 所有断言

@@ -171,7 +171,7 @@ node examples/lessons/020-package-json.mjs
 
 **本讲达标判据**（四条都能做到，再点顶部「标记学完」）
 
-- [ ] 能用自己的话复述本讲要拿下的能力：能写清包的入口、文件白名单与发布元数据。
+- [ ] 合上讲义，能用自己的话解释「exports 优先于 main，且是包的公开边界」，并举出本讲示例里的一处输出说明它为什么成立。
 - [ ] 能在终端跑通 `node examples/lessons/020-package-json.mjs`，并说出输出里每一行对应代码的哪一句。
 - [ ] 能独立完成「基础：给包补发布配置」：为一个 CLI 包写 type、bin、files、engines 与 scripts，并用 --dry-run 检查清单。
 - [ ] 遇到「发布后缺少 dist 产物」时，能说出原因并给出修正：把 dist 列入 files，并用 --dry-run 验证

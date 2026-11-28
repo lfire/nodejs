@@ -177,7 +177,7 @@ node examples/lessons/054-child-process.mjs
 
 **本讲达标判据**（四条都能做到，再点顶部「标记学完」）
 
-- [ ] 能用自己的话复述本讲要拿下的能力：能按场景选对子进程 API 并安全处理输出。
+- [ ] 合上讲义，能用自己的话解释「exec 经 shell、execFile/spawn 参数化，后者才能避免注入」，并举出本讲示例里的一处输出说明它为什么成立。
 - [ ] 能在终端跑通 `node examples/lessons/054-child-process.mjs`，并说出输出里每一行对应代码的哪一句。
 - [ ] 能独立完成「基础：对比 exec 与 spawn」：用两种方式跑输出 1MB 的命令，观察 maxBuffer 报错与流式处理的差别。
 - [ ] 遇到「把用户输入拼进 exec 命令」时，能说出原因并给出修正：用 execFile/spawn 加数组参数

@@ -7,7 +7,7 @@ description: 能完成从脚手架到 npm publish 的完整闭环；运行时、
 
 把前九讲拼起来：一个能读文件、解析参数、输出统计、还能被全局调用的 CLI 包。这个项目的价值不在功能，而在于它会迫使你同时处理模块制式、bin 注册、异步错误、原子写与发布清单——正是运行时阶段的全部出口能力。
 
-<StageHeader stage='运行时、模块与包' level='进阶' time='60 分钟' goal='能完成从脚手架到 npm publish 的完整闭环' prereq='第 022 讲' />
+<StageHeader stage='运行时、模块与包' level='进阶' time='60 分钟' goal='能完成从脚手架到 npm publish 的完整闭环' prereq='第 022 讲；需综合本阶段全部讲次' />
 
 **动手前先看这里**
 
@@ -208,7 +208,7 @@ node examples/lessons/025-capstone.mjs
 
 **本讲达标判据**（四条都能做到，再点顶部「标记学完」）
 
-- [ ] 能用自己的话复述本讲要拿下的能力：能完成从脚手架到 npm publish 的完整闭环。
+- [ ] 合上讲义，能用自己的话解释「CLI 分三层：bin 管参数与退出码、core 管纯逻辑、args 管解析」，并举出本讲示例里的一处输出说明它为什么成立。
 - [ ] 能在终端跑通 `node examples/lessons/025-capstone.mjs`，并说出输出里每一行对应代码的哪一句。
 - [ ] 能独立完成「基础：补参数解析」：给 CLI 加 --filter 与 --help，缺文件参数时打印用法并退出码 2。
 - [ ] 遇到「把全部逻辑写进 cli.mjs」时，能说出原因并给出修正：拆出 src/core.mjs，CLI 只做 I/O 与退出码

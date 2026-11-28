@@ -61,7 +61,7 @@ server.listen(0, '127.0.0.1', async () => {
        "address() 返回 { address, family, port }；端口传 0 是让系统选空闲端口，测试里很常用。"),
     e=[
         ("基础：把请求信息补全", "在上面的例子里再打印 req.headers['user-agent'] 与 process.platform，并说明这两个值各自来自哪一层。", ["用 req.headers 读请求头", "process.platform 来自运行时"], "console.log(req.headers['user-agent'], process.platform)", "请求头来自客户端报文，platform 来自 Node 进程所在的操作系统。"),
-        ("进阶：让进程自然退出与不退出", "给示例加一个 setInterval，先观察命令行是不是一直不返回；再加上 clearInterval，看它能不能结束。", ["对比加与不加 clearInterval", "观察命令行是否返回提示符"], "const t = setInterval(() => {}, 1000)\nclearInterval(t)", "「还有事没做完」就不会退出，这是后面事件循环那一阶段的引子。"),
+        ("进阶：让进程自然退出与不退出", "setInterval 和地基页的 setTimeout 同属定时器，只是会重复执行。给示例加一个 setInterval，先观察命令行是不是一直不返回；再加上 clearInterval，看它能不能结束。", ["对比加与不加 clearInterval", "观察命令行是否返回提示符"], "const t = setInterval(() => {}, 1000)\nclearInterval(t)", "「还有事没做完」就不会退出，这是后面事件循环那一阶段的引子。"),
     ],
     c4=["Node.js = JS 引擎 + 调度层 + 内置模块，语言本身仍是 JavaScript", "浏览器给 JS 的是页面能力，Node 给的是文件、网络与进程能力", "一次请求里你写的代码只占中间一小段，前后各层负责送达与取回", "框架只是跑在运行时之上的代码，不是 Node 本身"],
     tm=("运行时", "让同一门语言获得不同能力的一套宿主环境：浏览器给 DOM，Node 给文件与网络。这一讲先用角色理解，专名后面再补。"),

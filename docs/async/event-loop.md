@@ -19,6 +19,8 @@ description: 能逐阶段说清一次 tick 里回调的执行顺序；事件循�
 
 ## 把事件循环画成圈不足以解释输出顺序
 
+读示例时先留意一个命名陷阱：`console.log('[同步结束]')` 虽然叫「同步」，它却写在第二个 `await readFile` 之后，属于微任务阶段，而不是最初的同步栈。示例里两处顶层 await：第一次让出前注册了 timer / immediate / Promise.then；第二次让出时，Promise.then 的回调先入队执行，IO 完成后又要经过 check 与 timers 阶段，`await` 之后的代码才恢复。所以 `[microtask]`、`[immediate 顶层]`、`[timer]` 都排在 `[同步结束]` 前面。把这一步想清楚，输出顺序题就不用背了。
+
 把事件循环画成一个圈不足以解释输出顺序。真正有用的是六个阶段和阶段之间的边界：每阶段取出什么回调、微任务何时插入、一次 tick 从哪里开始又在哪里结束。
 
 setTimeout(fn, 0) 和 setImmediate(fn) 谁先？在顶层调用与在 IO 回调里调用，答案可能相反。这不是随机，而是阶段顺序决定的。
@@ -106,9 +108,11 @@ timers 处理到期定时器，pending callbacks 处理延后的系统回调，i
 
 「以为 setTimeout(0) 精确为 0ms」的根因：它只是最快在下一次 timers 阶段被检查。需要精确时序用 hrtime 测量，不要依赖 0。
 
-关于「示例中 [同步结束] 会排在 [microtask] 前面吗？」，先自己给出判断再往下看：同步栈清空后立即排空微任务队列，随后才进入事件循环的各阶段。
+「微任务在什么时机执行？」的正确答案是「每个阶段结束后且调用栈清空时」：每个阶段之后都会排空微任务队列，Promise 回调因此优先于下一个宏任务。
 
-「在 fs.readFile 的回调里同时注册 setImmediate 与 setTimeout(0)，通常？」的正确答案是「immediate 先」：IO 回调在 poll 阶段执行，之后必经 check 阶段，才回到下一轮 timers。
+关于「示例中 [同步结束] 会排在 [microtask] 前面吗？」，先自己给出判断再往下看：[同步结束] 这行写在第二个 await 之后，本身已是微任务 continuation；Promise.then 的回调比它更早入队，所以先打印。把它移到第一个 await 之前，才会看到同步输出排在微任务前面。
+
+动手验证时，「进阶：测量阶段延迟」对应的是：用 monitorEventLoopDelay 分别在空闲、忙等、密集 IO 三种情况下采样，解释 P99 差异。
 
 
 ## 顶层调用与 IO 回调里的顺序不一样
@@ -121,18 +125,18 @@ timers 处理到期定时器，pending callbacks 处理延后的系统回调，i
 
 验证 IO 回调内的顺序：在 fs.readFile 回调里同时注册 setImmediate 与 setTimeout(0)，观察前者先执行；把同样代码移到顶层再跑，结果可能不同。差异来自所处阶段。
 
-动手验证时，「进阶：测量阶段延迟」对应的是：用 monitorEventLoopDelay 分别在空闲、忙等、密集 IO 三种情况下采样，解释 P99 差异。
+关于「六个阶段」：timers 执行到期的 setTimeout/setInterval；pending callbacks 处理上一轮延后的系统回调；idle/prepare 是内部使用；poll 取出就绪 IO 并可能等待；check 执行 setImmediate；close callbacks 处理关闭事件。
 
 
 ## 长回调为什么会推迟所有阶段
 
-「微任务在什么时机执行？」的正确答案是「每个阶段结束后且调用栈清空时」：每个阶段之后都会排空微任务队列，Promise 回调因此优先于下一个宏任务。
+「在 fs.readFile 的回调里同时注册 setImmediate 与 setTimeout(0)，通常？」的正确答案是「immediate 先」：IO 回调在 poll 阶段执行，之后必经 check 阶段，才回到下一轮 timers。
 
 在 IO 回调里 setImmediate 一定先于下一轮 timers，顶层调用则受启动耗时影响可能相反。setTimeout(0) 是最早检查时间而非精确延迟。长回调会占住整个阶段，把后续所有阶段推迟，所以要拆任务或交给 worker。
 
 「进阶：测量阶段延迟」要验证的是：用 monitorEventLoopDelay 分别在空闲、忙等、密集 IO 三种情况下采样，解释 P99 差异。动手时把 「用 percentile(99)」、「对比三种负载」 作为观察点。P99 反映的是「回调被推迟多久」，直接对应服务长尾延迟。
 
-关于「六个阶段」：timers 执行到期的 setTimeout/setInterval；pending callbacks 处理上一轮延后的系统回调；idle/prepare 是内部使用；poll 取出就绪 IO 并可能等待；check 执行 setImmediate；close callbacks 处理关闭事件。
+关于「一次 tick 的边界」：循环从 timers 开始，若 poll 队列为空且没有 setImmediate，会在 poll 阶段等待新 IO；若有 setImmediate 或定时器将到期，则结束等待进入下一阶段。
 
 **常见错因与修正**
 
@@ -146,7 +150,7 @@ timers 处理到期定时器，pending callbacks 处理延后的系统回调，i
 
 <Exercise title='进阶：测量阶段延迟' task='用 monitorEventLoopDelay 分别在空闲、忙等、密集 IO 三种情况下采样，解释 P99 差异。' :hints='["用 percentile(99)","对比三种负载"]' solution='const h = monitorEventLoopDelay({ resolution: 10 }); h.enable()\n// ...负载...\nconsole.log(h.percentile(99) / 1e6)' explain='P99 反映的是「回调被推迟多久」，直接对应服务长尾延迟。' />
 
-<Predict no='026-1' q='示例中 [同步结束] 会排在 [microtask] 前面吗？' :options='["不会，微任务先","会","不确定","都不会打印"]' answer='0' output='不会，微任务先' explain='同步栈清空后立即排空微任务队列，随后才进入事件循环的各阶段。' />
+<Predict no='026-1' q='示例中 [同步结束] 会排在 [microtask] 前面吗？' :options='["不会，微任务先","会","不确定","都不会打印"]' answer='0' output='不会，微任务先' explain='[同步结束] 这行写在第二个 await 之后，本身已是微任务 continuation；Promise.then 的回调比它更早入队，所以先打印。把它移到第一个 await 之前，才会看到同步输出排在微任务前面。' />
 
 <FillBlank no='026-2' tpl='// poll 之后必经的阶段\nset___(() =&gt; console.log(&#39;check&#39;))' :answers='["Immediate"]' hint='这个 API 的回调固定在 check 阶段执行。' explain='它名字里的 immediate 容易误导，实际并不比微任务更快。' />
 
@@ -168,7 +172,7 @@ timers 处理到期定时器，pending callbacks 处理延后的系统回调，i
 
 **本讲达标判据**（四条都能做到，再点顶部「标记学完」）
 
-- [ ] 能用自己的话复述本讲要拿下的能力：能逐阶段说清一次 tick 里回调的执行顺序。
+- [ ] 合上讲义，能用自己的话解释「六阶段顺序：timers → pending → idle/prepare → poll → check → close」，并举出本讲示例里的一处输出说明它为什么成立。
 - [ ] 能在终端跑通 `node examples/lessons/026-event-loop.mjs`，并说出输出里每一行对应代码的哪一句。
 - [ ] 能独立完成「基础：画出一次 tick」：用六个阶段的顺序解释示例输出，标出每一步属于哪个阶段。
 - [ ] 遇到「以为 setTimeout(0) 精确为 0ms」时，能说出原因并给出修正：需要精确时序用 hrtime 测量，不要依赖 0

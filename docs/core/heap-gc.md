@@ -165,7 +165,7 @@ getHeapSpaceStatistics 能按空间看用量，配合 process.memoryUsage() 的 
 
 **本讲达标判据**（四条都能做到，再点顶部「标记学完」）
 
-- [ ] 能用自己的话复述本讲要拿下的能力：能解释 Scavenge、Mark-Sweep 与内存上限的由来。
+- [ ] 合上讲义，能用自己的话解释「新生代 Scavenge 复制存活者，老生代标记-清除/整理」，并举出本讲示例里的一处输出说明它为什么成立。
 - [ ] 能在终端跑通 `node examples/lessons/047-heap-gc.mjs`，并说出输出里每一行对应代码的哪一句。
 - [ ] 能独立完成「基础：画内存曲线」：每隔 100ms 采样 used_heap_size / rss，分配一批对象再释放，观察两条曲线差异。
 - [ ] 遇到「把 rss 不回落当成泄漏」时，能说出原因并给出修正：看 GC 后 used_heap_size 的趋势

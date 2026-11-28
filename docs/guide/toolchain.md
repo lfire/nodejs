@@ -143,6 +143,8 @@ node examples/lessons/004-toolchain.mjs
 
 ## 搭一条自己的检查流水线
 
+配套示例故意先演示「什么都没配置」的样子：四条检查都打印 `skip`，最后 `check complete`。看到这四行**不要以为工具链已经搭好了**——它只说明检查器会安全跳过缺失的脚本。真正搭好要完成本讲练习：在 `package.json` 的 `scripts` 里补上 `lint`、`typecheck`、`test`，再加一条 `check` 串行调用前三条，然后执行 `npm run check`，看到四项都真正执行而不是 `skip` 才算达标。本地与 CI 必须跑同一条命令，否则「本地通过、CI 失败」会一直重演。
+
 关于「npm scripts 里叫 check 的命令，CI 里直接 npm run check 有什么好处？」，先自己给出判断再往下看：scripts 是共同入口；把命令写进脚本，避免 CI 里复制粘贴出一版逐渐漂移的命令。
 
 「把 no-unused-vars 交给格式化工具合适吗？」的正确答案是「不合适，它需要语义分析，属于 linter」：格式化只看文本排版；识别「变量是否被引用」需要作用域分析。
@@ -187,7 +189,7 @@ node examples/lessons/004-toolchain.mjs
 
 **本讲达标判据**（四条都能做到，再点顶部「标记学完」）
 
-- [ ] 能用自己的话复述本讲要拿下的能力：能搭起一套可复用的本地开发与检查工具链。
+- [ ] 合上讲义，能用自己的话解释「格式化、lint、类型、测试检查的对象不同，不能互相替代」，并举出本讲示例里的一处输出说明它为什么成立。
 - [ ] 能在终端跑通 `node examples/lessons/004-toolchain.mjs`，并说出输出里每一行对应代码的哪一句。
 - [ ] 能独立完成「基础：补齐 scripts」：给项目加上 lint、typecheck、test、check 四条脚本，并说明 check 为什么放最后。
 - [ ] 遇到「本地通过、CI 失败」时，能说出原因并给出修正：统一 npm ci + 同一个 npm run check，固定 engines

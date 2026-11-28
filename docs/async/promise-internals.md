@@ -174,7 +174,7 @@ Promise 没有内建取消：一个 Promise 一旦开始，除非它自己响应
 
 **本讲达标判据**（四条都能做到，再点顶部「标记学完」）
 
-- [ ] 能用自己的话复述本讲要拿下的能力：能解释 Promise 组合器的失败语义与拒绝兜底。
+- [ ] 合上讲义，能用自己的话解释「await 会异步展开 thenable，需防不 settle 的第三方对象」，并举出本讲示例里的一处输出说明它为什么成立。
 - [ ] 能在终端跑通 `node examples/lessons/030-promise-internals.mjs`，并说出输出里每一行对应代码的哪一句。
 - [ ] 能独立完成「基础：写一个可取消的超时」：实现 withTimeout(promise, ms)，要求超时后既能抛错又能让传入的 AbortController 触发取消。
 - [ ] 遇到「用 race 做超时就以为请求被取消」时，能说出原因并给出修正：透传 AbortSignal 到 IO 层

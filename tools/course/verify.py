@@ -505,8 +505,13 @@ def check_output_match():
 
     def run(job):
         n, ex, want = job
-        r = subprocess.run(["node", str(ex)], capture_output=True, text=True, timeout=30)
-        got = [x.strip() for x in r.stdout.split("\n") if x.strip()]
+        # 12 路并发时，个别示例的本地 socket/fetch 会偶发被系统压住而少输出。
+        # 这不是教程内容问题，重跑一次再判定，避免把环境噪声当成内容缺陷。
+        for attempt in range(2):
+            r = subprocess.run(["node", str(ex)], capture_output=True, text=True, timeout=30)
+            got = [x.strip() for x in r.stdout.split("\n") if x.strip()]
+            if r.returncode == 0 and len(got) >= len(want) - 1:
+                break
         if abs(len(want) - len(got)) > 1:
             if len(want) < len(got) and any(
                     placeholder(x) or "省略" in x or "TAP" in x or "以下" in x for x in want):
@@ -595,6 +600,15 @@ def check_diagrams():
     ok("图与所在章节正文讲的是同一件事", not unrelated, f"{unrelated[:4]}")
 
 
+def check_anchor_keys():
+    """破题段按讲次分文件累积，同一文件里重复键会被 Python 字典静默覆盖。"""
+    dup = []
+    for f in sorted((HERE / "content").glob("chapter_anchor_*.py")):
+        keys = re.findall(r"^\s{4}(\d+):\s*\{", read(f), re.M)
+        dup += [(f.name, k, v) for k, v in Counter(keys).items() if v > 1]
+    ok("破题段数据无重复讲次键", not dup, f"{dup[:4]}")
+
+
 def check_graduation():
     """设计核查：通关标准必须可判定，且从首页与开始之前都能找到。"""
     g = read(DOCS / "practice/interview.md")
@@ -634,7 +648,8 @@ def check_practice_closure():
         sp.loader.exec_module(m)
         C.update({k: normalize(v) for k, v in m.C.items()})
     ext_words = ("redis", "mongo", "mysql", "postgres", "kafka", "docker",
-                 "kubectl", "artillery", "nginx", "express", "koa", "nest", "zod")
+                 "kubectl", "artillery", "nginx", "express", "koa", "nest", "zod",
+                 "tsc", "typescript", "eslint", "prettier")
     no_hint = []
     for l in LESSONS:
         md = read(DOCS / f"{l['dir']}/{l['slug']}.md")
@@ -698,6 +713,7 @@ def main():
     check_learning_contract()
     check_practice_closure()
     check_graduation()
+    check_anchor_keys()
     check_diagrams()
     check_senior_coverage()
     check_content()

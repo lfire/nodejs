@@ -181,7 +181,7 @@ node examples/lessons/117-cicd.mjs
 
 **本讲达标判据**（四条都能做到，再点顶部「标记学完」）
 
-- [ ] 能用自己的话复述本讲要拿下的能力：能把构建、测试、发布串成可审计流水线。
+- [ ] 合上讲义，能用自己的话解释「流水线 check → build → 镜像 → 预发 → 灰度，失败即停」，并举出本讲示例里的一处输出说明它为什么成立。
 - [ ] 能在终端跑通 `node examples/lessons/117-cicd.mjs`，并说出输出里每一行对应代码的哪一句。
 - [ ] 能独立完成「基础：写流水线配置」：用 YAML 写出 check → build → image → staging → smoke → canary 六步，标出每步失败条件。
 - [ ] 遇到「CI 用 npm install」时，能说出原因并给出修正：统一 npm ci

@@ -164,7 +164,7 @@ node examples/lessons/109-linux-runtime.mjs
 
 **本讲达标判据**（四条都能做到，再点顶部「标记学完」）
 
-- [ ] 能用自己的话复述本讲要拿下的能力：能看懂线上进程的资源限制与文件描述符。
+- [ ] 合上讲义，能用自己的话解释「Node 资源边界分三层：V8 堆、进程 ulimit、cgroup 配额」，并举出本讲示例里的一处输出说明它为什么成立。
 - [ ] 能在终端跑通 `node examples/lessons/109-linux-runtime.mjs`，并说出输出里每一行对应代码的哪一句。
 - [ ] 能独立完成「基础：做资源清单」：列出你的服务需要的 fd 数、V8 堆、堆外 Buffer 与 CPU 配额，并给出配置建议。
 - [ ] 遇到「把宿主机核数当容器可用核数」时，能说出原因并给出修正：读 cgroup 配额或 availableParallelism

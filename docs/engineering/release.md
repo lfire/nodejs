@@ -75,6 +75,8 @@ check（lint/typecheck/test）→ build → npm publish --dry-run 核对清单 �
 
 ## 发布流程每一步都该是脚本
 
+配套示例是一份「发布前自检脚本」，它对当前这个教学仓库的 `package.json` 逐条打 PASS/FAIL。看到四行 FAIL **不要以为程序坏了**——那正是检查器发现「还没声明 exports / engines / check 脚本」等待补项，是脚本该有的输出。把本讲练习里的 `exports`、`bin`、`files`、`engines` 与 `check` 脚本补齐后再跑，这些 FAIL 应逐条变成 PASS；最后仍要执行 `npm publish --dry-run` 看真实文件清单，因为自检清单不能代替发布清单。
+
 发布流程固化为 check → build → 生成 SBOM 与签名 → npm version 打 tag → publish → 干净目录安装验证。npm version 会更新版本、提交并打 git tag；publish 前保留人工确认点，避免自动化误发。
 
 填空处要补的是 `publish`。预演一次发布而不真正上传。它会打印将包含的文件与包体积，是发布检查里最省事的一步。
@@ -168,7 +170,7 @@ node examples/lessons/070-release.mjs
 
 **本讲达标判据**（四条都能做到，再点顶部「标记学完」）
 
-- [ ] 能用自己的话复述本讲要拿下的能力：能完成语义化版本、变更日志与发布前自检。
+- [ ] 合上讲义，能用自己的话解释「semver 是给依赖解析器与使用者看的兼容契约」，并举出本讲示例里的一处输出说明它为什么成立。
 - [ ] 能在终端跑通 `node examples/lessons/070-release.mjs`，并说出输出里每一行对应代码的哪一句。
 - [ ] 能独立完成「基础：写发布脚本」：把 check/build/dry-run/version/publish 串成 npm scripts，并说明哪一步需要人工确认。
 - [ ] 遇到「破坏性变更只升 PATCH」时，能说出原因并给出修正：按 semver 升 MAJOR 并写迁移说明

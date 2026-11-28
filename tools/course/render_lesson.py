@@ -1227,6 +1227,12 @@ def hands_on_intro(meta, ex_path, c):
                    "再只改一处输入或时序，对照讲义里的边界条件判断输出是否符合预期。")
     # 时长标注里其实包含动手时间；不说明分配，零基础读者容易只读不练，
     # 那就无法达到「能独立做出来」的通关标准。
+    if 74 <= n <= 78:
+        # 框架章节用内置模块还原机制，不装框架；不说清楚，零基础者会以为
+        # 自己已经「装过并会用」Express/Koa/Nest，直接影响对项目能力的判断。
+        out.append("- **框架怎么学**：这一阶段的示例都用 Node 内置模块**还原框架的核心机制**，"
+                   "不需要安装 Express / Koa / Fastify / Nest / Egg / Hono；"
+                   "目的是先看清框架替你承担了哪一段。真要在项目里用，按练习里的等价写法迁移即可。")
     if 126 <= n <= 132:
         out.append("- **贯穿项目落点**：这一讲是七个里程碑之一，示例是同一套系统的一次快照，"
                    "不是独立小脚本。按[L14 阶段导览](/projects/)的目录约定把它搬进自己的仓库，"
@@ -1242,7 +1248,8 @@ def hands_on_intro(meta, ex_path, c):
     # 进阶练习常用到外部服务/框架；零基础读者不该因此卡住或以为必须装一套集群
     ext = " ".join(str(x[3]) for x in c.get("exercise", []) if len(x) > 3).lower()
     needs = [w for w in ("redis", "mongo", "mysql", "postgres", "kafka", "docker",
-                         "kubectl", "artillery", "nginx", "express", "koa", "nest", "zod")
+                         "kubectl", "artillery", "nginx", "express", "koa", "nest", "zod",
+                         "tsc", "typescript", "eslint", "prettier")
              if w in ext]
     if needs:
         out.append(f"- **进阶练习**：本讲有练习会用到 {'、'.join(needs)} 等外部服务或框架；"
@@ -1370,7 +1377,10 @@ def render_lesson(meta, c):
             ("level", meta["level"], "s"),
             ("time", f"{meta['minutes']} 分钟", "s"),
             ("goal", meta["goal"], "s"),
-            ("prereq", meta["prereq"], "s"),
+            # 阶段综合讲要用到整个阶段的输出，只标一讲会让跳读者漏前置。
+            ("prereq", meta["prereq"] + ("；需综合本阶段全部讲次"
+                                        if "综合" in meta["title"]
+                                        and "本阶段" not in meta["prereq"] else ""), "s"),
         ]),
         "", hands_on_intro(meta, ex_path, c), "",
     ]
@@ -1453,8 +1463,13 @@ def render_lesson(meta, c):
     goal = md_text(str(meta.get("goal") or "").strip().rstrip("。"))
     exs = list(c.get("exercise", []))
     pfs = list(c.get("pitfalls", []))
+    # 第一条不能是「复述本讲目标」——那是循环判据，零基础者照念一遍就能勾，
+    # 却什么能力都没证明。改成合上讲义解释本讲的核心结论并举出实跑证据。
+    cards = [str(x).strip() for x in c.get("card", []) if str(x).strip()]
+    thesis = md_text(cards[0]) if cards else goal
     criteria = ["**本讲达标判据**（四条都能做到，再点顶部「标记学完」）", "",
-                f"- [ ] 能用自己的话复述本讲要拿下的能力：{goal}。",
+                f"- [ ] 合上讲义，能用自己的话解释「{thesis}」，"
+                "并举出本讲示例里的一处输出说明它为什么成立。",
                 f"- [ ] 能在终端跑通 `node {ex_path}`，并说出输出里每一行对应代码的哪一句。"]
     if exs:
         criteria.append(f"- [ ] 能独立完成「{md_text(str(exs[0][0]))}」：{md_text(str(exs[0][1]))}")

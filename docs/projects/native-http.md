@@ -185,7 +185,7 @@ console.log('分层: server / router / body / static / handlers')
 
 **本讲达标判据**（四条都能做到，再点顶部「标记学完」）
 
-- [ ] 能用自己的话复述本讲要拿下的能力：能用原生模块搭出路由、请求体与响应分层。
+- [ ] 合上讲义，能用自己的话解释「原生实现分 server/router/body/static/handlers 五层」，并举出本讲示例里的一处输出说明它为什么成立。
 - [ ] 能在终端跑通 `node examples/lessons/127-native-http.mjs`，并说出输出里每一行对应代码的哪一句。
 - [ ] 能独立完成「基础：补静态资源」：加 /static 路由，支持 content-type、缓存头与路径遍历防护。
 - [ ] 遇到「把路由与业务写在同一个文件」时，能说出原因并给出修正：按职责拆模块

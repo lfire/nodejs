@@ -171,7 +171,7 @@ L4 最后用一个可背压的日志 ETL 管道把四个知识点收束。
 
 **本讲达标判据**（四条都能做到，再点顶部「标记学完」）
 
-- [ ] 能用自己的话复述本讲要拿下的能力：能正确压缩流式数据并处理字符集与 BOM。
+- [ ] 合上讲义，能用自己的话解释「zlib 的流接口纳入背压，gzipSync 只适合小数据」，并举出本讲示例里的一处输出说明它为什么成立。
 - [ ] 能在终端跑通 `node examples/lessons/043-compression.mjs`，并说出输出里每一行对应代码的哪一句。
 - [ ] 能独立完成「基础：给静态响应加协商」：根据 Accept-Encoding 决定是否 gzip，并设置 Content-Encoding 与 Vary。
 - [ ] 遇到「用 gzipSync 压缩大响应」时，能说出原因并给出修正：改流式 createGzip + pipeline

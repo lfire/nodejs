@@ -174,7 +174,7 @@ Promise.all 里一个任务失败并不意味着其它任务被取消，它们�
 
 **本讲达标判据**（四条都能做到，再点顶部「标记学完」）
 
-- [ ] 能用自己的话复述本讲要拿下的能力：能手写符合 A+ 基本语义的 then 链式调度。
+- [ ] 合上讲义，能用自己的话解释「Promise 三态单向迁移一次，结果锁定」，并举出本讲示例里的一处输出说明它为什么成立。
 - [ ] 能在终端跑通 `node examples/lessons/012-promise-state.mjs`，并说出输出里每一行对应代码的哪一句。
 - [ ] 能独立完成「基础：实现一个最小 then」：写一个 MyPromise 类，支持构造、resolve、then 链式与微任务调度（用 queueMicrotask）。
 - [ ] 遇到「用 try/catch 接 then 里的异常」时，能说出原因并给出修正：用 .catch 或 async 内 await + try/catch

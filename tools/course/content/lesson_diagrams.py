@@ -23,7 +23,7 @@ DIAGRAMS = {
         match="谁决定进程退出", type="hub4", title="进程退出的三条判据",
         labels=["顶层代码跑完::不等于该退出", "监听句柄::server 仍存活",
                 "定时器::未 clear 或未 unref", "都清干净::进程自然退出"],
-        caption="退出判据不是「代码写完了」，而是事件循环里还有没有引用中的句柄与请求；close()、clearInterval()、unref() 分别处理不同来源，exit 事件里只能做同步清理。"),
+        caption="退出判据不是「代码写完了」，而是还有没有「开着的东西」——这里叫句柄，指监听套接字、定时器、未关闭的连接。close() 关监听、clearInterval() 关定时器、unref() 让循环别因它一直等着；exit 事件里只能做同步清理。"),
     8: dict(
         match="属性查找沿", type="flow4", title="属性查找沿原型链的方向",
         labels=["自有属性::先查对象本身", "原型对象::沿原型链向上",

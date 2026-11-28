@@ -129,6 +129,8 @@ node examples/lessons/002-setup.mjs
 
 ## 验证你真的能切换与调试
 
+这一章要真的动手装一次，而不是只看版本表。最省事的路径：① 从 nodejs.org 下载 LTS 安装包，装完在终端跑 `node -v` 确认；② 需要同时维护多个项目时再装版本管理器（macOS/Linux 用 nvm，Windows 用 nvm-windows），执行 `nvm install 20` 与 `nvm install 22` 各装一个；③ 在项目目录执行 `nvm use 20`，再跑一次 `node -v`，看到版本号变了才算真的切换成功；④ 把 `20.18.0` 写进 `.nvmrc`，以后进目录执行 `nvm use` 就会自动读它。调试器验证用 `node --inspect examples/lessons/002-setup.mjs`，在 Chrome 打开 `chrome://inspect` 能看到调用栈。不做这四步，「能装好多版本」就只是读过，不是会做。
+
 你需要同时解决三件事：能在一台机器上切换多个 Node 版本、能让项目自己声明所需版本、能在代码跑偏时看到调用栈而不是靠 console.log 猜。这三件事对应版本管理器、package.json 的 engines 与 Inspector 调试协议。
 
 「项目里同时有 .nvmrc 和 engines，各自解决什么？」的正确答案是「.nvmrc 给版本管理器切换本机版本，engines 向协作者/CI 声明约束」：engines 默认只是警告（可用 engine-strict 变强制），不会替你安装运行时。
@@ -179,7 +181,7 @@ nvm、fnm、volta 这类版本管理器的差别在切换粒度与速度：nvm �
 
 **本讲达标判据**（四条都能做到，再点顶部「标记学完」）
 
-- [ ] 能用自己的话复述本讲要拿下的能力：能装好多版本 Node 并跑通第一个程序与调试器。
+- [ ] 合上讲义，能用自己的话解释「偶数版本 10 月进 LTS，生产选 LTS 而不是 Current」，并举出本讲示例里的一处输出说明它为什么成立。
 - [ ] 能在终端跑通 `node examples/lessons/002-setup.mjs`，并说出输出里每一行对应代码的哪一句。
 - [ ] 能独立完成「基础：给项目加版本约束」：新建 .nvmrc 与 package.json 的 engines 字段，说明两者分别在哪一步生效。
 - [ ] 遇到「npm install 全局包装完，项目仍报找不到模块」时，能说出原因并给出修正：用本地 devDependencies 与 npx，不要依赖全局安装

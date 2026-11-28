@@ -176,7 +176,7 @@ node examples/lessons/056-worker-threads.mjs
 
 **本讲达标判据**（四条都能做到，再点顶部「标记学完」）
 
-- [ ] 能用自己的话复述本讲要拿下的能力：能用 worker 池处理 CPU 密集任务。
+- [ ] 合上讲义，能用自己的话解释「worker 各有 Isolate 与事件循环，通信靠 postMessage」，并举出本讲示例里的一处输出说明它为什么成立。
 - [ ] 能在终端跑通 `node examples/lessons/056-worker-threads.mjs`，并说出输出里每一行对应代码的哪一句。
 - [ ] 能独立完成「基础：实现 worker 池」：把示例改成固定 4 个 worker 的池，用队列分发 20 个任务并映射结果。
 - [ ] 遇到「每个请求开一个 worker」时，能说出原因并给出修正：固定大小的 worker 池

@@ -7,7 +7,7 @@ description: 能实现并通过一组 Promise 语义自检用例；JavaScript �
 
 这一讲不引入新知识，而是把前九讲的语言语义压进一个可验证的交付物：实现符合 Promise A+ 核心语义的 MyPromise。写完之后，闭包、微任务调度、状态机、错误链会第一次以「同一段代码」的形式同时出现。
 
-<StageHeader stage='JavaScript 语言地基' level='进阶' time='60 分钟' goal='能实现并通过一组 Promise 语义自检用例' prereq='第 012 讲' />
+<StageHeader stage='JavaScript 语言地基' level='进阶' time='60 分钟' goal='能实现并通过一组 Promise 语义自检用例' prereq='第 012 讲；需综合本阶段全部讲次' />
 
 **动手前先看这里**
 
@@ -208,7 +208,7 @@ then 返回新 Promise；用 queueMicrotask 调度回调，把回调返回值交
 
 **本讲达标判据**（四条都能做到，再点顶部「标记学完」）
 
-- [ ] 能用自己的话复述本讲要拿下的能力：能实现并通过一组 Promise 语义自检用例。
+- [ ] 合上讲义，能用自己的话解释「Promise 核心 = 状态锁定 + 回调异步调度 + then 返回新 Promise」，并举出本讲示例里的一处输出说明它为什么成立。
 - [ ] 能在终端跑通 `node examples/lessons/015-capstone.mjs`，并说出输出里每一行对应代码的哪一句。
 - [ ] 能独立完成「基础：补 finally 与静态 reject」：给实现补上这两个方法，并验证 finally 不改变原结果、也不吞掉异常。
 - [ ] 遇到「then 回调同步执行」时，能说出原因并给出修正：所有回调统一异步化

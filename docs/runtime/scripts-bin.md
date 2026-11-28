@@ -48,6 +48,8 @@ console.log('生命周期示意: prebuild -> build -> postbuild')
 
 ## npm 执行脚本时注入了什么
 
+配套示例是用 `node` **直接**跑的，所以你会看到 `npm 注入的包变量示例: (直接运行时为空)` 与 `PATH 含 .bin: false`。这两行不是说 npm 不注入，而是说「此刻没有经 npm 启动」。把同一段打印放进 `npm run check` 再执行，就能看到 `npm_package_*` 有值、PATH 里多了 `node_modules/.bin`。这也是排查环境变量类问题最直接的办法：先确认执行者是谁，再判断变量该不该有值。
+
 npm 执行脚本时临时把 node_modules/.bin 加进 PATH，并注入 npm_package_* 环境变量，所以局部安装的 CLI 可以直接写名字。pre&lt;name&gt;/post&lt;name&gt; 自动成对触发，prepare 在 install 与 publish 前运行。参数用 -- 与 npm 自己的参数分开。
 
 npm scripts 的执行环境有三条规则：node_modules/.bin 被临时加入 PATH，npm_package_* 变量被注入，pre&lt;name&gt;/post&lt;name&gt; 按名字自动成对触发。局部安装的 CLI 因此可以直接写名字调用，不需要 npx 前缀或全局安装。
@@ -182,7 +184,7 @@ node examples/lessons/022-scripts-bin.mjs
 
 **本讲达标判据**（四条都能做到，再点顶部「标记学完」）
 
-- [ ] 能用自己的话复述本讲要拿下的能力：能把命令行工具注册成可全局执行的指令。
+- [ ] 合上讲义，能用自己的话解释「npm 执行 scripts 时注入 PATH 与 npm_package_* 环境变量」，并举出本讲示例里的一处输出说明它为什么成立。
 - [ ] 能在终端跑通 `node examples/lessons/022-scripts-bin.mjs`，并说出输出里每一行对应代码的哪一句。
 - [ ] 能独立完成「基础：写一组带钩子的脚本」：给项目加 precheck / check / postcheck，观察执行顺序并说明失败时后续钩子是否运行。
 - [ ] 遇到「scripts 里写 shell 专属语法，Windows 上失败」时，能说出原因并给出修正：改用 Node 脚本或 cross-env 之类工具

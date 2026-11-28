@@ -173,7 +173,7 @@ node examples/lessons/049-heap-snapshot.mjs
 
 **本讲达标判据**（四条都能做到，再点顶部「标记学完」）
 
-- [ ] 能用自己的话复述本讲要拿下的能力：能用两次快照的对比找出 retaining path。
+- [ ] 合上讲义，能用自己的话解释「堆快照靠 Inspector 协议流式产出，写 .heapsnapshot 后用 DevTools 分析」，并举出本讲示例里的一处输出说明它为什么成立。
 - [ ] 能在终端跑通 `node examples/lessons/049-heap-snapshot.mjs`，并说出输出里每一行对应代码的哪一句。
 - [ ] 能独立完成「基础：读快照字段」：用 DevTools 打开一个 .heapsnapshot，找出 Shallow/Retained Size 最大的三类构造器并解释。
 - [ ] 遇到「只拍一张快照就下结论」时，能说出原因并给出修正：至少前后两张做对比
