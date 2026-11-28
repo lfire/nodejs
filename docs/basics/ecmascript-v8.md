@@ -157,12 +157,7 @@ V8 的流水线可以再细：Parser 生成 AST，Ignition 生成字节码并收
 <KnowledgeCard title='第 006 讲 · 一页纸速记' :points='["ECMAScript 定语义、宿主定 API、V8 定编译与内存策略","V8 走 AST → Ignition 字节码 → TurboFan 热点优化，反馈失效会去优化","可观察行为由规范约束，实现方式由引擎自由选择","跨运行时代码只依赖规范能力，宿主能力要做适配"]' :pitfalls='["把 fetch 说成「Node 发明的 API」","以为 JS 逐行解释所以没有编译期","用 Node 特有全局写通用库"]' summary='这条分界线会在后面反复用到。接下来从最容易被误解、又最影响 Node 内存与异步行为的闭包开始。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「ECMAScript 定语义、宿主定 API、V8 定编译与内存策略」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/006-ecmascript-v8.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：给 API 分类」：把 Promise、fetch、process、Buffer、Proxy 分成「语言 / 宿主 / 引擎」三类，并写出判断依据。
-- [ ] 遇到「把 fetch 说成「Node 发明的 API」」时，能说出原因并给出修正：区分标准来源与运行时实现
+<CheckList id='LESSON-006' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「ECMAScript 定语义、宿主定 API、V8 定编译与内存策略」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/006-ecmascript-v8.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：给 API 分类」：把 Promise、fetch、process、Buffer、Proxy 分成「语言 / 宿主 / 引擎」三类，并写出判断依据。","遇到「把 fetch 说成「Node 发明的 API」」时，能说出原因并给出修正：区分标准来源与运行时实现"]' />
 
 ---
 

@@ -171,12 +171,7 @@ node examples/lessons/102-metrics.mjs
 <KnowledgeCard title='第 102 讲 · 一页纸速记' :points='["Counter/Gauge/Histogram 三类，延迟用分桶保留分布","看 P95/P99，不看平均值","RED + USE 覆盖服务与资源视角","告警贴近用户影响，SLO 与错误预算驱动发布决策"]' :pitfalls='["只监控 CPU 与内存","应用里预先算平均延迟","每个指标都配告警"]' summary='指标能预警了，下一讲用 APM 与火焰图回答「慢在哪一行」。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「Counter/Gauge/Histogram 三类，延迟用分桶保留分布」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/102-metrics.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：定义四个告警」：为 Rate/Errors/Duration/饱和度各写一条告警条件，说明为什么它对应真实用户影响。
-- [ ] 遇到「只监控 CPU 与内存」时，能说出原因并给出修正：补齐 RED 四个信号
+<CheckList id='LESSON-102' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「Counter/Gauge/Histogram 三类，延迟用分桶保留分布」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/102-metrics.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：定义四个告警」：为 Rate/Errors/Duration/饱和度各写一条告警条件，说明为什么它对应真实用户影响。","遇到「只监控 CPU 与内存」时，能说出原因并给出修正：补齐 RED 四个信号"]' />
 
 ---
 

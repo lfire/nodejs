@@ -180,12 +180,7 @@ node examples/lessons/115-docker.mjs
 <KnowledgeCard title='第 115 讲 · 一页纸速记' :points='["多阶段构建：builder 编译、runtime 只带产物与生产依赖","层顺序决定缓存命中率，先锁文件后源码","固定基础镜像版本、非 root、只读根、最小端口",".dockerignore 排除 node_modules/.git/.env，避免密钥进镜像"]' :pitfalls='["基础镜像用 latest","把本地 node_modules COPY 进去","runtime 里保留全部 devDependencies"]' summary='镜像固化了，下一讲把多个副本编排起来。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「多阶段构建：builder 编译、runtime 只带产物与生产依赖」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/115-docker.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：补 .dockerignore」：写一份 .dockerignore，并说明每一项排除了什么、为什么会影响缓存或安全。
-- [ ] 遇到「基础镜像用 latest」时，能说出原因并给出修正：固定到具体 Node 版本与 digest
+<CheckList id='LESSON-115' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「多阶段构建：builder 编译、runtime 只带产物与生产依赖」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/115-docker.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：补 .dockerignore」：写一份 .dockerignore，并说明每一项排除了什么、为什么会影响缓存或安全。","遇到「基础镜像用 latest」时，能说出原因并给出修正：固定到具体 Node 版本与 digest"]' />
 
 ---
 

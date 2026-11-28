@@ -1466,17 +1466,24 @@ def render_lesson(meta, c):
     # 第一条不能是「复述本讲目标」——那是循环判据，零基础者照念一遍就能勾，
     # 却什么能力都没证明。改成合上讲义解释本讲的核心结论并举出实跑证据。
     cards = [str(x).strip() for x in c.get("card", []) if str(x).strip()]
-    thesis = md_text(cards[0]) if cards else goal
-    criteria = ["**本讲达标判据**（四条都能做到，再点顶部「标记学完」）", "",
-                f"- [ ] 合上讲义，能用自己的话解释「{thesis}」，"
-                "并举出本讲示例里的一处输出说明它为什么成立。",
-                f"- [ ] 能在终端跑通 `node {ex_path}`，并说出输出里每一行对应代码的哪一句。"]
+    thesis = str(cards[0]).strip() if cards else str(meta.get("goal") or "").strip()
+    # VitePress 默认不启用 GFM 任务列表，`- [ ]` 会以字面量显示；改用站内
+    # 已有的 CheckList 组件，得到真正可勾选、可本地保存状态的清单。
+    # 组件里是纯文本插值，传入原始文本并去掉 Markdown 反引号，避免出现字面 `。
+    raw_items = [
+        f"合上讲义，能用自己的话解释「{thesis}」，并举出本讲示例里的一处输出说明它为什么成立。",
+        f"能在终端跑通 node {ex_path}，并说出输出里每一行对应代码的哪一句。",
+    ]
     if exs:
-        criteria.append(f"- [ ] 能独立完成「{md_text(str(exs[0][0]))}」：{md_text(str(exs[0][1]))}")
+        raw_items.append(f"能独立完成「{str(exs[0][0]).strip()}」：{str(exs[0][1]).strip()}")
     if pfs:
-        criteria.append(f"- [ ] 遇到「{md_text(str(pfs[0][0]))}」时，能说出原因并给出修正："
-                        f"{md_text(str(pfs[0][2]))}")
-    parts += ["", "\n".join(criteria), ""]
+        raw_items.append(f"遇到「{str(pfs[0][0]).strip()}」时，能说出原因并给出修正："
+                         f"{str(pfs[0][2]).strip()}")
+    items = [re.sub(r"\s+", " ", x).replace("`", "").strip() for x in raw_items]
+    parts += ["", tag("CheckList", [
+        ("id", f"LESSON-{n:03d}", "s"),
+        ("title", "本讲达标判据 · 四条都能做到，再点顶部「标记学完」", "s"),
+        ("items", items, "j")]), ""]
     parts += ["---", "",
               md_text(f"配套示例：`{ex_path}`，运行 `node {ex_path}` 即可复现本讲主示例。"),
               "", f"[上一讲]({prev_path}) · [返回课程总目录](/guide/curriculum) · [下一讲]({next_path})"]

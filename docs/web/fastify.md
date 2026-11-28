@@ -181,12 +181,7 @@ Fastify 把 JSON Schema 同时用于入参校验与响应序列化：校验失�
 <KnowledgeCard title='第 076 讲 · 一页纸速记' :points='["Fastify 以 JSON Schema 为核心：校验、文档、序列化共用一份契约","response schema 让序列化器可预编译","生命周期钩子阶段固定，顺序由框架定义","契约先行是把不确定性挡在热路径之外的手段"]' :pitfalls='["不写 response schema","把钩子当中间件随意排序","在 handler 里重复校验"]' summary='看完以性能为卖点的框架，下一讲转向以工程结构为卖点的 Nest。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「Fastify 以 JSON Schema 为核心：校验、文档、序列化共用一份契约」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/076-fastify.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：补全 schema」：为分页查询写 querystring schema（page/limit 有默认值与上限），并生成 OpenAPI 片段。
-- [ ] 遇到「不写 response schema」时，能说出原因并给出修正：为核心接口补响应契约
+<CheckList id='LESSON-076' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「Fastify 以 JSON Schema 为核心：校验、文档、序列化共用一份契约」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/076-fastify.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：补全 schema」：为分页查询写 querystring schema（page/limit 有默认值与上限），并生成 OpenAPI 片段。","遇到「不写 response schema」时，能说出原因并给出修正：为核心接口补响应契约"]' />
 
 ---
 

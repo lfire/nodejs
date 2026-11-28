@@ -195,12 +195,7 @@ node examples/lessons/073-body-parse.mjs
 <KnowledgeCard title='第 073 讲 · 一页纸速记' :points='["请求体三道边界：体积、类型、结构","以实际累计字节为准，超限 destroy 并返回 413","未知 Content-Type 返回 415，JSON 解析失败返回 400","multipart 用流式解析，校验集中在系统边界"]' :pitfalls='["只信 Content-Length","multipart 整体转字符串","JSON.parse 失败返回 500"]' summary='边界守住了，下一讲看第一个框架如何把这些步骤组织成中间件链。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「请求体三道边界：体积、类型、结构」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/073-body-parse.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：补 schema 校验」：在 parse 之后加一层字段校验，拒绝缺字段、类型错误与超长字符串。
-- [ ] 遇到「只信 Content-Length」时，能说出原因并给出修正：按累计字节实时判断并 destroy
+<CheckList id='LESSON-073' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「请求体三道边界：体积、类型、结构」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/073-body-parse.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：补 schema 校验」：在 parse 之后加一层字段校验，拒绝缺字段、类型错误与超长字符串。","遇到「只信 Content-Length」时，能说出原因并给出修正：按累计字节实时判断并 destroy"]' />
 
 ---
 

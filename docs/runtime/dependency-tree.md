@@ -179,12 +179,7 @@ node examples/lessons/021-dependency-tree.mjs
 <KnowledgeCard title='第 021 讲 · 一页纸速记' :points='["锁文件记录精确版本与完整性哈希，是可复现构建的依据","npm ci 严格按锁文件安装，CI/生产只用它","扁平化提升会产生幽灵依赖，pnpm 默认隔离","不要靠 --force 绕过 peer 冲突，用版本或 overrides 解决"]' :pitfalls='["依赖了未声明的幽灵包","CI 用 npm install 导致行为漂移","peer 冲突靠 --force 硬装"]' summary='依赖可复现了，下一讲把 scripts、生命周期与全局指令串成一个可发布的命令行工具。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「锁文件记录精确版本与完整性哈希，是可复现构建的依据」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/021-dependency-tree.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：读懂锁文件」：打开 package-lock.json，找出某个间接依赖的版本、resolved 与 integrity 字段，说明各自作用。
-- [ ] 遇到「依赖了未声明的幽灵包」时，能说出原因并给出修正：显式写进 dependencies，或换 pnpm 暴露问题
+<CheckList id='LESSON-021' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「锁文件记录精确版本与完整性哈希，是可复现构建的依据」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/021-dependency-tree.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：读懂锁文件」：打开 package-lock.json，找出某个间接依赖的版本、resolved 与 integrity 字段，说明各自作用。","遇到「依赖了未声明的幽灵包」时，能说出原因并给出修正：显式写进 dependencies，或换 pnpm 暴露问题"]' />
 
 ---
 

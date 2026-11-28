@@ -177,12 +177,7 @@ span 属性只记必要标签并脱敏：用户 id、请求体、密钥都不该
 <KnowledgeCard title='第 106 讲 · 一页纸速记' :points='["trace 由多个 span 组成，父子关系还原调用路径","跨进程靠 traceparent / 消息头传播上下文","采样决策要沿链路一致，尾部采样优先保留错误与慢请求","span 属性只记必要标签并脱敏"]' :pitfalls='["只在本进程生成 traceId","每个 span 独立采样","把用户隐私写进 span 属性"]' summary='链路能串起来了，下一讲把「存活」与「就绪」分开。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「trace 由多个 span 组成，父子关系还原调用路径」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/106-tracing.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：补 span 属性与错误标记」：给 db.query span 加 db.system、duration 与 status=error，并说明慢查询如何被筛选出来。
-- [ ] 遇到「只在本进程生成 traceId」时，能说出原因并给出修正：按 W3C traceparent 透传
+<CheckList id='LESSON-106' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「trace 由多个 span 组成，父子关系还原调用路径」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/106-tracing.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：补 span 属性与错误标记」：给 db.query span 加 db.system、duration 与 status=error，并说明慢查询如何被筛选出来。","遇到「只在本进程生成 traceId」时，能说出原因并给出修正：按 W3C traceparent 透传"]' />
 
 ---
 

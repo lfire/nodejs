@@ -165,12 +165,7 @@ Node 的启动过程是「先建引擎与执行环境，再注入宿主能力，
 <KnowledgeCard title='第 119 讲 · 一页纸速记' :points='["Node 源码分 src(C++)、lib(JS 标准库)、deps(V8/libuv)","启动路径：建 Isolate/Environment → 引导注入全局 → 执行入口 → uv_run","内置模块通过 internalBinding 跨越 JS/C++ 边界","按分段读源码，别从 main 逐行硬啃"]' :pitfalls='["从 main 函数逐行读到底","把 JS 标准库当成纯 JS 实现","忽略 deps 目录"]' summary='启动链路清楚了，下一讲深入 libuv 的循环与线程池调度。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「Node 源码分 src(C++)、lib(JS 标准库)、deps(V8/libuv)」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/119-node-source.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：跟一次启动路径」：按 node_main.cc → Environment → bootstrap → uv_run 四步，各写一句职责说明。
-- [ ] 遇到「从 main 函数逐行读到底」时，能说出原因并给出修正：按「启动 → 注入 → 执行 → 循环」分段读
+<CheckList id='LESSON-119' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「Node 源码分 src(C++)、lib(JS 标准库)、deps(V8/libuv)」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/119-node-source.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：跟一次启动路径」：按 node_main.cc → Environment → bootstrap → uv_run 四步，各写一句职责说明。","遇到「从 main 函数逐行读到底」时，能说出原因并给出修正：按「启动 → 注入 → 执行 → 循环」分段读"]' />
 
 ---
 

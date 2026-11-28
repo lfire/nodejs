@@ -159,12 +159,7 @@ libuv 线程池默认 4 条，环境变量 UV_THREADPOOL_SIZE 必须在进程启
 <KnowledgeCard title='第 029 讲 · 一页纸速记' :points='["文件/DNS/部分 crypto 与 zlib 走默认 4 线程的 libuv 池","socket 等待由内核就绪通知承担，不占线程池","池解决主线程响应性，不增加 CPU 算力","UV_THREADPOOL_SIZE 需启动前设置并按压测取值"]' :pitfalls='["把线程池当成 CPU 扩容手段","UV_THREADPOOL_SIZE 调得过大","把文件 IO 变慢误判为网络故障"]' summary='线程池清楚了，下一讲回到 Promise 本身：thenable、组合器与未处理拒绝的细节。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「文件/DNS/部分 crypto 与 zlib 走默认 4 线程的 libuv 池」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/029-threadpool.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：做三组对比实验」：用 UV_THREADPOOL_SIZE=1/4/8 跑同一段 pbkdf2 压测，记录总耗时与事件循环延迟。
-- [ ] 遇到「把线程池当成 CPU 扩容手段」时，能说出原因并给出修正：CPU 密集任务用 worker/进程并控制并发
+<CheckList id='LESSON-029' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「文件/DNS/部分 crypto 与 zlib 走默认 4 线程的 libuv 池」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/029-threadpool.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：做三组对比实验」：用 UV_THREADPOOL_SIZE=1/4/8 跑同一段 pbkdf2 压测，记录总耗时与事件循环延迟。","遇到「把线程池当成 CPU 扩容手段」时，能说出原因并给出修正：CPU 密集任务用 worker/进程并控制并发"]' />
 
 ---
 

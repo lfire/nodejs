@@ -172,12 +172,7 @@ Promise.all 里一个任务失败并不意味着其它任务被取消，它们�
 <KnowledgeCard title='第 012 讲 · 一页纸速记' :points='["Promise 三态单向迁移一次，结果锁定","executor 同步执行，then 回调走微任务队列","then 返回新 Promise，返回值/抛错决定下一环状态","组合器失败语义不同；all 不取消其余任务"]' :pitfalls='["用 try/catch 接 then 里的异常","Promise.all 里一个失败就以为其它任务取消","忘记 return 导致链断掉"]' summary='状态机清楚了，async/await 就只是它的语法层。下一讲把错误传播与并发组合一起补齐。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「Promise 三态单向迁移一次，结果锁定」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/012-promise-state.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：实现一个最小 then」：写一个 MyPromise 类，支持构造、resolve、then 链式与微任务调度（用 queueMicrotask）。
-- [ ] 遇到「用 try/catch 接 then 里的异常」时，能说出原因并给出修正：用 .catch 或 async 内 await + try/catch
+<CheckList id='LESSON-012' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「Promise 三态单向迁移一次，结果锁定」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/012-promise-state.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：实现一个最小 then」：写一个 MyPromise 类，支持构造、resolve、then 链式与微任务调度（用 queueMicrotask）。","遇到「用 try/catch 接 then 里的异常」时，能说出原因并给出修正：用 .catch 或 async 内 await + try/catch"]' />
 
 ---
 

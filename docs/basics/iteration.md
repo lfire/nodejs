@@ -166,12 +166,7 @@ for (const v of withCleanup()) { if (v === 1) break }
 <KnowledgeCard title='第 011 讲 · 一页纸速记' :points='["可迭代提供 Symbol.iterator，迭代器提供 next()，生成器两者兼备","生成器惰性求值，一次只持有一个值","for...of 提前退出会调用 return()，finally 可用于释放资源","async iterator 是同一模型在异步 IO 上的版本"]' :pitfalls='["把生成器当数组重复遍历","break 后资源没释放","管道里意外全量缓冲"]' summary='迭代协议是后面 Stream、异步迭代与背压的语言基础。下一讲把它推到异步：Promise 状态机。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「可迭代提供 Symbol.iterator，迭代器提供 next()，生成器两者兼备」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/011-iteration.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：实现自定义可迭代」：给一个对象加 Symbol.iterator，让它能被展开与 for...of 消费。
-- [ ] 遇到「把生成器当数组重复遍历」时，能说出原因并给出修正：每次遍历重新调用 Symbol.iterator()
+<CheckList id='LESSON-011' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「可迭代提供 Symbol.iterator，迭代器提供 next()，生成器两者兼备」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/011-iteration.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：实现自定义可迭代」：给一个对象加 Symbol.iterator，让它能被展开与 for...of 消费。","遇到「把生成器当数组重复遍历」时，能说出原因并给出修正：每次遍历重新调用 Symbol.iterator()"]' />
 
 ---
 

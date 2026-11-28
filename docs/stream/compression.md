@@ -169,12 +169,7 @@ L4 最后用一个可背压的日志 ETL 管道把四个知识点收束。
 <KnowledgeCard title='第 043 讲 · 一页纸速记' :points='["zlib 的流接口纳入背压，gzipSync 只适合小数据","压缩要配合 Accept-Encoding 与 Vary","BOM 需在解析前剥离，utf8 严格解码可暴露乱码","任意字节用 base64/Buffer，不要用文本编码"]' :pitfalls='["用 gzipSync 压缩大响应","忘记 Vary: Accept-Encoding","用 utf8 保存任意字节"]' summary='L4 最后用一个可背压的日志 ETL 管道把四个知识点收束。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「zlib 的流接口纳入背压，gzipSync 只适合小数据」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/043-compression.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：给静态响应加协商」：根据 Accept-Encoding 决定是否 gzip，并设置 Content-Encoding 与 Vary。
-- [ ] 遇到「用 gzipSync 压缩大响应」时，能说出原因并给出修正：改流式 createGzip + pipeline
+<CheckList id='LESSON-043' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「zlib 的流接口纳入背压，gzipSync 只适合小数据」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/043-compression.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：给静态响应加协商」：根据 Accept-Encoding 决定是否 gzip，并设置 Content-Encoding 与 Vary。","遇到「用 gzipSync 压缩大响应」时，能说出原因并给出修正：改流式 createGzip + pipeline"]' />
 
 ---
 

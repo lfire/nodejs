@@ -171,12 +171,7 @@ node examples/lessons/049-heap-snapshot.mjs
 <KnowledgeCard title='第 049 讲 · 一页纸速记' :points='["堆快照靠 Inspector 协议流式产出，写 .heapsnapshot 后用 DevTools 分析","Shallow Size 是自身，Retained Size 是连带可释放量","至少前后两张做对比，按新增对象排序","沿 retaining path 找到业务可控节点即可动手修复"]' :pitfalls='["只拍一张快照就下结论","按 Shallow Size 排序找元凶","在线上周期性拍快照"]' summary='工具会用之后，下一讲把视角再往下压一层：libuv 里的句柄、请求与循环。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「堆快照靠 Inspector 协议流式产出，写 .heapsnapshot 后用 DevTools 分析」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/049-heap-snapshot.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：读快照字段」：用 DevTools 打开一个 .heapsnapshot，找出 Shallow/Retained Size 最大的三类构造器并解释。
-- [ ] 遇到「只拍一张快照就下结论」时，能说出原因并给出修正：至少前后两张做对比
+<CheckList id='LESSON-049' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「堆快照靠 Inspector 协议流式产出，写 .heapsnapshot 后用 DevTools 分析」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/049-heap-snapshot.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：读快照字段」：用 DevTools 打开一个 .heapsnapshot，找出 Shallow/Retained Size 最大的三类构造器并解释。","遇到「只拍一张快照就下结论」时，能说出原因并给出修正：至少前后两张做对比"]' />
 
 ---
 

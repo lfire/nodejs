@@ -168,12 +168,7 @@ ctx 统一封装 request/response、state、params 与常用方法，并委托�
 <KnowledgeCard title='第 075 讲 · 一页纸速记' :points='["Koa 洋葱模型：await next() 前请求阶段、后响应阶段","next() 返回内层完成的 Promise，只能调用一次","ctx 统一封装 req/res/state，横切逻辑写一层即可","最外层 try/catch 能统一接住 await 链上的错误"]' :pitfalls='["中间件里不 await next()","同一个中间件调用两次 next()","把 Koa 当 Express 用"]' summary='控制流模型看过两种，下一讲看以 schema 和序列化性能为卖点的 Fastify。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「Koa 洋葱模型：await next() 前请求阶段、后响应阶段」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/075-koa.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：写耗时中间件」：用洋葱模型实现 X-Response-Time，并验证它统计了内层业务耗时。
-- [ ] 遇到「中间件里不 await next()」时，能说出原因并给出修正：始终 await next()
+<CheckList id='LESSON-075' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「Koa 洋葱模型：await next() 前请求阶段、后响应阶段」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/075-koa.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：写耗时中间件」：用洋葱模型实现 X-Response-Time，并验证它统计了内层业务耗时。","遇到「中间件里不 await next()」时，能说出原因并给出修正：始终 await next()"]' />
 
 ---
 

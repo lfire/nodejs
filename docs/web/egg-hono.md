@@ -148,12 +148,7 @@ Hono 基于 Web 标准的 Request/Response 与 fetch 事件模型，不依赖 no
 <KnowledgeCard title='第 078 讲 · 一页纸速记' :points='["Egg 用约定目录与插件换团队一致性，定制要走扩展点","Hono 基于 Web 标准 API，可跨 Node/Deno/Bun/Workers","文件系统、进程与 node: 模块是边缘运行时的硬边界","先确定运行时能力，再选框架，而不是反过来"]' :pitfalls='["在边缘运行时里 import node:fs","把 Egg 约定当成限制随意绕过","同一份代码假设所有运行时能力一致"]' summary='框架横向对照结束，下一讲把 API 契约本身设计好：RESTful、幂等与 OpenAPI。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「Egg 用约定目录与插件换团队一致性，定制要走扩展点」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/078-egg-hono.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：把 Node handler 改成 Web 标准」：把第 072 讲的一个 GET 路由改写成 (Request) =&gt; Response，列出需要替换的 API。
-- [ ] 遇到「在边缘运行时里 import node:fs」时，能说出原因并给出修正：改用 Web API 或平台提供的 KV/存储
+<CheckList id='LESSON-078' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「Egg 用约定目录与插件换团队一致性，定制要走扩展点」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/078-egg-hono.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：把 Node handler 改成 Web 标准」：把第 072 讲的一个 GET 路由改写成 (Request) => Response，列出需要替换的 API。","遇到「在边缘运行时里 import node:fs」时，能说出原因并给出修正：改用 Web API 或平台提供的 KV/存储"]' />
 
 ---
 

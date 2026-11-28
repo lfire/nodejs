@@ -172,12 +172,7 @@ Promise 没有内建取消：一个 Promise 一旦开始，除非它自己响应
 <KnowledgeCard title='第 030 讲 · 一页纸速记' :points='["await 会异步展开 thenable，需防不 settle 的第三方对象","race/any 放弃的任务仍在运行，取消必须靠 AbortSignal","allSettled 保留部分结果，适合报表与批量导入","unhandledRejection 在轮次末尾判定，创建时就该挂 catch"]' :pitfalls='["用 race 做超时就以为请求被取消","依赖「晚挂 catch」消除告警","thenable 永不 settle 导致挂死"]' summary='到这里，事件循环阶段的四块基石（循环、微任务、定时器、线程池）与 Promise 细节都齐了。下一讲进入全站最实用的一节：跨异步调用的上下文透传。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「await 会异步展开 thenable，需防不 settle 的第三方对象」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/030-promise-internals.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：写一个可取消的超时」：实现 withTimeout(promise, ms)，要求超时后既能抛错又能让传入的 AbortController 触发取消。
-- [ ] 遇到「用 race 做超时就以为请求被取消」时，能说出原因并给出修正：透传 AbortSignal 到 IO 层
+<CheckList id='LESSON-030' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「await 会异步展开 thenable，需防不 settle 的第三方对象」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/030-promise-internals.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：写一个可取消的超时」：实现 withTimeout(promise, ms)，要求超时后既能抛错又能让传入的 AbortController 触发取消。","遇到「用 race 做超时就以为请求被取消」时，能说出原因并给出修正：透传 AbortSignal 到 IO 层"]' />
 
 ---
 

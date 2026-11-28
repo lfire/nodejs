@@ -163,12 +163,7 @@ getHeapSpaceStatistics 能按空间看用量，配合 process.memoryUsage() 的 
 <KnowledgeCard title='第 047 讲 · 一页纸速记' :points='["新生代 Scavenge 复制存活者，老生代标记-清除/整理","V8 堆不立刻归还 OS，rss 还包含堆外 Buffer","泄漏判据是多次 GC 后 used_heap_size 持续上升","--max-old-space-size 只推迟 OOM，不解决根因"]' :pitfalls='["把 rss 不回落当成泄漏","用 --max-old-space-size 掩盖泄漏","短命对象过度优化"]' summary='分代模型清楚了，下一讲把最常见的四类泄漏形态与定位路径具体化。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「新生代 Scavenge 复制存活者，老生代标记-清除/整理」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/047-heap-gc.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：画内存曲线」：每隔 100ms 采样 used_heap_size / rss，分配一批对象再释放，观察两条曲线差异。
-- [ ] 遇到「把 rss 不回落当成泄漏」时，能说出原因并给出修正：看 GC 后 used_heap_size 的趋势
+<CheckList id='LESSON-047' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「新生代 Scavenge 复制存活者，老生代标记-清除/整理」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/047-heap-gc.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：画内存曲线」：每隔 100ms 采样 used_heap_size / rss，分配一批对象再释放，观察两条曲线差异。","遇到「把 rss 不回落当成泄漏」时，能说出原因并给出修正：看 GC 后 used_heap_size 的趋势"]' />
 
 ---
 

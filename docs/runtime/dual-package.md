@@ -181,12 +181,7 @@ node examples/lessons/019-dual-package.mjs
 <KnowledgeCard title='第 019 讲 · 一页纸速记' :points='["exports 是包的公开边界，存在时未列出子路径不可访问","条件按书写顺序匹配，最具体在前、default 最后","双包状态分裂来自两份入口各自初始化","共享状态收敛到唯一核心实现，入口只做薄包装"]' :pitfalls='["加 exports 后子路径报错","双包出现两份单例状态","条件顺序写反"]' summary='入口契约定了，下一讲把 package.json 里其它影响解析与发布的字段一次补齐。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「exports 是包的公开边界，存在时未列出子路径不可访问」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/019-dual-package.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：给包写 exports」：为一个有主入口与 util 子路径的包写 exports，同时允许读取自身 package.json。
-- [ ] 遇到「加 exports 后子路径报错」时，能说出原因并给出修正：显式导出允许的子路径，或调整内部引用
+<CheckList id='LESSON-019' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「exports 是包的公开边界，存在时未列出子路径不可访问」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/019-dual-package.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：给包写 exports」：为一个有主入口与 util 子路径的包写 exports，同时允许读取自身 package.json。","遇到「加 exports 后子路径报错」时，能说出原因并给出修正：显式导出允许的子路径，或调整内部引用"]' />
 
 ---
 

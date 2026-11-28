@@ -187,12 +187,7 @@ node examples/lessons/004-toolchain.mjs
 <KnowledgeCard title='第 004 讲 · 一页纸速记' :points='["格式化、lint、类型、测试检查的对象不同，不能互相替代","npm scripts 是编辑器/钩子/CI 共同认识的唯一入口","本地与 CI 必须执行同一条命令","提交前只跑快检查，重测试留给 CI"]' :pitfalls='["本地通过、CI 失败","格式化与 lint 互相打架","钩子太慢被同事跳过"]' summary='工具链到这里就够了：后面每一讲都可以把注意力放在知识本身，而不是反复收拾环境。下一讲把十五个阶段的关系摊开。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「格式化、lint、类型、测试检查的对象不同，不能互相替代」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/004-toolchain.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：补齐 scripts」：给项目加上 lint、typecheck、test、check 四条脚本，并说明 check 为什么放最后。
-- [ ] 遇到「本地通过、CI 失败」时，能说出原因并给出修正：统一 npm ci + 同一个 npm run check，固定 engines
+<CheckList id='LESSON-004' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「格式化、lint、类型、测试检查的对象不同，不能互相替代」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/004-toolchain.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：补齐 scripts」：给项目加上 lint、typecheck、test、check 四条脚本，并说明 check 为什么放最后。","遇到「本地通过、CI 失败」时，能说出原因并给出修正：统一 npm ci + 同一个 npm run check，固定 engines"]' />
 
 ---
 

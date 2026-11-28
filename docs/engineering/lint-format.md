@@ -169,12 +169,7 @@ npm scripts 是唯一被 npm、编辑器插件、pre-commit 与 CI 共同认识�
 <KnowledgeCard title='第 065 讲 · 一页纸速记' :points='["Prettier 管排版、ESLint 管语义，职责必须分离","ESLint 9 用 eslint.config.js 扁平配置，按 files 匹配","本地/钩子/CI 调用同一条 npm run check","提交前只跑秒级检查，重测试交给 CI"]' :pitfalls='["ESLint 与 Prettier 都管引号","只在编辑器里配格式化","把全量 E2E 放进 pre-commit"]' summary='门禁立住了，下一讲用 node:test 把行为回归也纳入同一条命令。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「Prettier 管排版、ESLint 管语义，职责必须分离」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/065-lint-format.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：写一份扁平配置」：为 .mjs 与 .ts 分别配置规则，并说明 files 匹配的作用。
-- [ ] 遇到「ESLint 与 Prettier 都管引号」时，能说出原因并给出修正：linter 关闭格式类规则
+<CheckList id='LESSON-065' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「Prettier 管排版、ESLint 管语义，职责必须分离」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/065-lint-format.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：写一份扁平配置」：为 .mjs 与 .ts 分别配置规则，并说明 files 匹配的作用。","遇到「ESLint 与 Prettier 都管引号」时，能说出原因并给出修正：linter 关闭格式类规则"]' />
 
 ---
 

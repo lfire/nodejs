@@ -194,12 +194,7 @@ node examples/lessons/001-what-is-nodejs.mjs
 <KnowledgeCard title='第 001 讲 · 一页纸速记' :points='["Node.js = JS 引擎 + 调度层 + 内置模块，语言本身仍是 JavaScript","浏览器给 JS 的是页面能力，Node 给的是文件、网络与进程能力","一次请求里你写的代码只占中间一小段，前后各层负责送达与取回","框架只是跑在运行时之上的代码，不是 Node 本身"]' :pitfalls='["以为 Node 是多线程处理每个请求","在浏览器里 require(&#39;node:fs&#39;) 报错","服务跑起来关不掉"]' summary='这一讲只做了一件事：把 Node.js 放回它该在的位置。后面每遇到一个新 API，先问「它是语言能力、宿主能力，还是框架能力」，很多疑问会当场消失。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「Node.js = JS 引擎 + 调度层 + 内置模块，语言本身仍是 JavaScript」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/001-what-is-nodejs.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：把请求信息补全」：在上面的例子里再打印 req.headers['user-agent'] 与 process.platform，并说明这两个值各自来自哪一层。
-- [ ] 遇到「以为 Node 是多线程处理每个请求」时，能说出原因并给出修正：记住 JS 回调串行进入主线程，只有 IO 等待被外包
+<CheckList id='LESSON-001' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「Node.js = JS 引擎 + 调度层 + 内置模块，语言本身仍是 JavaScript」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/001-what-is-nodejs.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：把请求信息补全」：在上面的例子里再打印 req.headers[&#39;user-agent&#39;] 与 process.platform，并说明这两个值各自来自哪一层。","遇到「以为 Node 是多线程处理每个请求」时，能说出原因并给出修正：记住 JS 回调串行进入主线程，只有 IO 等待被外包"]' />
 
 ---
 

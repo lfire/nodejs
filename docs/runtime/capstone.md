@@ -206,12 +206,7 @@ node examples/lessons/025-capstone.mjs
 <KnowledgeCard title='第 025 讲 · 一页纸速记' :points='["CLI 分三层：bin 管参数与退出码、core 管纯逻辑、args 管解析","大文件用流与异步迭代，内存只与单行长度相关","写报告用临时文件 + rename 保证崩溃安全","发布前用 --dry-run 检查清单，用 npm link 验证全局执行"]' :pitfalls='["把全部逻辑写进 cli.mjs","用 readFile 读整个日志","catch 里只 console.log 就继续"]' summary='运行时阶段收束。从这里开始进入全站最重要的分水岭：事件循环与异步。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「CLI 分三层：bin 管参数与退出码、core 管纯逻辑、args 管解析」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/025-capstone.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：补参数解析」：给 CLI 加 --filter 与 --help，缺文件参数时打印用法并退出码 2。
-- [ ] 遇到「把全部逻辑写进 cli.mjs」时，能说出原因并给出修正：拆出 src/core.mjs，CLI 只做 I/O 与退出码
+<CheckList id='LESSON-025' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「CLI 分三层：bin 管参数与退出码、core 管纯逻辑、args 管解析」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/025-capstone.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：补参数解析」：给 CLI 加 --filter 与 --help，缺文件参数时打印用法并退出码 2。","遇到「把全部逻辑写进 cli.mjs」时，能说出原因并给出修正：拆出 src/core.mjs，CLI 只做 I/O 与退出码"]' />
 
 ---
 

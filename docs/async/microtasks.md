@@ -165,12 +165,7 @@ nextTickQueue 在同一个宏任务回调内先于 microTaskQueue 排空，因�
 <KnowledgeCard title='第 027 讲 · 一页纸速记' :points='["在宏任务回调内 nextTickQueue 先于 microTaskQueue 排空；ESM 模块顶层是例外","微任务里再生微任务会在同一轮继续排空，可能饿死 IO","递归长任务用 setImmediate 切批，让事件循环推进","多数新代码优先用 queueMicrotask，nextTick 留给需要更早执行的兼容场景"]' :pitfalls='["递归 nextTick 导致服务无响应","以为 nextTick 是「下一个 tick」","用微任务做大批数据处理"]' summary='优先级队列清楚了，下一讲把定时器三种 API 的真实语义与常见误差讲透。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「在宏任务回调内 nextTickQueue 先于 microTaskQueue 排空；ESM 模块顶层是例外」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/027-microtasks.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：写出完整输出顺序」：不运行代码，按队列规则推导示例每一行的顺序，再运行核对。
-- [ ] 遇到「递归 nextTick 导致服务无响应」时，能说出原因并给出修正：改成 setImmediate 分批，让每轮循环都能推进
+<CheckList id='LESSON-027' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「在宏任务回调内 nextTickQueue 先于 microTaskQueue 排空；ESM 模块顶层是例外」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/027-microtasks.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：写出完整输出顺序」：不运行代码，按队列规则推导示例每一行的顺序，再运行核对。","遇到「递归 nextTick 导致服务无响应」时，能说出原因并给出修正：改成 setImmediate 分批，让每轮循环都能推进"]' />
 
 ---
 

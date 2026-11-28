@@ -143,12 +143,7 @@ V8 的隔离单位决定内存与并发模型：同一 Isolate 内的对象可�
 <KnowledgeCard title='第 121 讲 · 一页纸速记' :points='["Isolate 拥有独立堆与 GC，Context 是其内的全局环境","worker_threads 各建 Isolate，普通对象不能直接共享","heap_size_limit 只约束 V8 堆，堆外内存另算","嵌入宿主负责注入 API 与驱动事件循环"]' :pitfalls='["把 heap_size_limit 当进程总内存上限","以为 worker 能共享对象引用","把 Context 与 Isolate 混为一谈"]' summary='隔离模型清楚了，下一讲做一次有数据支撑的热路径优化。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「Isolate 拥有独立堆与 GC，Context 是其内的全局环境」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/121-v8-embed.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：对比 rss 与堆」：分配大量 Buffer 与大量普通对象，分别观察 used_heap_size 与 rss 的变化。
-- [ ] 遇到「把 heap_size_limit 当进程总内存上限」时，能说出原因并给出修正：同时监控 rss 与 cgroup 限额
+<CheckList id='LESSON-121' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「Isolate 拥有独立堆与 GC，Context 是其内的全局环境」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/121-v8-embed.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：对比 rss 与堆」：分配大量 Buffer 与大量普通对象，分别观察 used_heap_size 与 rss 的变化。","遇到「把 heap_size_limit 当进程总内存上限」时，能说出原因并给出修正：同时监控 rss 与 cgroup 限额"]' />
 
 ---
 

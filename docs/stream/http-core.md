@@ -184,12 +184,7 @@ HTTP 层走通了，下一讲处理压缩与字符集这类「看起来小、出
 <KnowledgeCard title='第 042 讲 · 一页纸速记' :points='["req 是 Readable、res 是 Writable，理解协议先看流","长度未知时 Node 自动用 chunked，HTTP/2 改用帧","上传必须设体积上限并 destroy 超限请求","SSE 保持连接打开，靠 close 事件清理资源"]' :pitfalls='["把 req 当字符串直接解析","上传不设体积上限","SSE 里误调 res.end"]' summary='HTTP 层走通了，下一讲处理压缩与字符集这类「看起来小、出错很隐蔽」的问题。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「req 是 Readable、res 是 Writable，理解协议先看流」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/042-http-core.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：限制上传体积」：给示例加 1KB 上限，超过时返回 413 并销毁请求流，说明为什么要 destroy。
-- [ ] 遇到「把 req 当字符串直接解析」时，能说出原因并给出修正：for await 聚合或管道处理
+<CheckList id='LESSON-042' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「req 是 Readable、res 是 Writable，理解协议先看流」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/042-http-core.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：限制上传体积」：给示例加 1KB 上限，超过时返回 413 并销毁请求流，说明为什么要 destroy。","遇到「把 req 当字符串直接解析」时，能说出原因并给出修正：for await 聚合或管道处理"]' />
 
 ---
 

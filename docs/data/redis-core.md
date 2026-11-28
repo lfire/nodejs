@@ -179,12 +179,7 @@ node examples/lessons/086-redis-core.mjs
 <KnowledgeCard title='第 086 讲 · 一页纸速记' :points='["Redis 的价值在数据结构：String/Hash/List/Set/ZSet 各对应一类问题","单条命令原子，读改写组合不安全，用 INCR 或 Lua","所有键设 TTL 并打散，防止雪崩与内存无界","排行榜用 ZSet，去重签到用 Set/Bitmap"]' :pitfalls='["GET 后加一再 SET 做计数","缓存键不设 TTL","把大对象塞进单个 String"]' summary='数据结构清楚了，下一讲处理缓存与数据库之间最容易出事的三种现象。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「Redis 的价值在数据结构：String/Hash/List/Set/ZSet 各对应一类问题」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/086-redis-core.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：实现滑动窗口限流」：用 Sorted Set 存时间戳，去掉窗口外的成员后按数量判断是否放行。
-- [ ] 遇到「GET 后加一再 SET 做计数」时，能说出原因并给出修正：用 INCR/HINCRBY
+<CheckList id='LESSON-086' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「Redis 的价值在数据结构：String/Hash/List/Set/ZSet 各对应一类问题」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/086-redis-core.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：实现滑动窗口限流」：用 Sorted Set 存时间戳，去掉窗口外的成员后按数量判断是否放行。","遇到「GET 后加一再 SET 做计数」时，能说出原因并给出修正：用 INCR/HINCRBY"]' />
 
 ---
 

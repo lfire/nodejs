@@ -167,12 +167,7 @@ import 说明符必须静态可分析，需要运行时决定就改用 await imp
 <KnowledgeCard title='第 018 讲 · 一页纸速记' :points='["ESM 三阶段：解析建图 → 实例化建绑定 → 求值填值","导出是活绑定，循环引用可能触发暂时性死区","顶层 await 合法，import 说明符必须静态可分析","ESM 里用 import.meta.url / createRequire 补齐 CJS 能力"]' :pitfalls='["在 ESM 里直接用 __dirname","用变量拼接静态 import 路径","循环引用里顶层读 const 报 TDZ"]' summary='两种模块制式都清楚了，下一讲解决工程里最现实的问题：一个包如何同时被两者正确消费。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「ESM 三阶段：解析建图 → 实例化建绑定 → 求值填值」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/018-esm.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：换算 __dirname」：在 .mjs 里打印当前文件所在目录，并说明为什么不能直接拼字符串。
-- [ ] 遇到「在 ESM 里直接用 __dirname」时，能说出原因并给出修正：用 import.meta.url + fileURLToPath
+<CheckList id='LESSON-018' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「ESM 三阶段：解析建图 → 实例化建绑定 → 求值填值」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/018-esm.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：换算 __dirname」：在 .mjs 里打印当前文件所在目录，并说明为什么不能直接拼字符串。","遇到「在 ESM 里直接用 __dirname」时，能说出原因并给出修正：用 import.meta.url + fileURLToPath"]' />
 
 ---
 

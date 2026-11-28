@@ -170,12 +170,7 @@ JWT 校验清单有五项：签名、alg 白名单（拒绝 none 与算法混淆
 <KnowledgeCard title='第 080 讲 · 一页纸速记' :points='["认证与授权是两件事，JWT 只解决前者的一部分","Session 易撤销、JWT 易扩展、OAuth2 管第三方授权","必须验签名、alg 白名单、exp/nbf、iss/aud","短过期 + 可撤销刷新令牌 + HttpOnly Cookie 是浏览器侧默认组合"]' :pitfalls='["不校验 alg 或允许 none","令牌长期有效且无刷新机制","把 JWT 放 localStorage"]' summary='鉴权闭环完成，下一讲处理实时通信：WebSocket、SSE 与长轮询。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「认证与授权是两件事，JWT 只解决前者的一部分」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/080-auth.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：补 aud 与算法白名单」：给 verify 增加 audience 校验与 alg 白名单，写出针对 alg=none 的拒绝用例。
-- [ ] 遇到「不校验 alg 或允许 none」时，能说出原因并给出修正：服务端固定允许的算法白名单
+<CheckList id='LESSON-080' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「认证与授权是两件事，JWT 只解决前者的一部分」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/080-auth.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：补 aud 与算法白名单」：给 verify 增加 audience 校验与 alg 白名单，写出针对 alg=none 的拒绝用例。","遇到「不校验 alg 或允许 none」时，能说出原因并给出修正：服务端固定允许的算法白名单"]' />
 
 ---
 

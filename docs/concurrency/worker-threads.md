@@ -174,12 +174,7 @@ node examples/lessons/056-worker-threads.mjs
 <KnowledgeCard title='第 056 讲 · 一页纸速记' :points='["worker 各有 Isolate 与事件循环，通信靠 postMessage","结构化克隆有拷贝成本，大 Buffer 用 transferList 或 SAB","固定大小的 worker 池优于每任务一线程","error/exit 必须兜底，否则任务 Promise 会永远挂着"]' :pitfalls='["每个请求开一个 worker","用 postMessage 传大 Buffer 不 transfer","不监听 error/exit"]' summary='线程能用之后，下一讲处理共享内存带来的新难题：数据竞争与 Atomics。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「worker 各有 Isolate 与事件循环，通信靠 postMessage」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/056-worker-threads.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：实现 worker 池」：把示例改成固定 4 个 worker 的池，用队列分发 20 个任务并映射结果。
-- [ ] 遇到「每个请求开一个 worker」时，能说出原因并给出修正：固定大小的 worker 池
+<CheckList id='LESSON-056' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「worker 各有 Isolate 与事件循环，通信靠 postMessage」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/056-worker-threads.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：实现 worker 池」：把示例改成固定 4 个 worker 的池，用队列分发 20 个任务并映射结果。","遇到「每个请求开一个 worker」时，能说出原因并给出修正：固定大小的 worker 池"]' />
 
 ---
 

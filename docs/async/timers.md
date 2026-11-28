@@ -179,12 +179,7 @@ node examples/lessons/028-timers.mjs
 <KnowledgeCard title='第 028 讲 · 一页纸速记' :points='["setTimeout 的延迟是最早检查时间，不是精确执行时间","setInterval 在回调变慢时会漂移/堆积，递归 setTimeout 更可控","unref 让定时器不阻止退出，clear* 才是真正取消","timers/promises 配合 AbortSignal 可写出可取消的等待"]' :pitfalls='["用 setInterval 做耗时不确定的任务","守护定时器阻止进程退出","以为 setTimeout(0) 会比 setImmediate 快"]' summary='定时器讲完，下一讲看另一条隐藏的并发通道：libuv 线程池。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「setTimeout 的延迟是最早检查时间，不是精确执行时间」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/028-timers.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：对比漂移」：分别用 setInterval 与递归 setTimeout 跑 5 轮，每轮人为忙等 30ms，打印实际间隔。
-- [ ] 遇到「用 setInterval 做耗时不确定的任务」时，能说出原因并给出修正：改递归 setTimeout 或任务队列
+<CheckList id='LESSON-028' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「setTimeout 的延迟是最早检查时间，不是精确执行时间」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/028-timers.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：对比漂移」：分别用 setInterval 与递归 setTimeout 跑 5 轮，每轮人为忙等 30ms，打印实际间隔。","遇到「用 setInterval 做耗时不确定的任务」时，能说出原因并给出修正：改递归 setTimeout 或任务队列"]' />
 
 ---
 

@@ -177,12 +177,7 @@ node examples/lessons/051-handles.mjs
 <KnowledgeCard title='第 051 讲 · 一页纸速记' :points='["异步资源有 asyncId/type/triggerAsyncId，生命周期由 async_hooks 暴露","只有引用中的活跃句柄会阻止进程退出","close 回调才是真正回收点，收尾要放这里","ALS 建立在 async_hooks 上，有额外开销，热路径要克制"]' :pitfalls='["async_hooks 里打同步日志","以为 close() 之后资源立刻消失","长期开着 hook 做监控"]' summary='句柄清楚了，下一讲看扩展边界：N-API、原生插件与 WASM 沙箱。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「异步资源有 asyncId/type/triggerAsyncId，生命周期由 async_hooks 暴露」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/051-handles.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：列出活跃资源」：写一个同时含 server、timer、watch 的脚本，打印 getActiveResourcesInfo 并逐个清理到能退出。
-- [ ] 遇到「async_hooks 里打同步日志」时，能说出原因并给出修正：用 writeSync 或关闭钩子再输出
+<CheckList id='LESSON-051' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「异步资源有 asyncId/type/triggerAsyncId，生命周期由 async_hooks 暴露」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/051-handles.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：列出活跃资源」：写一个同时含 server、timer、watch 的脚本，打印 getActiveResourcesInfo 并逐个清理到能退出。","遇到「async_hooks 里打同步日志」时，能说出原因并给出修正：用 writeSync 或关闭钩子再输出"]' />
 
 ---
 

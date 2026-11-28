@@ -206,12 +206,7 @@ then 返回新 Promise；用 queueMicrotask 调度回调，把回调返回值交
 <KnowledgeCard title='第 015 讲 · 一页纸速记' :points='["Promise 核心 = 状态锁定 + 回调异步调度 + then 返回新 Promise","resolve 必须展开 thenable，否则链式组合失效","catch/finally/all 都是基于 then 的组合","实现是否合格要靠边界用例，而不是跑通 happy path"]' :pitfalls='["then 回调同步执行","链式断在第二步","reject 后仍能 resolve"]' summary='语言地基到这里收束。从下一讲开始进入 Node.js 本体：先看整体架构，再逐层拆模块与包。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「Promise 核心 = 状态锁定 + 回调异步调度 + then 返回新 Promise」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/015-capstone.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：补 finally 与静态 reject」：给实现补上这两个方法，并验证 finally 不改变原结果、也不吞掉异常。
-- [ ] 遇到「then 回调同步执行」时，能说出原因并给出修正：所有回调统一异步化
+<CheckList id='LESSON-015' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「Promise 核心 = 状态锁定 + 回调异步调度 + then 返回新 Promise」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/015-capstone.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：补 finally 与静态 reject」：给实现补上这两个方法，并验证 finally 不改变原结果、也不吞掉异常。","遇到「then 回调同步执行」时，能说出原因并给出修正：所有回调统一异步化"]' />
 
 ---
 

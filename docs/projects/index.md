@@ -62,12 +62,7 @@ description: 七个里程碑，把前十四阶段的能力拼成一套可上线�
 
 教程里的 `.mjs` 刻意做成零依赖最小复现片段，是为了让你在任何一台装了 Node 的机器上都能跑通；真实项目按上表落地时才会引入框架、数据库与对象存储，那部分在对应讲次里都给了替换路径与配置要点。[开始之前](/guide/before-you-start)说的「不需要装任何东西」指的是跑通示例，不是指最终交付不能是一套完整系统。
 
-**结业验收清单**（四条都做到，才算走完这条线）：
 
-- [ ] `node bin/cli.mjs --help` 能打印完整用法；`npm test` 里契约测试全绿；
-- [ ] 换掉 `adapters/` 里的框架，`src/service` 与 `src/repository` 一行都不用改；
-- [ ] 给进程发 SIGTERM 后连接排空、进程自然退出，就绪探针能正确摘流；
-- [ ] `deploy/` 的配置能说清副本数、灰度阈值、回滚条件与 RPO/RTO。
-
+<CheckList id='CAPSTONE-GRADUATION' title='结业验收 · 四条都做到，才算走完这条线' :items='["node bin/cli.mjs --help 能打印完整用法；npm test 里契约测试全绿","换掉 adapters/ 里的框架，src/service 与 src/repository 一行都不用改","给进程发 SIGTERM 后连接排空、进程自然退出，就绪探针能正确摘流","deploy/ 的配置能说清副本数、灰度阈值、回滚条件与 RPO/RTO"]' />
 
 [返回课程总目录](/guide/curriculum)

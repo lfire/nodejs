@@ -179,12 +179,7 @@ node examples/lessons/117-cicd.mjs
 <KnowledgeCard title='第 117 讲 · 一页纸速记' :points='["流水线 check → build → 镜像 → 预发 → 灰度，失败即停","同一制品同一 digest 贯穿环境，tag 用 SHA 不用 latest","GitOps 让生产变更都有 commit 可追溯","CI 用短期 OIDC 凭据，生产发布保留审批点"]' :pitfalls='["CI 用 npm install","镜像用 latest tag","生产长期密钥放 CI 变量"]' summary='流水线齐了，L12 用一张千万级流量拓扑收束。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「流水线 check → build → 镜像 → 预发 → 灰度，失败即停」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/117-cicd.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：写流水线配置」：用 YAML 写出 check → build → image → staging → smoke → canary 六步，标出每步失败条件。
-- [ ] 遇到「CI 用 npm install」时，能说出原因并给出修正：统一 npm ci
+<CheckList id='LESSON-117' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「流水线 check → build → 镜像 → 预发 → 灰度，失败即停」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/117-cicd.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：写流水线配置」：用 YAML 写出 check → build → image → staging → smoke → canary 六步，标出每步失败条件。","遇到「CI 用 npm install」时，能说出原因并给出修正：统一 npm ci"]' />
 
 ---
 

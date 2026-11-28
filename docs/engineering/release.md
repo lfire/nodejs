@@ -168,12 +168,7 @@ node examples/lessons/070-release.mjs
 <KnowledgeCard title='第 070 讲 · 一页纸速记' :points='["semver 是给依赖解析器与使用者看的兼容契约","发布流程：check → build → dry-run → version → publish → 干净安装验证","--dry-run 提前暴露 files/bin/dist 遗漏","破坏性变更必须升 MAJOR 并写迁移说明"]' :pitfalls='["破坏性变更只升 PATCH","跳过 --dry-run","只验证本地能跑"]' summary='工程化阶段收束。下一阶段进入最直观的部分：Web 服务与主流框架。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「semver 是给依赖解析器与使用者看的兼容契约」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/070-release.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：写发布脚本」：把 check/build/dry-run/version/publish 串成 npm scripts，并说明哪一步需要人工确认。
-- [ ] 遇到「破坏性变更只升 PATCH」时，能说出原因并给出修正：按 semver 升 MAJOR 并写迁移说明
+<CheckList id='LESSON-070' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「semver 是给依赖解析器与使用者看的兼容契约」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/070-release.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：写发布脚本」：把 check/build/dry-run/version/publish 串成 npm scripts，并说明哪一步需要人工确认。","遇到「破坏性变更只升 PATCH」时，能说出原因并给出修正：按 semver 升 MAJOR 并写迁移说明"]' />
 
 ---
 

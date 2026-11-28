@@ -175,12 +175,7 @@ node examples/lessons/054-child-process.mjs
 <KnowledgeCard title='第 054 讲 · 一页纸速记' :points='["exec 经 shell、execFile/spawn 参数化，后者才能避免注入","大输出用 spawn 流式消费，收尾等 close","fork 自带 IPC 通道，适合 Node 子进程","错误处理要覆盖 error、非零 code 与 signal"]' :pitfalls='["把用户输入拼进 exec 命令","只监听 exit 不监听 close","不消费 stdout 流"]' summary='子进程能安全启动了，下一讲用 cluster 把多核真正用起来。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「exec 经 shell、execFile/spawn 参数化，后者才能避免注入」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/054-child-process.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：对比 exec 与 spawn」：用两种方式跑输出 1MB 的命令，观察 maxBuffer 报错与流式处理的差别。
-- [ ] 遇到「把用户输入拼进 exec 命令」时，能说出原因并给出修正：用 execFile/spawn 加数组参数
+<CheckList id='LESSON-054' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「exec 经 shell、execFile/spawn 参数化，后者才能避免注入」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/054-child-process.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：对比 exec 与 spawn」：用两种方式跑输出 1MB 的命令，观察 maxBuffer 报错与流式处理的差别。","遇到「把用户输入拼进 exec 命令」时，能说出原因并给出修正：用 execFile/spawn 加数组参数"]' />
 
 ---
 

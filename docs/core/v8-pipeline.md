@@ -159,12 +159,7 @@ V8 先把源码解析成 AST，Ignition 生成紧凑字节码并立即执行，�
 <KnowledgeCard title='第 045 讲 · 一页纸速记' :points='["V8 走 Parser → Ignition 字节码 → TurboFan 优化机器码","反馈向量记录类型与对象形状，是推测优化的依据","假设被打破就 deopt，频繁 deopt 比不优化更慢","性能优化先剖析再动手，热路径保持输入与形状稳定"]' :pitfalls='["在热循环里改变对象形状","凭感觉重写代码","把 deopt 当成 bug"]' summary='编译链路清楚后，下一讲专门拆「对象形状」这件事：隐藏类与内联缓存。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「V8 走 Parser → Ignition 字节码 → TurboFan 优化机器码」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/045-v8-pipeline.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：解读优化日志」：运行示例并加 --trace-opt --trace-deopt，找出 optimize/deopt 的函数名与原因。
-- [ ] 遇到「在热循环里改变对象形状」时，能说出原因并给出修正：构造时一次定型属性
+<CheckList id='LESSON-045' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「V8 走 Parser → Ignition 字节码 → TurboFan 优化机器码」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/045-v8-pipeline.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：解读优化日志」：运行示例并加 --trace-opt --trace-deopt，找出 optimize/deopt 的函数名与原因。","遇到「在热循环里改变对象形状」时，能说出原因并给出修正：构造时一次定型属性"]' />
 
 ---
 

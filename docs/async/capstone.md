@@ -185,12 +185,7 @@ cancelled、failed、retries 分开统计，指标才有意义。任务必须可
 <KnowledgeCard title='第 035 讲 · 一页纸速记' :points='["调度器 = 固定 worker + 队列游标 + 结果按序写回","取消要在取任务前与任务内双重检查","重试需预算与退避，且不能突破并发上限","cancelled / failed / retries 分开统计，指标才有意义"]' :pitfalls='["abort 后继续取任务","把取消计入失败率","重试无上限"]' summary='异步阶段收束。从这里开始处理「比内存大、比请求久」的数据：流、背压与网络字节。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「调度器 = 固定 worker + 队列游标 + 结果按序写回」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/035-capstone.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：补取消测试」：给调度器加 AbortController，在中途 abort，打印 stats 并说明在途任务的命运。
-- [ ] 遇到「abort 后继续取任务」时，能说出原因并给出修正：worker 取任务前也要检查 signal.aborted
+<CheckList id='LESSON-035' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「调度器 = 固定 worker + 队列游标 + 结果按序写回」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/035-capstone.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：补取消测试」：给调度器加 AbortController，在中途 abort，打印 stats 并说明在途任务的命运。","遇到「abort 后继续取任务」时，能说出原因并给出修正：worker 取任务前也要检查 signal.aborted"]' />
 
 ---
 

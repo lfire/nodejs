@@ -161,12 +161,7 @@ readiness=false 之后要留出上游摘流的传播窗口（通常大于健康�
 <KnowledgeCard title='第 107 讲 · 一页纸速记' :points='["liveness 只看进程，readiness 判断能否接流量","下游故障应摘流而不是重启","readiness=false 后要留传播窗口再优雅退出","探针要轻量、有超时与缓存，返回结构化状态"]' :pitfalls='["liveness 里查数据库","readiness 每次同步打多个依赖","readiness=false 立即退出进程"]' summary='探针设计好了，L11 用一次完整故障复盘把工具串成方法论。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「liveness 只看进程，readiness 判断能否接流量」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/107-health-check.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：加探针缓存与超时」：给 readiness 里的依赖检查加 2 秒 TTL 缓存和 200ms 超时，避免探针打爆依赖。
-- [ ] 遇到「liveness 里查数据库」时，能说出原因并给出修正：liveness 只看进程，依赖检查放 readiness
+<CheckList id='LESSON-107' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「liveness 只看进程，readiness 判断能否接流量」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/107-health-check.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：加探针缓存与超时」：给 readiness 里的依赖检查加 2 秒 TTL 缓存和 200ms 超时，避免探针打爆依赖。","遇到「liveness 里查数据库」时，能说出原因并给出修正：liveness 只看进程，依赖检查放 readiness"]' />
 
 ---
 

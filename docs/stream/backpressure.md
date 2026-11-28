@@ -161,12 +161,7 @@ pipe 把背压一路传回源流，靠的是一条逆向信号链：Writable.wri
 <KnowledgeCard title='第 037 讲 · 一页纸速记' :points='["highWaterMark 是触发写暂停的阈值，不是硬容量","write() === false 时暂停，等 drain 再恢复","pipe 通过 pause/resume 自动传播背压","忽略背压信号是流式处理里最常见的 OOM 根因"]' :pitfalls='["忽略 write() 返回值","把 read() === null 当成结束","把 highWaterMark 当硬上限"]' summary='背压闭环成立，下一讲写自己的 Transform 并支持对象模式。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「highWaterMark 是触发写暂停的阈值，不是硬容量」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/037-backpressure.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：把示例改成流式管道」：用 Readable.from 生成数据、Transform 转换、Writable 慢消费，验证整条链路内存稳定。
-- [ ] 遇到「忽略 write() 返回值」时，能说出原因并给出修正：检查返回值并 await drain
+<CheckList id='LESSON-037' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「highWaterMark 是触发写暂停的阈值，不是硬容量」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/037-backpressure.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：把示例改成流式管道」：用 Readable.from 生成数据、Transform 转换、Writable 慢消费，验证整条链路内存稳定。","遇到「忽略 write() 返回值」时，能说出原因并给出修正：检查返回值并 await drain"]' />
 
 ---
 

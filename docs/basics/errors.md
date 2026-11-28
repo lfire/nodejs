@@ -170,12 +170,7 @@ Error 自带 name/message/stack；ES2022 起支持 { cause } 保留原始异常�
 <KnowledgeCard title='第 014 讲 · 一页纸速记' :points='["用 { cause } 保留原始异常，包装时不丢根因","自定义错误类要设 name / code 并修复原型链","async 栈由引擎拼接，定时器回调里的抛错属于另一个栈","unhandledRejection / uncaughtException 只做记录与优雅退出"]' :pitfalls='["包装异常时丢掉原始错误","自定义错误 instanceof 失效","靠 unhandledRejection 继续提供服务"]' summary='错误设计就绪，语言地基可以用一个真正的实现收束：手写 Promise。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「用 { cause } 保留原始异常，包装时不丢根因」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/014-errors.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：写可分类的错误类」：实现 ValidationError 与 UpstreamError，都继承 Error 且 instanceof 正常，并各带一个 code。
-- [ ] 遇到「包装异常时丢掉原始错误」时，能说出原因并给出修正：用 { cause } 保留，日志里打完整链
+<CheckList id='LESSON-014' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「用 { cause } 保留原始异常，包装时不丢根因」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/014-errors.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：写可分类的错误类」：实现 ValidationError 与 UpstreamError，都继承 Error 且 instanceof 正常，并各带一个 code。","遇到「包装异常时丢掉原始错误」时，能说出原因并给出修正：用 { cause } 保留，日志里打完整链"]' />
 
 ---
 

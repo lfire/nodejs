@@ -182,12 +182,7 @@ node examples/lessons/022-scripts-bin.mjs
 <KnowledgeCard title='第 022 讲 · 一页纸速记' :points='["npm 执行 scripts 时注入 PATH 与 npm_package_* 环境变量","pre/post 自动成对触发，prepare 在 install/publish 前运行","bin 命令需要 shebang 且文件要进发布白名单","-- 用于把参数原样透传给脚本"]' :pitfalls='["scripts 里写 shell 专属语法，Windows 上失败","bin 命令安装了却执行不了","prepare 里做了重构建导致安装很慢"]' summary='命令行工具能发布了，接下来进入二进制与文件：Buffer 和 fs 是服务端数据的底层。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「npm 执行 scripts 时注入 PATH 与 npm_package_* 环境变量」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/022-scripts-bin.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：写一组带钩子的脚本」：给项目加 precheck / check / postcheck，观察执行顺序并说明失败时后续钩子是否运行。
-- [ ] 遇到「scripts 里写 shell 专属语法，Windows 上失败」时，能说出原因并给出修正：改用 Node 脚本或 cross-env 之类工具
+<CheckList id='LESSON-022' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「npm 执行 scripts 时注入 PATH 与 npm_package_* 环境变量」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/022-scripts-bin.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：写一组带钩子的脚本」：给项目加 precheck / check / postcheck，观察执行顺序并说明失败时后续钩子是否运行。","遇到「scripts 里写 shell 专属语法，Windows 上失败」时，能说出原因并给出修正：改用 Node 脚本或 cross-env 之类工具"]' />
 
 ---
 

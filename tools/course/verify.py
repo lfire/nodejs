@@ -600,6 +600,13 @@ def check_diagrams():
     ok("图与所在章节正文讲的是同一件事", not unrelated, f"{unrelated[:4]}")
 
 
+def check_no_raw_checkbox():
+    """VitePress 默认不启用 GFM 任务列表，`- [ ]` 会以字面量显示。"""
+    bad = [str(p.relative_to(DOCS)) for p in DOCS.rglob("*.md")
+           if ".vitepress" not in p.parts and "- [ ]" in read(p)]
+    ok("全站无未渲染的任务列表字面量", not bad, f"{len(bad)} 处 {bad[:3]}")
+
+
 def check_anchor_keys():
     """破题段按讲次分文件累积，同一文件里重复键会被 Python 字典静默覆盖。"""
     dup = []
@@ -632,11 +639,21 @@ def check_practice_closure():
     no_criteria, weak_criteria = [], []
     for l in LESSONS:
         md = read(DOCS / f"{l['dir']}/{l['slug']}.md")
-        if "本讲达标判据" not in md:
+        cid = f"LESSON-{l['n']:03d}"
+        if "本讲达标判据" not in md or f"<CheckList id='{cid}'" not in md:
             no_criteria.append(l["n"])
-        elif md.count("- [ ]") < 4:
-            weak_criteria.append(l["n"])
-    ok("每讲都有达标判据", not no_criteria, f"缺 {len(no_criteria)} 讲")
+        else:
+            # 讲次里可能还有别的 CheckList（阶段自检等），必须按 id 精确定位
+            m = re.search(rf"<CheckList id='{cid}'[^>]*?:items='([^']*)'", md)
+            if not m:
+                weak_criteria.append(l["n"])
+            else:
+                try:
+                    if len(json.loads(m.group(1))) < 4:
+                        weak_criteria.append(l["n"])
+                except json.JSONDecodeError:
+                    weak_criteria.append(l["n"])
+    ok("每讲都有可勾选的达标判据组件", not no_criteria, f"缺 {len(no_criteria)} 讲")
     ok("达标判据至少 4 条可勾选动作", not weak_criteria, f"不足 {weak_criteria[:5]}")
     # 练习需要外部服务时必须给零基础读者一条可跳过的路径
     from render_lesson import normalize as _nz  # noqa: F401
@@ -658,7 +675,8 @@ def check_practice_closure():
             no_hint.append(l["n"])
     ok("外部依赖练习都有可跳过提示", not no_hint, f"缺 {no_hint}")
     stage = read(DOCS / "projects/index.md")
-    ok("L14 给出可落地的仓库结构与结业验收", "结业验收清单" in stage and "adapters/" in stage, "")
+    ok("L14 给出可落地的仓库结构与结业验收",
+       "<CheckList id='CAPSTONE-GRADUATION'" in stage and "adapters/" in stage, "")
     capstone = [l["n"] for l in LESSONS if 126 <= l["n"] <= 132
                 and "贯穿项目落点" not in read(DOCS / f"{l['dir']}/{l['slug']}.md")]
     ok("七个里程碑都指向同一套交付物", not capstone, f"缺 {capstone}")
@@ -714,6 +732,7 @@ def main():
     check_practice_closure()
     check_graduation()
     check_anchor_keys()
+    check_no_raw_checkbox()
     check_diagrams()
     check_senior_coverage()
     check_content()

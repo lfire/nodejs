@@ -190,12 +190,7 @@ node examples/lessons/013-async-await.mjs
 <KnowledgeCard title='第 013 讲 · 一页纸速记' :points='["await 让出的是函数执行权，不阻塞线程","把「发起」与「等待」拆开，无依赖任务并行化","大批量任务用分批或并发池控制并发度","每条异步分支都要 await/return，否则 rejection 会漏出 try/catch"]' :pitfalls='["循环里逐个 await 导致超时","忘记 await 导致异常丢失","try/catch 包不住错误"]' summary='并发与错误边界立住之后，下一讲把异常对象本身设计好：错误原因、异步栈与分类。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「await 让出的是函数执行权，不阻塞线程」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/013-async-await.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：把串行改成并行」：把示例里的 serial 改成先发起再等待，并用 console.time 对比。
-- [ ] 遇到「循环里逐个 await 导致超时」时，能说出原因并给出修正：分批 Promise.all 或并发池
+<CheckList id='LESSON-013' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「await 让出的是函数执行权，不阻塞线程」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/013-async-await.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：把串行改成并行」：把示例里的 serial 改成先发起再等待，并用 console.time 对比。","遇到「循环里逐个 await 导致超时」时，能说出原因并给出修正：分批 Promise.all 或并发池"]' />
 
 ---
 

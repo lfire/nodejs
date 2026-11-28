@@ -181,12 +181,7 @@ NodeNext 会读取最近的 package.json 的 type 来决定 .ts 输出 ESM 还�
 <KnowledgeCard title='第 063 讲 · 一页纸速记' :points='["TypeScript 配置要与 Node 的模块规则对齐，ESM 用 NodeNext 成对设置","target 按 LTS 选，types 显式限定 node，别引入 DOM","检查、编译、运行是三条独立命令，都要进 CI","双包发布时类型声明也要按条件导出"]' :pitfalls='["module 与 moduleResolution 不成对","服务端项目里引入 DOM lib","只靠 tsc --noEmit 不产出 dist"]' summary='配置对了，下一讲把类型本身设计好：泛型、收窄与声明文件。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「TypeScript 配置要与 Node 的模块规则对齐，ESM 用 NodeNext 成对设置」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/063-typescript-setup.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：跑通三步」：建一个最小 TS 项目，分别执行 tsc --noEmit、tsc、node dist/index.js 并说明各步作用。
-- [ ] 遇到「module 与 moduleResolution 不成对」时，能说出原因并给出修正：统一用 NodeNext
+<CheckList id='LESSON-063' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「TypeScript 配置要与 Node 的模块规则对齐，ESM 用 NodeNext 成对设置」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/063-typescript-setup.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：跑通三步」：建一个最小 TS 项目，分别执行 tsc --noEmit、tsc、node dist/index.js 并说明各步作用。","遇到「module 与 moduleResolution 不成对」时，能说出原因并给出修正：统一用 NodeNext"]' />
 
 ---
 

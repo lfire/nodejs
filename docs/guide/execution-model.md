@@ -171,12 +171,7 @@ ESM 把模块处理拆成解析、实例化、求值三步：先建立静态 imp
 <KnowledgeCard title='第 003 讲 · 一页纸速记' :points='["启动顺序：参数 → Isolate/Context → 模块图 → 求值 → 事件循环 → 退出","ESM 三阶段分离（解析/实例化/求值），CJS 边 require 边执行并缓存","进程退出判据是「没有引用中的活跃句柄」","exit 事件只能同步清理，异步收尾要提前显式完成"]' :pitfalls='["顶层 await 报语法错误","循环引用时拿到 undefined","exit 事件里写异步日志没输出"]' summary='这一讲给后面所有章节装了一个坐标：任何现象，先定位它发生在启动链路的哪一段。接下来把工具链补齐，然后正式进入语言与运行时。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「启动顺序：参数 → Isolate/Context → 模块图 → 求值 → 事件循环 → 退出」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/003-execution-model.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：区分 exit 与 beforeExit」：分别注册两个事件，观察触发次数，并说明为什么 exit 里不能 await。
-- [ ] 遇到「顶层 await 报语法错误」时，能说出原因并给出修正：用 .mjs 或 package.json 里 type: module
+<CheckList id='LESSON-003' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「启动顺序：参数 → Isolate/Context → 模块图 → 求值 → 事件循环 → 退出」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/003-execution-model.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：区分 exit 与 beforeExit」：分别注册两个事件，观察触发次数，并说明为什么 exit 里不能 await。","遇到「顶层 await 报语法错误」时，能说出原因并给出修正：用 .mjs 或 package.json 里 type: module"]' />
 
 ---
 

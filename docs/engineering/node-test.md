@@ -186,12 +186,7 @@ node examples/lessons/066-node-test.mjs
 <KnowledgeCard title='第 066 讲 · 一页纸速记' :points='["node:test 自带 test/describe/hooks，Node 20+ 无需额外依赖","异步用例必须返回或 await Promise","beforeEach 重建夹具，用例之间不共享状态","断言用 assert/strict，测试名描述行为而非实现"]' :pitfalls='["异步用例忘记 await","用例依赖执行顺序","测试名写实现细节"]' summary='会写用例了，下一讲把外部不确定性隔离掉：测试替身。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「node:test 自带 test/describe/hooks，Node 20+ 无需额外依赖」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/066-node-test.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：补边界用例」：给 parsePort 增加 NaN、Infinity、空格字符串与前后端端口边界的用例。
-- [ ] 遇到「异步用例忘记 await」时，能说出原因并给出修正：async 函数里 await 所有断言
+<CheckList id='LESSON-066' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「node:test 自带 test/describe/hooks，Node 20+ 无需额外依赖」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/066-node-test.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：补边界用例」：给 parsePort 增加 NaN、Infinity、空格字符串与前后端端口边界的用例。","遇到「异步用例忘记 await」时，能说出原因并给出修正：async 函数里 await 所有断言"]' />
 
 ---
 

@@ -183,12 +183,7 @@ node examples/lessons/039-large-files.mjs
 <KnowledgeCard title='第 039 讲 · 一页纸速记' :points='["恒定内存 = 流式读 + 按记录解析 + 背压写 + 不全量聚合","readline 的 crlfDelay 处理跨 chunk 换行，StringDecoder 处理多字节","超长行是真实内存风险，要设上限并单独统计","任何一层 collect 成数组都会让前功尽弃"]' :pitfalls='["用 readFile 再 split","统计结果攒数组最后再算","忽略超长行"]' summary='文件层讲完，下一讲下到字节边界：TCP 粘包与协议帧设计。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「恒定内存 = 流式读 + 按记录解析 + 背压写 + 不全量聚合」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/039-large-files.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：统计内存占用」：对 10 行与 10 万行的文件分别跑示例，打印 process.memoryUsage().rss 峰值并对比。
-- [ ] 遇到「用 readFile 再 split」时，能说出原因并给出修正：改流式逐行处理
+<CheckList id='LESSON-039' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「恒定内存 = 流式读 + 按记录解析 + 背压写 + 不全量聚合」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/039-large-files.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：统计内存占用」：对 10 行与 10 万行的文件分别跑示例，打印 process.memoryUsage().rss 峰值并对比。","遇到「用 readFile 再 split」时，能说出原因并给出修正：改流式逐行处理"]' />
 
 ---
 

@@ -162,12 +162,7 @@ node examples/lessons/109-linux-runtime.mjs
 <KnowledgeCard title='第 109 讲 · 一页纸速记' :points='["Node 资源边界分三层：V8 堆、进程 ulimit、cgroup 配额","容器里看 cgroup 而不是宿主机总资源","EMFILE 对应 fd 上限，进程突然消失先查 OOM Killer","统一 UTC 时间，避免日志时间线错位"]' :pitfalls='["把宿主机核数当容器可用核数","只看 V8 堆判断内存","各服务用本地时区写日志"]' summary='系统边界清楚了，下一讲把 Nginx 放在应用前面。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「Node 资源边界分三层：V8 堆、进程 ulimit、cgroup 配额」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/109-linux-runtime.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：做资源清单」：列出你的服务需要的 fd 数、V8 堆、堆外 Buffer 与 CPU 配额，并给出配置建议。
-- [ ] 遇到「把宿主机核数当容器可用核数」时，能说出原因并给出修正：读 cgroup 配额或 availableParallelism
+<CheckList id='LESSON-109' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「Node 资源边界分三层：V8 堆、进程 ulimit、cgroup 配额」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/109-linux-runtime.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：做资源清单」：列出你的服务需要的 fd 数、V8 堆、堆外 Buffer 与 CPU 配额，并给出配置建议。","遇到「把宿主机核数当容器可用核数」时，能说出原因并给出修正：读 cgroup 配额或 availableParallelism"]' />
 
 ---
 

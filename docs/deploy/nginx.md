@@ -183,12 +183,7 @@ node examples/lessons/110-nginx.mjs
 <KnowledgeCard title='第 110 讲 · 一页纸速记' :points='["Nginx 与上游是两条连接，原始信息必须显式透传","X-Forwarded-* 要透传且应用只信任网关来源","上传体积、超时与缓冲按业务语义配置","SSE 关闭 proxy_buffering，WebSocket 透传 Upgrade"]' :pitfalls='["不透传 X-Forwarded-Proto","SSE 开着 proxy_buffering","Nginx 与应用超时不一致"]' summary='代理层配好了，下一讲把 TLS、证书轮换与 HTTPS 策略补齐。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「Nginx 与上游是两条连接，原始信息必须显式透传」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/110-nginx.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：给 WS 加 location」：为 /ws 写一段配置，透传 Upgrade/Connection 并设长超时。
-- [ ] 遇到「不透传 X-Forwarded-Proto」时，能说出原因并给出修正：显式透传并只信任网关来源
+<CheckList id='LESSON-110' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「Nginx 与上游是两条连接，原始信息必须显式透传」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/110-nginx.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：给 WS 加 location」：为 /ws 写一段配置，透传 Upgrade/Connection 并设长超时。","遇到「不透传 X-Forwarded-Proto」时，能说出原因并给出修正：显式透传并只信任网关来源"]' />
 
 ---
 

@@ -170,12 +170,7 @@ Proxy 拦截 13 种内部方法（get/set/has/ownKeys 等），Reflect 提供对
 <KnowledgeCard title='第 010 讲 · 一页纸速记' :points='["属性描述符决定可枚举、可写、可配置，defineProperty 默认全 false","freeze 是浅层且只处理自有属性","Proxy 拦截内部方法，Reflect 执行默认行为","get 陷阱务必透传 receiver，否则访问器 this 会错"]' :pitfalls='["freeze 之后嵌套对象仍被修改","defineProperty 加的属性枚举不到","Proxy 里 this 绑错"]' summary='描述符与 Proxy 是后面装饰器、ORM 与校验库的底层。语言地基到这里过半，下一讲进入迭代协议与生成器。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「属性描述符决定可枚举、可写、可配置，defineProperty 默认全 false」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/010-object-descriptors.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：控制枚举与只读」：定义一个不可枚举、不可写、可配置的 id 属性，验证 Object.keys 与赋值行为。
-- [ ] 遇到「freeze 之后嵌套对象仍被修改」时，能说出原因并给出修正：递归冻结或用不可变数据结构
+<CheckList id='LESSON-010' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「属性描述符决定可枚举、可写、可配置，defineProperty 默认全 false」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/010-object-descriptors.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：控制枚举与只读」：定义一个不可枚举、不可写、可配置的 id 属性，验证 Object.keys 与赋值行为。","遇到「freeze 之后嵌套对象仍被修改」时，能说出原因并给出修正：递归冻结或用不可变数据结构"]' />
 
 ---
 

@@ -170,12 +170,7 @@ timers 处理到期定时器，pending callbacks 处理延后的系统回调，i
 <KnowledgeCard title='第 026 讲 · 一页纸速记' :points='["六阶段顺序：timers → pending → idle/prepare → poll → check → close","每个阶段后都会排空微任务队列","poll 是唯一可能阻塞等待新 IO 的阶段","IO 回调里 setImmediate 一定先于下一轮 timers"]' :pitfalls='["以为 setTimeout(0) 精确为 0ms","把 setImmediate 当成「同步之后马上」","在回调里做长循环"]' summary='阶段图立住了，下一讲专门拆最容易造成饥饿与顺序意外的微任务队列。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「六阶段顺序：timers → pending → idle/prepare → poll → check → close」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/026-event-loop.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：画出一次 tick」：用六个阶段的顺序解释示例输出，标出每一步属于哪个阶段。
-- [ ] 遇到「以为 setTimeout(0) 精确为 0ms」时，能说出原因并给出修正：需要精确时序用 hrtime 测量，不要依赖 0
+<CheckList id='LESSON-026' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「六阶段顺序：timers → pending → idle/prepare → poll → check → close」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/026-event-loop.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：画出一次 tick」：用六个阶段的顺序解释示例输出，标出每一步属于哪个阶段。","遇到「以为 setTimeout(0) 精确为 0ms」时，能说出原因并给出修正：需要精确时序用 hrtime 测量，不要依赖 0"]' />
 
 ---
 

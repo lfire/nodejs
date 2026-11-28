@@ -189,12 +189,7 @@ node examples/lessons/081-realtime.mjs
 <KnowledgeCard title='第 081 讲 · 一页纸速记' :points='["WebSocket 双向、SSE 单向自动重连、长轮询是兼容兜底","连接要注册表 + 心跳 + close 清理 + 退避重连","多实例靠 Redis Pub/Sub 等做跨实例广播","消息带 id 以便去重与断点续传"]' :pitfalls='["不清理 close 事件的定时器","心跳只由客户端发","多实例直接内存广播"]' summary='实时能力补齐，L8 用一个生产级短链服务收束。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「WebSocket 双向、SSE 单向自动重连、长轮询是兼容兜底」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/081-realtime.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：实现 Last-Event-ID 续传」：让 SSE 在重连时从上次 id 继续推送，而不是从头开始。
-- [ ] 遇到「不清理 close 事件的定时器」时，能说出原因并给出修正：close 里 clearInterval 并移除注册表
+<CheckList id='LESSON-081' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「WebSocket 双向、SSE 单向自动重连、长轮询是兼容兜底」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/081-realtime.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：实现 Last-Event-ID 续传」：让 SSE 在重连时从上次 id 继续推送，而不是从头开始。","遇到「不清理 close 事件的定时器」时，能说出原因并给出修正：close 里 clearInterval 并移除注册表"]' />
 
 ---
 

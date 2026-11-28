@@ -173,12 +173,7 @@ HPA 按 QPS、P95 或队列长度比按 CPU 更贴近 Node 负载：IO 密集服
 <KnowledgeCard title='第 116 讲 · 一页纸速记' :points='["Deployment/Service + 三种探针，职责不能混","CPU limit 过低会被节流，内存要留堆外余量","preStop、宽限期与应用清理超时必须逐层对齐","HPA 按 QPS/P95/队列长度比按 CPU 更贴近 Node 负载"]' :pitfalls='["liveness 里查数据库","CPU limit 贴着平均值设","宽限期小于应用清理时间"]' summary='编排讲完，下一讲把构建到发布串成可审计的流水线。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「Deployment/Service + 三种探针，职责不能混」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/116-k8s.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：画时间契约」：列出探针周期、preStop、宽限期与应用清理超时，检查是否满足逐层大于关系。
-- [ ] 遇到「liveness 里查数据库」时，能说出原因并给出修正：liveness 只看进程
+<CheckList id='LESSON-116' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「Deployment/Service + 三种探针，职责不能混」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/116-k8s.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：画时间契约」：列出探针周期、preStop、宽限期与应用清理超时，检查是否满足逐层大于关系。","遇到「liveness 里查数据库」时，能说出原因并给出修正：liveness 只看进程"]' />
 
 ---
 

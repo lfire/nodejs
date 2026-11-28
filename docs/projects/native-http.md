@@ -183,12 +183,7 @@ console.log('分层: server / router / body / static / handlers')
 <KnowledgeCard title='第 127 讲 · 一页纸速记' :points='["原生实现分 server/router/body/static/handlers 五层","先写黑盒契约测试，作为三次重构的共同基线","请求体按累计字节限流，超限 destroy","异步 handler 必须 await，错误统一映射"]' :pitfalls='["把路由与业务写在同一个文件","不写契约测试就重构","异步 handler 不 await"]' summary='第三个里程碑：用 Express 重构，并保持契约测试全绿。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「原生实现分 server/router/body/static/handlers 五层」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/127-native-http.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：补静态资源」：加 /static 路由，支持 content-type、缓存头与路径遍历防护。
-- [ ] 遇到「把路由与业务写在同一个文件」时，能说出原因并给出修正：按职责拆模块
+<CheckList id='LESSON-127' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「原生实现分 server/router/body/static/handlers 五层」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/127-native-http.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：补静态资源」：加 /static 路由，支持 content-type、缓存头与路径遍历防护。","遇到「把路由与业务写在同一个文件」时，能说出原因并给出修正：按职责拆模块"]' />
 
 ---
 

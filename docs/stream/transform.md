@@ -172,12 +172,7 @@ chunk 边界由生产者决定，与业务记录边界没有对应关系。逐�
 <KnowledgeCard title='第 038 讲 · 一页纸速记' :points='["_transform 处理一段、this.push 输出、cb() 收尾，三者缺一不可","跨 chunk 的残留状态放实例字段，_flush 里输出","对象模式按对象个数衡量水位","chunk 边界不等于业务记录边界，所有解析器都要自己对齐"]' :pitfalls='["按 chunk 直接 split 丢数据","_transform 忘记调 callback","对象模式混用字节与对象"]' summary='自定义转换器就绪，下一讲把它用在真正的大文件上：恒定内存处理。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「_transform 处理一段、this.push 输出、cb() 收尾，三者缺一不可」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/038-transform.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：写字段脱敏 Transform」：接收对象流，把 phone 字段中间四位替换成 ****，保持对象模式输出。
-- [ ] 遇到「按 chunk 直接 split 丢数据」时，能说出原因并给出修正：实例上保留 rest，_flush 里收尾
+<CheckList id='LESSON-038' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「_transform 处理一段、this.push 输出、cb() 收尾，三者缺一不可」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/038-transform.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：写字段脱敏 Transform」：接收对象流，把 phone 字段中间四位替换成 ****，保持对象模式输出。","遇到「按 chunk 直接 split 丢数据」时，能说出原因并给出修正：实例上保留 rest，_flush 里收尾"]' />
 
 ---
 

@@ -174,12 +174,7 @@ DI 的核心收益是替换实现：测试里把真实 Repository 换成内存�
 <KnowledgeCard title='第 077 讲 · 一页纸速记' :points='["Nest = Module 组织边界 + Controller 处理 HTTP + Provider 承载逻辑","DI 把依赖构造移到容器，实现可替换","装饰器写入元数据，容器启动时构建路由与依赖图","业务逻辑下沉到 Provider，测试可注入内存实现"]' :pitfalls='["在 Controller 里直接 new Repository","模块不写 exports 却到处 import","把业务逻辑堆在 Controller"]' summary='三种设计哲学都看过了，下一讲补上约定式框架与边缘运行时。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「Nest = Module 组织边界 + Controller 处理 HTTP + Provider 承载逻辑」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/077-nest.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：加一个 Guard」：用原生函数模拟鉴权守卫：在 handler 前检查 token，失败直接返回 401。
-- [ ] 遇到「在 Controller 里直接 new Repository」时，能说出原因并给出修正：构造函数声明依赖
+<CheckList id='LESSON-077' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「Nest = Module 组织边界 + Controller 处理 HTTP + Provider 承载逻辑」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/077-nest.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：加一个 Guard」：用原生函数模拟鉴权守卫：在 handler 前检查 token，失败直接返回 401。","遇到「在 Controller 里直接 new Repository」时，能说出原因并给出修正：构造函数声明依赖"]' />
 
 ---
 

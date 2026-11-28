@@ -179,12 +179,7 @@ nvm、fnm、volta 这类版本管理器的差别在切换粒度与速度：nvm �
 <KnowledgeCard title='第 002 讲 · 一页纸速记' :points='["偶数版本 10 月进 LTS，生产选 LTS 而不是 Current",".nvmrc 管本机切换，engines 管项目声明，锁文件管依赖可复现","--watch 是进程级重启，不保留模块状态","--inspect 走 Inspector 协议，断点/堆快照/CPU 剖析都从这里进"]' :pitfalls='["npm install 全局包装完，项目仍报找不到模块","本地能跑、CI 报错","--inspect 连不上"]' summary='环境配好之后，教程里所有示例都默认跑在 Node 20+ 的 ESM 下。下一步我们不再看工具，而是跟着一条命令走进 Node 内部。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「偶数版本 10 月进 LTS，生产选 LTS 而不是 Current」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/002-setup.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：给项目加版本约束」：新建 .nvmrc 与 package.json 的 engines 字段，说明两者分别在哪一步生效。
-- [ ] 遇到「npm install 全局包装完，项目仍报找不到模块」时，能说出原因并给出修正：用本地 devDependencies 与 npx，不要依赖全局安装
+<CheckList id='LESSON-002' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「偶数版本 10 月进 LTS，生产选 LTS 而不是 Current」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/002-setup.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：给项目加版本约束」：新建 .nvmrc 与 package.json 的 engines 字段，说明两者分别在哪一步生效。","遇到「npm install 全局包装完，项目仍报找不到模块」时，能说出原因并给出修正：用本地 devDependencies 与 npx，不要依赖全局安装"]' />
 
 ---
 

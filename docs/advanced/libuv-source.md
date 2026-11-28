@@ -163,12 +163,7 @@ socket 走内核就绪通知，文件与 DNS 走线程池；close 单列阶段�
 <KnowledgeCard title='第 120 讲 · 一页纸速记' :points='["uv_run 六阶段与 Node 事件循环一一对应","socket 走内核就绪通知，文件/DNS 走线程池","uv_handle_t 长期、uv_req_t 单次，close 单列阶段","poll 超时由最近定时器与是否有 check/idle 任务决定"]' :pitfalls='["把 libuv 当成线程池","以为所有 IO 都走线程池","忽略 closing handles 阶段"]' summary='循环源码读完，下一讲把视角抬到 V8 Isolate 与嵌入模型。' />
 
 
-**本讲达标判据**（四条都能做到，再点顶部「标记学完」）
-
-- [ ] 合上讲义，能用自己的话解释「uv_run 六阶段与 Node 事件循环一一对应」，并举出本讲示例里的一处输出说明它为什么成立。
-- [ ] 能在终端跑通 `node examples/lessons/120-libuv-source.mjs`，并说出输出里每一行对应代码的哪一句。
-- [ ] 能独立完成「基础：画 uv_run 流程图」：按六个阶段画出 uv_run 一轮，并标出 poll 超时由哪些因素决定。
-- [ ] 遇到「把 libuv 当成线程池」时，能说出原因并给出修正：区分 uv__io_poll 与 threadpool
+<CheckList id='LESSON-120' title='本讲达标判据 · 四条都能做到，再点顶部「标记学完」' :items='["合上讲义，能用自己的话解释「uv_run 六阶段与 Node 事件循环一一对应」，并举出本讲示例里的一处输出说明它为什么成立。","能在终端跑通 node examples/lessons/120-libuv-source.mjs，并说出输出里每一行对应代码的哪一句。","能独立完成「基础：画 uv_run 流程图」：按六个阶段画出 uv_run 一轮，并标出 poll 超时由哪些因素决定。","遇到「把 libuv 当成线程池」时，能说出原因并给出修正：区分 uv__io_poll 与 threadpool"]' />
 
 ---
 
