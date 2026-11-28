@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { highlightCode } from './codeHighlight'
 
 const props = defineProps<{ panels: string | any[]; title?: string; note?: string }>()
 interface Panel { label: string; code: string; note?: string }
@@ -18,7 +19,7 @@ function pretty(s?: string) { return (s || '').replace(/\\n/g, '\n') }
     <div style="display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-top:.85rem">
       <div v-for="(p, i) in list" :key="i" style="border:1px solid var(--go-line);border-radius:10px;overflow:hidden">
         <div style="padding:.5rem .8rem;background:var(--go-soft);font-size:12.5px;font-weight:750;border-bottom:1px solid var(--go-line)">{{ p.label }}</div>
-        <pre style="margin:0;background:var(--vp-code-block-bg);color:var(--vp-c-text-1);padding:.8rem .9rem;font-family:var(--vp-font-family-mono);font-size:12.5px;line-height:1.75;overflow-x:auto;min-height:6em">{{ pretty(p.code) }}</pre>
+        <pre style="margin:0;background:var(--vp-code-block-bg);color:var(--vp-c-text-1);padding:.8rem .9rem;font-family:var(--vp-font-family-mono);font-size:12.5px;line-height:1.75;overflow-x:auto;min-height:6em" v-html="highlightCode(pretty(p.code))"></pre>
         <div v-if="p.note" style="padding:.5rem .8rem;font-size:12px;color:var(--go-muted);line-height:1.6">{{ p.note }}</div>
       </div>
     </div>

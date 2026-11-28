@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { highlightCode } from './codeHighlight'
 
 /** 逐行代码讲解：点左侧任意一行，右侧给出这一行在做什么。 */
 const props = defineProps<{
@@ -29,7 +30,7 @@ function pick(i: number) { active.value = Math.max(0, Math.min(lines.value.lengt
       <div class="lbf-code">
         <button v-for="(l, i) in lines" :key="i" type="button" class="lbf-line"
           :class="{ active: active === i }" @click="pick(i)" :aria-pressed="active === i">
-          <span class="lbf-no">{{ i + 1 }}</span><code>{{ l || ' ' }}</code>
+          <span class="lbf-no">{{ i + 1 }}</span><code v-html="highlightCode(l || ' ')"></code>
         </button>
       </div>
       <div class="lbf-note">

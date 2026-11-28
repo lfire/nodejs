@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { highlightCode } from './codeHighlight'
 
 const props = defineProps<{
   title?: string
@@ -45,7 +46,7 @@ const code = computed(() => String(props.solution ?? '').replace(/\\n/g, '\n'))
       </div>
       <Transition name="go-fade">
         <div v-if="solution && showSolution">
-          <pre class="go-ex-solution">{{ code }}</pre>
+          <pre class="go-ex-solution" v-html="highlightCode(code)"></pre>
         </div>
       </Transition>
       <div v-if="explain" class="go-sub" style="margin-top:.6rem">{{ explain }}</div>

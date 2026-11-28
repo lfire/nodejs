@@ -59,6 +59,13 @@
   --go-shadow: 0 1px 2px rgba(48, 36, 20, .04), 0 8px 24px rgba(48, 36, 20, .06);
   --go-shadow-lg: 0 4px 8px rgba(48, 36, 20, .05), 0 18px 48px rgba(48, 36, 20, .1);
   --go-radius: 14px;
+
+  /* 组件内代码段的语法着色：与 Shiki 的层次一致，浅色主题 */
+  --hl-keyword: #cf222e;
+  --hl-string: #0a3069;
+  --hl-comment: #6e7781;
+  --hl-number: #0550ae;
+  --hl-fn: #8250df;
 }
 
 .dark {
@@ -98,7 +105,21 @@
   --go-red-soft: #3a2020;
   --go-shadow: 0 1px 2px rgba(0, 0, 0, .2), 0 8px 24px rgba(0, 0, 0, .25);
   --go-shadow-lg: 0 4px 8px rgba(0, 0, 0, .25), 0 18px 48px rgba(0, 0, 0, .35);
+
+  /* 组件内代码段的语法着色：深色主题 */
+  --hl-keyword: #ff7b72;
+  --hl-string: #a5d6ff;
+  --hl-comment: #8b949e;
+  --hl-number: #79c0ff;
+  --hl-fn: #d2a8ff;
 }
+
+/* 组件 props 里的代码不经过 markdown-it/Shiki，由 codeHighlight.ts 着色 */
+.hl-keyword { color: var(--hl-keyword); font-weight: 600; }
+.hl-string  { color: var(--hl-string); }
+.hl-comment { color: var(--hl-comment); font-style: italic; }
+.hl-number  { color: var(--hl-number); }
+.hl-fn      { color: var(--hl-fn); }
 
 /* ---------- 全局排版 ---------- */
 html { scroll-behavior: smooth; }

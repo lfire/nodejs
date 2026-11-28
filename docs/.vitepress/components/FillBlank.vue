@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { highlightCode } from './codeHighlight'
 
 const props = defineProps<{
   tpl: string
@@ -74,7 +75,7 @@ function inputWidth(i: number): string {
       <span v-if="no" class="q-no">{{ no }}</span>
       <span class="q-text">把 ___ 处补完整，让代码能通过编译并得到预期结果。</span>
     </div>
-    <pre class="fb-tpl"><template v-for="(seg, i) in segments" :key="i">{{ seg }}<input
+    <pre class="fb-tpl"><template v-for="(seg, i) in segments" :key="i"><span v-html="highlightCode(seg)"></span><input
         v-if="i < segments.length - 1"
         v-model="values[i]"
         type="text"

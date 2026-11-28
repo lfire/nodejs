@@ -11,7 +11,7 @@ description: 如何在本地预览、构建，以及推送后由 GitHub Actions 
 
 ```text
 nodejs/                        # 仓库根目录
-├── docs/                      # VitePress 源码（174 篇 Markdown）
+├── docs/                      # VitePress 源码（175 篇 Markdown）
 │   ├── .vitepress/
 │   │   ├── config.mts         # 站点配置：base / 15 阶段导航 / 侧栏
 │   │   ├── components/        # 27 个交互组件（24 个全局注册 + StepLab 别名）
@@ -29,8 +29,8 @@ nodejs/                        # 仓库根目录
 │   ├── content/part_*.py      # 13 个分批文件，逐讲专属正文数据
 │   ├── render_lesson.py       # 逐讲自定义章节 + 组件装配
 │   ├── gen_course.py          # 生成全站 Markdown / 配置 / 组件数据 / 示例
-│   └── verify.py              # 26 项全量校验
-├── examples/                  # 144 个可运行的 .mjs 示例
+│   └── verify.py              # 73 项全量校验
+├── examples/                  # 145 个可运行的 .mjs 示例
 ├── .github/workflows/deploy.yml   # Pages 自动部署
 ├── package.json
 └── package-lock.json

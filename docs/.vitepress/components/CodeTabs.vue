@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { highlightCode } from './codeHighlight'
 
 const props = defineProps<{ tabs: string | any[]; title?: string }>()
 interface Tab { label: string; code: string; note?: string }
@@ -23,7 +24,7 @@ const code = computed(() => (list.value[active.value]?.code || '').replace(/\\n/
       >{{ t.label }}</button>
     </div>
     <div class="go-panel">
-      <pre style="background:var(--vp-code-block-bg);color:var(--vp-c-text-1);padding:.9rem 1rem;border-radius:10px;font-family:var(--vp-font-family-mono);font-size:13px;line-height:1.75;overflow-x:auto">{{ code }}</pre>
+      <pre style="background:var(--vp-code-block-bg);color:var(--vp-c-text-1);padding:.9rem 1rem;border-radius:10px;font-family:var(--vp-font-family-mono);font-size:13px;line-height:1.75;overflow-x:auto" v-html="highlightCode(code)"></pre>
       <div v-if="list[active]?.note" class="go-callout note" style="font-size:13px;padding:.55rem .8rem">
         <span class="ico">📌</span><div>{{ list[active].note }}</div>
       </div>
